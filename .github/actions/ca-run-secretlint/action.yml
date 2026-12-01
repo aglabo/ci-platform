@@ -21,7 +21,7 @@ inputs:
   secretlint-version:
     description: "secretlint version to run."
     required: false
-    default: "14.0.1"
+    default: "14.1.0"
 
 runs:
   using: composite
