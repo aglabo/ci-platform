@@ -2,9 +2,11 @@
 title: "Implementation Plan: _ca-filter-files"
 based-on: specifications-index.md v1.6.1
 status: approved
-version: 1.7.4
+version: 1.7.5
 created: "2026-10-27"
 ---
+
+<!-- cspell:words execve -->
 
 ## 1. Overview
 
@@ -427,3 +429,4 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 | 2026-10-31 | 1.7.2   | Assign the shared constants of _libs/constants.lib.sh to FF_MAX_FILES and the byte limits                                                                                                                                                                                                                                                                                                                  |
 | 2026-11-19 | 1.7.3   | Follow #134: ca-get-changed-files now uses the shared write_multiline_output and filter.lib.sh is removed                                                                                                                                                                                                                                                                                                  |
 | 2026-12-02 | 1.7.4   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                                                                                                                                                                                                                                                                                            |
+| 2026-12-02 | 1.7.5   | Add a cspell:words directive for execve                                                                                                                                                                                                                                                                                                                                                                    |
