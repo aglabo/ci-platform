@@ -47,9 +47,9 @@ _rc_resolve() {
 #         2 when the candidate is empty or not a regular file
 _rc_try() {
   local _target="$1" _value="$2" _source="$3" _path
-  [[ -n $_value   ]] || return 2
+  [[ -n $_value ]] || return 2
   _path="$(_rc_resolve "$_target" "$_value")" || return 1
-  [[ -f $_path   ]] || return 2
+  [[ -f $_path ]] || return 2
   printf '%s %s\n' "$_path" "$_source"
 }
 
@@ -69,11 +69,11 @@ _rc_try() {
 # @return 0 on success, 1 on error
 resolve_config() {
   local _config="$1" _local="$2" _global="$3" _status
-  if [[ -z ${GITHUB_WORKSPACE:-}   ]]; then
+  if [[ -z ${GITHUB_WORKSPACE:-} ]]; then
     gha_error GITHUB_WORKSPACE
     return 1
   fi
-  if [[ -n $_config   ]]; then
+  if [[ -n $_config ]]; then
     _rc_try config "$_config" input
     _status=$?
     if ((_status == 2)); then

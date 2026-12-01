@@ -89,22 +89,22 @@ validate_override() {
     return 0
   fi
   # R-IN-004: exactly one side specified -> error on the empty side
-  if [[ -z $_after   ]]; then
+  if [[ -z $_after ]]; then
     rs_error after-sha
     return 1
   fi
-  if [[ -z $_before   ]]; then
+  if [[ -z $_before ]]; then
     rs_error before-sha
     return 1
   fi
   # R-IN-006: both specified -> each must be a full lowercase hex OID
   local _oid_pattern='^[0-9a-f]{40}$'
   local _oid_problem="must be a full 40-character lowercase hex commit SHA"
-  if [[ ! $_before =~ $_oid_pattern   ]]; then
+  if [[ ! $_before =~ $_oid_pattern ]]; then
     rs_error before-sha "$_oid_problem" "$_before"
     return 1
   fi
-  if [[ ! $_after =~ $_oid_pattern   ]]; then
+  if [[ ! $_after =~ $_oid_pattern ]]; then
     rs_error after-sha "$_oid_problem" "$_after"
     return 1
   fi
@@ -204,7 +204,7 @@ is_commit() {
 verify_commit() {
   local _sha="$1" _field="$2"
   # R-RES-021
-  if [[ -z $_sha   ]]; then
+  if [[ -z $_sha ]]; then
     rs_error "$_field"
     return 1
   fi
@@ -231,7 +231,7 @@ verify_commit() {
 _rs_first_parent_count() {
   local _count
   _count="$(git rev-list --first-parent --count "$1" 2> /dev/null)" || return 1
-  [[ $_count =~ ^[0-9]+$   ]] || return 1
+  [[ $_count =~ ^[0-9]+$ ]] || return 1
   printf '%s\n' "$_count"
 }
 
@@ -301,17 +301,17 @@ resolve_head_n() {
 # @return 0 when the check passes or does not apply, 1 on error
 _rs_check_push_event() {
   local _event="$1" _override="$2" _ref="$3" _deleted="$4"
-  [[ $_event == push   ]] || return 0
-  [[ $_override != override   ]] || return 0
-  if [[ $_deleted == true   ]]; then
+  [[ $_event == push ]] || return 0
+  [[ $_override != override ]] || return 0
+  if [[ $_deleted == true ]]; then
     rs_error GITHUB_EVENT_DELETED "a ref deletion push has no commit range" "$_deleted"
     return 1
   fi
-  if [[ -z $_ref   ]]; then
+  if [[ -z $_ref ]]; then
     rs_error GITHUB_REF
     return 1
   fi
-  if [[ $_ref != refs/heads/*   ]]; then
+  if [[ $_ref != refs/heads/* ]]; then
     rs_error GITHUB_REF "must be a branch ref (refs/heads/*) for a push" "$_ref"
     return 1
   fi
@@ -482,27 +482,27 @@ resolve_sha() {
     _ev_before="$5" _ev_after="$6" _base="$7" _head="$8" \
     _ref="$9" _deleted="${10}"
   # R-RES-001
-  if [[ -z $_event   ]]; then
+  if [[ -z $_event ]]; then
     rs_error GITHUB_EVENT_NAME
     return 1
   fi
   # Override decision, made once here and shared by R-RES-009 and R-RES-002
   # so the two cannot drift apart: "override" when both inputs are non-empty
   local _override=none
-  [[ -n $_ov_before && -n $_ov_after     ]] && _override=override
+  [[ -n $_ov_before && -n $_ov_after ]] && _override=override
   # R-RES-009
   _rs_check_push_event "$_event" "$_override" "$_ref" "$_deleted" || return 1
   # R-RES-026 -> R-RES-010 -> R-RES-008
   _rs_check_repository || return 1
   # R-RES-002
-  if [[ $_override == override   ]]; then
+  if [[ $_override == override ]]; then
     _rs_resolve_override "$_ov_before" "$_ov_after"
     return
   fi
   case "$_event" in
-    push) _rs_resolve_push "$_n" "$_ev_before" "$_ev_after" ;; # R-RES-003 -> R-RES-005
+    push) _rs_resolve_push "$_n" "$_ev_before" "$_ev_after" ;;  # R-RES-003 -> R-RES-005
     pull_request) _rs_resolve_pull_request "$_base" "$_head" ;; # R-RES-006
-    *) resolve_head_n "$_n" ;;                                # R-RES-007
+    *) resolve_head_n "$_n" ;;                                  # R-RES-007
   esac
 }
 
@@ -520,7 +520,7 @@ resolve_sha() {
 # @return 0 when the check passes, 1 on error
 _rs_check_output_file() {
   # R-OUT-003
-  if [[ -z $1   ]]; then
+  if [[ -z $1 ]]; then
     rs_error "$GHA_TARGET_GITHUB_OUTPUT"
     return 1
   fi
@@ -528,8 +528,8 @@ _rs_check_output_file() {
   # does not exist yet ("<parent>/." is never writable unless <parent> is a
   # writable directory)
   local _rs_probe="$1"
-  [[ -e $1   ]] || _rs_probe="$(dirname -- "$1")/."
-  if [[ -d $1 || ! -w $_rs_probe     ]]; then
+  [[ -e $1 ]] || _rs_probe="$(dirname -- "$1")/."
+  if [[ -d $1 || ! -w $_rs_probe ]]; then
     rs_error "$GHA_TARGET_GITHUB_OUTPUT" "$GHA_MSG_NOT_WRITABLE" "$1"
     return 1
   fi
@@ -545,7 +545,7 @@ _rs_check_output_file() {
 # @stderr nothing on success; one ::error::<key> line on error
 # @return 0 when the check passes, 1 on error
 _rs_check_output_value() {
-  if [[ $2 == *[$'\r\n']*   ]]; then
+  if [[ $2 == *[$'\r\n']* ]]; then
     rs_error "$1" "must not contain CR or LF" "$2"
     return 1
   fi
@@ -564,7 +564,7 @@ _rs_check_output_value() {
 #         empty form for an empty <resolution>)
 # @return 0 when the check passes, 1 on error
 _rs_check_resolution() {
-  if [[ -z $1   ]]; then
+  if [[ -z $1 ]]; then
     rs_error resolution
     return 1
   fi
