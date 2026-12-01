@@ -95,22 +95,22 @@ is_safe_regex() {
 
   [ -z "$pattern" ] && return 1
   # 空白のみも "空" と同じ扱い
-  [[ $pattern =~ ^[[:space:]]+$   ]] && return 1
+  [[ $pattern =~ ^[[:space:]]+$ ]] && return 1
 
   # Layer 1: control character check (newline, CR, tab, NUL, etc.)
-  [[ $pattern =~ [[:cntrl:]]   ]] && return 2
+  [[ $pattern =~ [[:cntrl:]] ]] && return 2
 
   # Layer 2: dangerous shell metacharacter check (fail-fast defense layer)
   # Matches: ; & | ' " < > { } backslash  ($, ` caught by whitelist)
   # Note: '"'"' is the shell quoting trick to embed a literal single quote
   #       in a single-quoted string: close ', append "'" (quoted), reopen '
   local _danger_pattern='[;&|"'"'"'<>{}\\]'
-  [[ $pattern =~ $_danger_pattern   ]] && return 3
+  [[ $pattern =~ $_danger_pattern ]] && return 3
 
   # Layer 3: whitelist check - version extraction characters only
   # Note: * and ? omitted to reduce ReDoS attack surface
   local _safe_pattern='^[]A-Za-z0-9._()+^: [-]+$'
-  [[ $pattern =~ $_safe_pattern   ]] || return 4
+  [[ $pattern =~ $_safe_pattern ]] || return 4
 
   return 0
 }
@@ -164,7 +164,7 @@ extract_version_by_regex() {
   esac
 
   # Extract using bash =~ (BEMATCH) - partial match by default
-  if [[ ! $full_version =~ $regex_pattern   ]]; then
+  if [[ ! $full_version =~ $regex_pattern ]]; then
     echo "ERROR"
     echo "::error::Pattern did not match: $regex_pattern"
     return 1
@@ -323,9 +323,9 @@ get_app_version() {
 # Note: comma (,) is intentionally excluded from rejection — it has no shell injection risk in bash
 is_safe_command() {
   local cmd="$1"
-  [[ $cmd =~ $'\n'|$'\r'|$'\t'   ]] && return 1
-  [[ $cmd == ./* || $cmd == ../* || $cmd == */./* || $cmd == */../*         ]] && return 2
-  [[ $cmd =~ [\;\|\&\$\`\(\)\*\?\{\}[:space:]]   ]] && return 3
+  [[ $cmd =~ $'\n'|$'\r'|$'\t' ]] && return 1
+  [[ $cmd == ./* || $cmd == ../* || $cmd == */./* || $cmd == */../* ]] && return 2
+  [[ $cmd =~ [\;\|\&\$\`\(\)\*\?\{\}[:space:]] ]] && return 3
   return 0
 }
 
@@ -385,7 +385,7 @@ validate_app_format() {
   # Security: Validate app_name for control characters (newline, CR, tab) - CHECK FIRST
   # This prevents log injection attacks
   # Note: Checked before other validations for more specific error messages
-  if [[ $app_name =~ $'\n'|$'\r'|$'\t'   ]]; then
+  if [[ $app_name =~ $'\n'|$'\r'|$'\t' ]]; then
     echo "ERROR:Invalid app name contains control characters"
     echo "::error::Invalid app_name '${app_name}': contains control characters (newline/CR/tab)" >&2
     echo "::error::This indicates malicious input or data corruption" >&2
@@ -633,7 +633,7 @@ output_success() {
   # Derive all data from VALIDATION_RESULTS
   local results_json
   results_json=$(printf '%s\n' "${VALIDATION_RESULTS[@]}" \
-                                                          | jq -s '[.[] | select(.status == "success")]')
+    | jq -s '[.[] | select(.status == "success")]')
 
   local all_versions
   all_versions=$(printf '%s' "$results_json" | jq -r '.[] | "  " + .app + " " + .version')
@@ -713,7 +713,7 @@ EOF
     # Validate application version (pass pre-fetched version to avoid second call)
     local version_output version_message
     if version_output=$(validate_app_version "$cmd" "$app_name" "$version_extractor" "$min_ver" "$version"); then
-      if [[ ${version_output} == WARNING:*   ]]; then
+      if [[ ${version_output} == WARNING:* ]]; then
         echo "::warning::${version_output#WARNING:}" >&2
       fi
     else

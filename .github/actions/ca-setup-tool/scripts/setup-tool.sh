@@ -61,7 +61,7 @@ main() {
   extract_install "$_tool_name" "${TEMP_DIR}" "${BIN_DIR}" || return $?
 }
 
-if [[ ${BASH_SOURCE[0]} == "${0}"   ]]; then
+if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
   main "$@"
   exit $?
 fi
