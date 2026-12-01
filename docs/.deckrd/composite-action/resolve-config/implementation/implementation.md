@@ -2,7 +2,7 @@
 title: "Implementation Plan: _ca-resolve-config"
 based-on: specifications.md v1.0.0
 status: Draft
-version: 1.0.0
+version: 1.0.1
 created: "2026-11-19"
 ---
 
@@ -19,7 +19,8 @@ created: "2026-11-19"
 完了条件は次のとおりとする。
 
 - ShellSpec の全テストに `not ok` が無い
-- `pnpm lint:sh` (shellcheck) と `pnpm check:sh` (shfmt) を通過する
+- `pnpm run format:dprint` でシェルスクリプトを整形する (`*.spec.sh` は対象外)
+- `pnpm lint:sh` (shellcheck) を通過する
 - actionlint / ghalint を通過する
 - CI の `test-resolve-config` ジョブが成功する
 
@@ -104,6 +105,7 @@ created: "2026-11-19"
 
 <!-- バージョニングは deckrd-rule-document-versioning.md に従う。 -->
 
-| Date       | Version | Description     |
-| ---------- | ------- | --------------- |
-| 2026-11-19 | 1.0.0   | Initial release |
+| Date       | Version | Description                                                                     |
+| ---------- | ------- | ------------------------------------------------------------------------------- |
+| 2026-11-19 | 1.0.0   | Initial release                                                                 |
+| 2026-12-02 | 1.0.1   | Replace the shfmt check script with pnpm run format:dprint in the quality gates |

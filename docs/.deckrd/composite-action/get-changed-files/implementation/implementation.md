@@ -2,7 +2,7 @@
 title: "Implementation Plan: ca-get-changed-files"
 based-on: specifications-index.md v2.2.1
 status: approved
-version: 2.3.3
+version: 2.3.4
 created: "2026-10-30"
 ---
 
@@ -26,7 +26,8 @@ SHA の解決を `_ca-resolve-sha`、glob による絞り込みを `_ca-filter-f
 - 完了条件は、次のすべてを満たすこととする。
   - actionlint / ghalint を通過する
   - ShellSpec の全テストに `not ok` が無い
-  - `pnpm lint:sh` (shellcheck) と `pnpm check:sh` (shfmt) を通過する
+  - `pnpm run format:dprint` でシェルスクリプトを整形する (`*.spec.sh` は対象外)
+  - `pnpm lint:sh` (shellcheck) を通過する
   - テスト ID の機械検査 A〜D を通過する
 
 PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブランチで行う (本 impl / tasks 文書のブランチ `feat-134/get-changed-files/01-docs` の上に作る)。
@@ -39,7 +40,7 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
 - テストを追加したコミットでは、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない (テスト ID 検査 B / D が ID を読めるようにするため)。
 - テストの実行は `runners/run-shellspec.sh` 経由で行う。
-- 各コミットで `pnpm lint:sh` と `pnpm check:sh` を通す。
+- 各コミットで、シェルスクリプトを `pnpm run format:dprint` で整形し、`pnpm lint:sh` を通す。
 - テストを追加したコミットでは、テスト ID の機械検査 B / D を実行する。検査 A / C は PR の最後 (Phase 4 の後) に実行する。
   - 専用のスクリプトは無い。testing-guidelines §6.1 の抽出パイプラインを、§6.2〜§6.5 の走査範囲 (B / D は本モジュールの `owns` 配下) に対して実行する。
 - 内部シンボルは先頭アンダースコアで区別する。本 Action のスクリプトの中でだけ使う関数は、ファイルをまたいで呼ぶ場合も内部シンボルとする (coding-guidelines「内部シンボルの命名」)。
@@ -294,3 +295,4 @@ PR 本文には、REQ-C-008 の 5 項目 (破壊的変更と移行方法) を記
 | 2026-10-31 | 2.3.1   | Use the shared gha_error, GHA_* wording constants and check_byte_limit instead of _gcf_error, the duplicated wording constants and the inline byte check                                                                                                |
 | 2026-10-31 | 2.3.2   | Assign the shared GHA_MAX_ENV_VALUE_BYTES of _libs/constants.lib.sh to GCF_MAX_FILES_BYTES; GACT compares the right-hand sides                                                                                                                          |
 | 2026-10-31 | 2.3.3   | Follow requirements v2.3.0 (REQ-C-006): scope includes the shared-library additions; drop the stale _gcf_error from Phase 1 Commit 1                                                                                                                    |
+| 2026-12-02 | 2.3.4   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                                                                                                                                         |

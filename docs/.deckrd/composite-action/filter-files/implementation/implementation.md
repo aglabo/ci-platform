@@ -2,7 +2,7 @@
 title: "Implementation Plan: _ca-filter-files"
 based-on: specifications-index.md v1.6.1
 status: approved
-version: 1.7.3
+version: 1.7.4
 created: "2026-10-27"
 ---
 
@@ -28,7 +28,8 @@ created: "2026-10-27"
 - 完了条件は、次のすべてを満たすこととする。
   - actionlint / ghalint を通過する
   - ShellSpec の全テストに `not ok` が無い
-  - `pnpm lint:sh` (shellcheck) と `pnpm check:sh` (shfmt) を通過する
+  - `pnpm run format:dprint` でシェルスクリプトを整形する (`*.spec.sh` は対象外)
+  - `pnpm lint:sh` (shellcheck) を通過する
   - テスト ID の機械検査 A〜D を通過する
 
 PR は 2 つに分ける。
@@ -47,7 +48,7 @@ PR は 2 つに分ける。
 - テストを追加したコミットでは、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない (テスト ID 検査 B / D が ID を読めるようにするため)。
 - テストの実行は `runners/run-shellspec.sh` 経由で行う。
-- 各コミットで `pnpm lint:sh` と `pnpm check:sh` を通す。
+- 各コミットで、シェルスクリプトを `pnpm run format:dprint` で整形し、`pnpm lint:sh` を通す。
 - テストを追加したコミットでは、テスト ID の機械検査 B / D を実行する。検査 A / C は、PR-A の最後 (Phase 1 の後) と PR-B の最後 (Phase 6 の後) に実行する。
 - 内部シンボルは先頭アンダースコアで区別する。
 - 環境変数を読むのは MAIN だけとし、`${VAR:-}` の形で読む (REQ-C-006)。
@@ -425,3 +426,4 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 | 2026-10-31 | 1.7.1   | Follow specifications-index v1.6.1 (CBL lives in the shared _libs/validation.lib.sh)                                                                                                                                                                                                                                                                                                                       |
 | 2026-10-31 | 1.7.2   | Assign the shared constants of _libs/constants.lib.sh to FF_MAX_FILES and the byte limits                                                                                                                                                                                                                                                                                                                  |
 | 2026-11-19 | 1.7.3   | Follow #134: ca-get-changed-files now uses the shared write_multiline_output and filter.lib.sh is removed                                                                                                                                                                                                                                                                                                  |
+| 2026-12-02 | 1.7.4   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                                                                                                                                                                                                                                                                                            |
