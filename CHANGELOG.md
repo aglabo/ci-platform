@@ -1,12 +1,14 @@
 ---
 title: "ci-platform Change Log"
-version: "0.9.0"
-date: 2026-11-28
+version: "0.9.2"
+date: 2026-12-01
 tags:
   - release
   - reusable-workflows
   - ci-platform
 summary: >
+  v0.9.2 updates the default tool versions of ca-run-secretlint, ru-qa-actionlint,
+  and ru-scan-secrets.
   v0.9.0 adds a cspell document QA job to ru-lint-documents and documents the
   ru-scan-secrets workflow on the documentation site.
   v0.8.1 updates gh actions-lock to 0.5.0 and makes actions.lock compatible with 0.5.0.
@@ -19,6 +21,34 @@ summary: >
   ja-technical-writing/sentence-length,
   ja-technical-writing/max-comma
   -->
+
+## 0.9.2 - 2026-12-01
+
+### Overview
+
+This release updates the default tool versions of `ca-run-secretlint`,
+`ru-qa-actionlint`, and `ru-scan-secrets`.
+
+### Changed
+
+#### Composite Actions
+
+- `ca-run-secretlint`: Updated the default `secretlint-version` from 14.0.1 to
+  14.1.0.
+
+#### Reusable Workflows
+
+- `ru-qa-actionlint.yml`: Updated the default jactionlint `version` from 2.6.0 to
+  2.7.0.
+- `ru-scan-secrets.yml`: Updated the default betterleaks `version` from 1.10.0 to
+  1.10.1 and the default `secretlint-version` from 14.0.1 to 14.1.0.
+
+#### Documentation
+
+- `reference/60-scan-secrets.ja.mdx`: Updated the betterleaks and secretlint default
+  versions.
+
+---
 
 ## 0.9.0 - 2026-11-28
 
