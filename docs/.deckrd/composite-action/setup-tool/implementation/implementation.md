@@ -280,7 +280,7 @@ GitHub Actions の composite action として、以下のアクションを実�
 
 #### 共通ライブラリ配置
 
-```bash
+```text
 .github/actions/_libs/
 ├── version.lib.sh      # normalize_version() (setup-tool の common.lib.sh から移行)
 ├── validation.lib.sh   # validate_symbol() (setup-tool の validation.lib.sh から移行)

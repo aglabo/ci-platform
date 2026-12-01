@@ -2,7 +2,7 @@
 title: "Implementation Plan: _ca-resolve-sha"
 based-on: specifications-index.md v2.1.3
 status: Draft
-version: 1.1.5
+version: 1.1.6
 created: "2026-10-25"
 ---
 
@@ -24,7 +24,8 @@ created: "2026-10-25"
 - 完了条件は、次のすべてを満たすこととする。
   - actionlint / ghalint を通過する
   - ShellSpec の全テストに `not ok` が無い
-  - `pnpm lint:sh` (shellcheck) と `pnpm check:sh` (shfmt) を通過する
+  - `pnpm run format:dprint` でシェルスクリプトを整形する (`*.spec.sh` は対象外)
+  - `pnpm lint:sh` (shellcheck) を通過する
   - テスト ID の機械検査 A〜D を通過する
 
 **実装品質基準 (全コミット共通):**
@@ -33,7 +34,7 @@ created: "2026-10-25"
 - テストとその実装は同じコミットに含める。
 - テスト ID は `T-RS-<略語>-NN` とする (functional は `T-RS-MAINF-NN`)。ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
 - テストの実行は `runners/run-shellspec.sh` 経由で行う。
-- 各コミットで `pnpm lint:sh` と `pnpm check:sh` を通す。
+- 各コミットで、シェルスクリプトを `pnpm run format:dprint` で整形し、`pnpm lint:sh` を通す。
 - テストを追加したコミットでは、テスト ID の機械検査 B / D (付与網羅性・重複・scope 整合性、略語表との一致) を実行する。検査 A / C は Phase 5 で実行する。
 - 内部シンボルは先頭アンダースコアで区別し、ライブラリ内でグローバルな `SCRIPT_DIR` を上書きしない。
 - MAIN は環境変数を `${VAR:-}` の形で読み、未設定を空文字として扱う。IC のように想定内で 0 以外を返す関数は、`if` の条件として呼び、`set -e` で中断させない。
@@ -256,3 +257,4 @@ specifications-index.md §3.5 の impl-note を補う。tasks.md はこの記述
 | 2026-10-25 | 1.1.3   | Add per-function implementation details (IPC exit codes, NCC stdout, RE forms, RSH override detection, EO error target, error wording) |
 | 2026-10-31 | 1.1.4   | Note that error.lib.sh / constants.lib.sh / check_byte_limit came later from get-changed-files and rs_error now wraps gha_error        |
 | 2026-11-19 | 1.1.5   | Refresh references (specifications v2.1.3 / v2.2.3 / v1.2.1), (return 0) guard, filter.lib.sh removed in #134                          |
+| 2026-12-02 | 1.1.6   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                        |

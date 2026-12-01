@@ -73,7 +73,7 @@ _gf_configure() {
 # @stderr error message when the root is missing
 # @return 0 if GF_TMP_ROOT is a directory, 1 otherwise
 _gf_require_root() {
-  if [[ -z ${GF_TMP_ROOT:-} || ! -d $GF_TMP_ROOT     ]]; then
+  if [[ -z ${GF_TMP_ROOT:-} || ! -d $GF_TMP_ROOT ]]; then
     echo "git-fixture: gf_setup has not been called" >&2
     return 1
   fi
@@ -87,7 +87,7 @@ _gf_require_root() {
 # @stderr error message when the path is empty
 # @return 0 if the path is non-empty, 1 otherwise
 _gf_require_path() {
-  if [[ -z $2   ]]; then
+  if [[ -z $2 ]]; then
     echo "git-fixture: $1: empty repository path" >&2
     return 1
   fi
@@ -125,7 +125,7 @@ gf_setup() {
 #              Safe to call when gf_setup was not called.
 # @return 0
 gf_cleanup() {
-  if [[ -n ${GF_TMP_ROOT:-} && -d $GF_TMP_ROOT     ]]; then
+  if [[ -n ${GF_TMP_ROOT:-} && -d $GF_TMP_ROOT ]]; then
     rm -rf "$GF_TMP_ROOT"
   fi
   unset GF_TMP_ROOT
@@ -171,7 +171,7 @@ gf_run_in() {
 
   _gf_require_path gf_run_in "$dir" || return 1
   shift
-  ( 
+  (
     cd "$dir" || exit 99
     export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
     "$@"
@@ -198,7 +198,7 @@ gf_probe_setup_leak() {
   local _gf_record="${GF_TMP_ROOT}/gf-probe-root"
   local _gf_kind="$2"
   local _gf_name="$3"
-  ( 
+  (
     # shellcheck disable=SC2329 # invoked indirectly by the hook ("$1")
     mktemp() {
       local _gf_root
@@ -214,9 +214,9 @@ gf_probe_setup_leak() {
     "$1" 2> /dev/null
     _gf_rc=$?
     _gf_root="$(cat "$_gf_record" 2> /dev/null)"
-    if [[ -z $_gf_root   ]]; then
+    if [[ -z $_gf_root ]]; then
       _gf_leaked=unknown
-    elif [[ -e $_gf_root   ]]; then
+    elif [[ -e $_gf_root ]]; then
       _gf_leaked=yes
       rm -rf "$_gf_root"
     else
@@ -396,9 +396,9 @@ gf_remove_object() {
 
   _gf_require_path gf_remove_object "$repo" || return 1
   objects="$(_gf_git -C "$repo" rev-parse --git-path objects)" || return 1
-  [[ $objects == /*   ]] || objects="${repo}/${objects}"
+  [[ $objects == /* ]] || objects="${repo}/${objects}"
   path="${objects}/${oid:0:2}/${oid:2}"
-  if [[ ! -f $path   ]]; then
+  if [[ ! -f $path ]]; then
     echo "git-fixture: not a loose object: ${oid}" >&2
     return 1
   fi

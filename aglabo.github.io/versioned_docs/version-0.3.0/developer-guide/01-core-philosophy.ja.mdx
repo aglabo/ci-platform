@@ -19,7 +19,7 @@ ci-platform の設計・開発は、いくつかの根本的な考え方に基�
 
 **「問題は発見が遅れるほどコストが高くなる」** という原則に基づき、ci-platform は品質チェックをできるだけ開発の早い段階に配置します。
 
-```bash
+```text
 コミット前 → Push → PR → CI → デプロイ
   ↑ 早いほど修正コストが低い
 ```
@@ -79,7 +79,7 @@ ci-platform 自身も継続的な改善サイクルのなかにあります。
 
 **バージョン戦略**:
 
-```bash
+```text
 v0.1.x → Composite Actions (validate-environment)
 v0.2.x → Reusable Workflows (actionlint / ghalint / gitleaks)
 v0.3.x → 統合スキャン・組織標準テンプレート

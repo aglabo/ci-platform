@@ -64,15 +64,15 @@ GitHub Actions と Git Hooks を統合した品質管理テンプレートを提
 **ディレクトリ構成**:
 
 ```bash
-.github/workflows/      # GitHub Actions ワークフロー (ci-*: CI 本体 / ru-*: 再利用可能ワークフロー / _tests_*: Action のテスト)
-.github/actions/        # Composite Actions (ca-*: 公開 / _ca-*: 内部専用 / _libs: 共有ライブラリ)
-configs/                # 品質ツール設定 (betterleaks/textlint/commitlint/shellcheckrc/cliff)
-scripts/                # 開発スクリプト (setup-dev-env/prepare-commit-msg)
-runners/                # 品質ツール実行ラッパー (run-*.sh)。exec/: ShellSpec 実行本体、libs/: 共通ライブラリ
-docs/.deckrd/           # Deckrd 設計ドキュメント (composite-action/reusable-workflows) と rules/
-aglabo.github.io/       # Docusaurus ドキュメントサイト
-.claude/                # agents/ と rules/ (claude-rules, deckrd-rules)
-.serena/memories/       # Serena MCP 技術メモリー (現在は空)
+.github/workflows/ # GitHub Actions ワークフロー (ci-*: CI 本体 / ru-*: 再利用可能ワークフロー / _tests_*: Action のテスト)
+.github/actions/   # Composite Actions (ca-*: 公開 / _ca-*: 内部専用 / _libs: 共有ライブラリ)
+configs/           # 品質ツール設定 (betterleaks/textlint/commitlint/shellcheckrc/cliff)
+scripts/           # 開発スクリプト (setup-dev-env/prepare-commit-msg)
+runners/           # 品質ツール実行ラッパー (run-*.sh)。exec/: ShellSpec 実行本体、libs/: 共通ライブラリ
+docs/.deckrd/      # Deckrd 設計ドキュメント (composite-action/reusable-workflows) と rules/
+aglabo.github.io/  # Docusaurus ドキュメントサイト
+.claude/           # agents/ と rules/ (claude-rules, deckrd-rules)
+.serena/memories/  # Serena MCP 技術メモリー (現在は空)
 ```
 
 **ワークフロー**:
@@ -104,9 +104,11 @@ aglabo.github.io/       # Docusaurus ドキュメントサイト
 # 1. mktemp で一意ファイルを作成してテスト実行 (Unix/Windows パスを両方出力)
 _spec_out=$(mktemp)
 PROJECT_ROOT="/c/Users/atsushifx/workspaces/develop/ci-platform" \
-bash "/c/Users/atsushifx/workspaces/develop/ci-platform/runners/run-shellspec.sh" \
+  bash "/c/Users/atsushifx/workspaces/develop/ci-platform/runners/run-shellspec.sh" \
   "<test-type|repo-relative-spec-file>" --format tap --no-color > "$_spec_out" 2>&1
-echo "exit:$?"; echo "win:$(cygpath -w "$_spec_out")"; echo "unix:$_spec_out"
+echo "exit:$?"
+echo "win:$(cygpath -w "$_spec_out")"
+echo "unix:$_spec_out"
 
 # 2. Read ツールで結果を確認 (win: 行の Windows パスを使用)
 # Read: W:\temp\tmp.XXXXXXXXXX
@@ -137,8 +139,7 @@ pnpm test:sh:unit                         # 種別ごと (unit/functional/integr
 
 # シェルスクリプト検証
 pnpm run lint:sh <files...>               # shellcheck
-pnpm run check:sh <files...>              # shfmt (差分一覧)
-pnpm run format:sh <files...>             # shfmt (整形)
+# shfmt の整形は dprint に統合 (下記の check:dprint / format:dprint。*.spec.sh は対象外)
 
 # ドキュメント検証
 pnpm run lint:text <files...>             # textlint 検証 (対象ファイル必須)
