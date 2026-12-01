@@ -50,7 +50,7 @@ Reusable Workflows および Composite Actions は次の方針で設計します
 
 **単一責任**: 1 つのコンポーネントは 1 つのツール・機能のみ担当する。
 
-```bash
+```text
 scan-actionlint.yml  → actionlint のみ
 scan-ghalint.yml     → ghalint のみ
 scan-gitleaks.yml    → gitleaks のみ
@@ -112,7 +112,7 @@ ci-platform のスクリプト変更はすべてテストが先行します。
 
 **テスト配置規約**:
 
-```bash
+```text
 scripts/
 ├── prepare-commit-msg.sh
 └── __tests__/

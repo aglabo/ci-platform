@@ -50,7 +50,7 @@ Reusable Workflows および Composite Actions は次の方針で設計します
 
 **単一責任**: 1 つのコンポーネントは 1 つのツール・機能のみ担当する。
 
-```bash
+```text
 ru-qa-actionlint.yml    → jactionlint のみ
 ru-qa-ghalint.yml       → ghalint のみ
 ru-scan-betterleaks.yml → betterleaks のみ
@@ -123,7 +123,7 @@ ci-platform のスクリプト変更はすべてテストが先行します。
 
 テストは `<script_dir>/__tests__/<tier>/<name>.<tier>.spec.sh` に配置します。
 
-```bash
+```text
 .github/actions/ca-get-changed-files/scripts/
 ├── get-changed-files.sh
 └── __tests__/
