@@ -78,7 +78,7 @@ VALIDATION_INDEX=0
 # Section 2: VERSION EXTRACTION FUNCTIONS
 # ============================================================================
 
-# @description Validate a regex pattern for safe use in bash BEMATCH
+# @description Validate a regex pattern for safe use in bash =~ matching
 # @arg $1 string Regex pattern to validate
 # @exitcode 0 Pattern is safe to use
 # @exitcode 1 Empty pattern
@@ -115,7 +115,7 @@ is_safe_regex() {
   return 0
 }
 
-# @description Extract version using regex pattern (bash BEMATCH, security hardened)
+# @description Extract version using regex pattern (bash =~ matching, security hardened)
 # @arg $1 string Full version string (e.g., "git version 2.52.0")
 # @arg $2 string Regex pattern (without "regex:" prefix)
 # Output format:
@@ -123,7 +123,7 @@ is_safe_regex() {
 #   Line 2+: Log messages (::error::, etc.)
 # @exitcode 0 Extraction successful
 # @exitcode 1 Failure (pattern did not match or invalid input)
-# @note Uses bash =~ (BEMATCH) for partial matching - no .* wrapping needed
+# @note Uses bash =~ for partial matching - no .* wrapping needed
 # @note Pattern security validated by is_safe_regex()
 # @note Only the first capture group ${BASH_REMATCH[1]} is extracted; patterns with
 #       multiple capture groups will only return the first match
@@ -163,7 +163,7 @@ extract_version_by_regex() {
       ;;
   esac
 
-  # Extract using bash =~ (BEMATCH) - partial match by default
+  # Extract using bash =~ - partial match by default
   if [[ ! $full_version =~ $regex_pattern ]]; then
     echo "ERROR"
     echo "::error::Pattern did not match: $regex_pattern"
@@ -192,7 +192,7 @@ extract_version_by_regex() {
 # Supported formats (prefix-typed):
 #   auto            - Explicit: extract semver (X.Y or X.Y.Z)
 #   field:N         - Extract Nth field (space-delimited, 1-indexed)
-#   regex:PATTERN   - bash =~ (BEMATCH) with ${BASH_REMATCH[1]} capture group
+#   regex:PATTERN   - bash =~ with ${BASH_REMATCH[1]} capture group
 #   (empty)         - Default: same as auto (extract semver)
 #
 # Examples:
