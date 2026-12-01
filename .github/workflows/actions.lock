@@ -16,30 +16,30 @@ workflows:
         - 'actions/deploy-pages@v5.0.1'
         - 'actions/setup-node@v7.1.0'
         - 'actions/upload-pages-artifact@v5.0.0'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/ci-scan-secrets.yml': []
     '.github/workflows/ci-workflows-qa.yml': []
     '.github/workflows/ru-lint-documents.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
     '.github/workflows/ru-qa-actionlint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
     '.github/workflows/ru-qa-actions-lock.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
     '.github/workflows/ru-qa-ghalint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
     '.github/workflows/ru-scan-secrets.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.0'
+        - 'aglabo/ci-platform@v0.9.2-pre'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -88,9 +88,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'aglabo/ci-platform@v0.9.0':
-        ref: 'v0.9.0'
-        commit: 'sha1-82b65220d02c14e7a9d6564bf2b855c331908a61'
+    'aglabo/ci-platform@v0.9.2-pre':
+        ref: 'v0.9.2-pre'
+        commit: 'sha1-8648cae0027f531c3aadbf2abfc55b67de0ce023'
         owner_id: 211574028
         repo_id: 1154660752
         uses:
