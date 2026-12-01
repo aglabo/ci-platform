@@ -101,24 +101,53 @@ BREAKING CHANGE: required-tools input が必須になりました。
 
 2. `bash ./runners/run-shellspec.sh all` でテストを実行し、全テストが PASS することを確認する
 3. CI と同じ検証として、ローカルで `jactionlint`・`ghalint`・`betterleaks` を実行して問題がないことを確認する
-4. `CHANGELOG.md` に変更内容・影響範囲を記載する
-5. リリースノート `Release-Note.md` を今回のバージョンの内容に更新する
-6. `package.json` の `version` をこれから付けるタグに合わせて更新する
-7. `git tag v0.X.Y` でバージョンタグを作成し、`git push origin v0.X.Y` でプッシュする
-8. 次のコマンドで GitHub Release を公開する。
-   `Release-Note.md` 先頭の YAML フロントマターはリリース本文で区切り線や見出しとして表示されるため、除去した本文を一時ファイルに書き出して渡す
+4. リリース対象の実装をすべて `main` にマージし、そのコミットに `-pre` タグを作成してプッシュする
 
    ```bash
-   awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm' Release-Note.md \
-     | sed '/./,$!d' > release-notes.tmp.md
-   gh release create v0.X.Y --verify-tag --title v0.X.Y --notes-file release-notes.tmp.md
-   rm release-notes.tmp.md
+   git switch main && git pull --ff-only
+   git tag v0.X.Y-pre
+   git push origin v0.X.Y-pre
    ```
 
-   `gh release create` の前に、一時ファイルの先頭が本文の見出しになっていることを確認する
+5. リリース用の作業ブランチで、ワークフロー内の `aglabo/ci-platform` 参照を `@v0.X.Y-pre` に更新し、ロックファイルを更新する
 
-9. `gh release view v0.X.Y --json isImmutable` の結果が `"isImmutable": true` であることを確認する
-10. ワークフロー内の `aglabo/ci-platform` 参照を新しいタグに更新し、`gh actions-lock` でロックファイルを更新して、別コミットとして記録する
+   ```bash
+   # 参照をすべて @v0.X.Y-pre に書き換えてから、ロックファイルを更新する
+   gh actions-lock
+   gh actions-lock --verify --no-interactive
+   # 参照がすべて @v0.X.Y-pre になっていることを確認する
+   git grep -n 'aglabo/ci-platform/.*@' -- .github/workflows
+   # actions.lock の aglabo/ci-platform@v0.X.Y-pre の commit が、次の SHA と一致することを確認する
+   git rev-parse 'v0.X.Y-pre^{commit}'
+   ```
+
+6. `CHANGELOG.md` に変更内容・影響範囲を記載する
+7. リリースノート `Release-Note.md` を今回のバージョンの内容に更新する
+8. `package.json` の `version` をこれから付けるタグに合わせて更新する
+9. 作業ブランチを `main` にマージし、マージ後のコミットに `git tag v0.X.Y` でバージョンタグを作成して、`git push origin v0.X.Y` でプッシュする。
+   タグを作成する前に、`-pre` タグ以降の `.github/actions` の差分が `@version` コメントだけであることを確認する
+
+   ```bash
+   git switch main && git pull --ff-only
+   git diff v0.X.Y-pre HEAD -- .github/actions
+   git tag v0.X.Y
+   git push origin v0.X.Y
+   ```
+
+10. 次のコマンドで GitHub Release を公開する。
+    `Release-Note.md` 先頭の YAML フロントマターはリリース本文で区切り線や見出しとして表示されるため、除去した本文を一時ファイルに書き出して渡す
+
+    ```bash
+    awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm' Release-Note.md \
+      | sed '/./,$!d' > release-notes.tmp.md
+    gh release create v0.X.Y --verify-tag --title v0.X.Y --notes-file release-notes.tmp.md
+    rm release-notes.tmp.md
+    ```
+
+    `gh release create` の前に、一時ファイルの先頭が本文の見出しになっていることを確認する
+
+11. `gh release view v0.X.Y --json isImmutable` の結果が `"isImmutable": true` であることを確認する
+12. ワークフロー内の `aglabo/ci-platform` 参照を新しいタグに更新し、`gh actions-lock` でロックファイルを更新して、別コミットとして記録する
 
 :::note
 
@@ -128,8 +157,13 @@ immutable として公開したリリースは、タグの付け替えや削除�
 
 `package.json` は `private: true` のため npm には公開されませんが、
 バージョン情報の食い違いを防ぐためタグと同期させます。
-手順 10 のロックファイルにはタグ対象コミットの SHA が記録されるため、その更新コミット自身をタグに含めることはできません。
-タグ作成後に別コミットとして実施します。
+ロックファイルには参照先タグの対象コミットの SHA が記録されるため、コミットは自分自身に付けるタグを参照できません。
+そこで、手順 4 と 5 では、実装を含むコミットに `-pre` タグを付け、リリースタグ内のワークフローからは `-pre` タグを参照します。
+この手順を省くと、新しいリリースのワークフローは、直前に参照していたバージョンの Composite Action を実行します。
+手順 4 以降に `.github/actions` の処理を変更した場合は、変更をマージしたコミットに別名の `-pre` タグ (例: `v0.X.Y-pre.2`) を作成して、手順 5 をやり直します。
+`-pre` タグは `protect-version-tags` の対象であり、リリースタグが依存するため、移動や削除はしません。
+
+手順 12 は、手順 11 までで作成したリリースタグを参照するため、タグ作成後に別コミットとして実施します。
 
 :::
 
