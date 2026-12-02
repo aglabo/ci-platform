@@ -44,7 +44,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@types/react": "^19.3.0",
-    "http-proxy-middleware": "4.2.0",
+    "http-proxy-middleware": "4.2.2",
     "js-yaml": "4.3.2",
     "typescript": "~6.0.3",
     "webpack-dev-server": "5.2.6"
