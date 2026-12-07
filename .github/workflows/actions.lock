@@ -14,32 +14,32 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/deploy-pages@v5.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-pages-artifact@v5.0.0'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/ci-scan-secrets.yml': []
     '.github/workflows/ci-workflows-qa.yml': []
     '.github/workflows/ru-lint-documents.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
     '.github/workflows/ru-qa-actionlint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
     '.github/workflows/ru-qa-actions-lock.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
     '.github/workflows/ru-qa-ghalint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
     '.github/workflows/ru-scan-secrets.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'aglabo/ci-platform@v0.9.2-pre'
+        - 'aglabo/ci-platform@v0.9.3-pre'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -66,9 +66,9 @@ dependencies:
         commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
-    'actions/setup-node@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f':
@@ -88,9 +88,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
-    'aglabo/ci-platform@v0.9.2-pre':
-        ref: 'v0.9.2-pre'
-        commit: 'sha1-8648cae0027f531c3aadbf2abfc55b67de0ce023'
+    'aglabo/ci-platform@v0.9.3-pre':
+        ref: 'v0.9.3-pre'
+        commit: 'sha1-257480aca1b182808a9f7d22d18a0c538f23bc12'
         owner_id: 211574028
         repo_id: 1154660752
         uses:
