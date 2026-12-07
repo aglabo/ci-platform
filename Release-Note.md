@@ -1,35 +1,46 @@
 ---
-title: "ci-platform Release Notes v0.9.2"
-version: "0.9.2"
-date: 2026-12-01
+title: "ci-platform Release Notes v0.9.3"
+version: "0.9.3"
+date: 2026-12-07
 tags:
   - release
   - reusable-workflows
 summary: >
-  This release updates the default tool versions of ca-run-secretlint, ru-qa-actionlint, and ru-scan-secrets
+  This release fixes ca-run-secretlint to use the latest pnpm when package.json is missing
 ---
 
-## ci-platform v0.9.2 - 2026-12-01
+## ci-platform v0.9.3 - 2026-12-07
 
-`ca-run-secretlint`、`ru-qa-actionlint`、`ru-scan-secrets` が使用するツールのデフォルトバージョンを更新しました。
+`ca-run-secretlint` now uses the latest pnpm in repositories that have no `package.json`.
 
-## 主な変更
+## Highlights
 
-### ツールのデフォルトバージョンの更新
+### Fixed pnpm version resolution in `ca-run-secretlint`
 
-| 対象                | 入力                 | ツール      | 変更前 | 変更後 |
-| ------------------- | -------------------- | ----------- | ------ | ------ |
-| `ca-run-secretlint` | `secretlint-version` | secretlint  | 14.0.1 | 14.1.0 |
-| `ru-qa-actionlint`  | `version`            | jactionlint | 2.6.0  | 2.7.0  |
-| `ru-scan-secrets`   | `version`            | betterleaks | 1.10.0 | 1.10.1 |
-| `ru-scan-secrets`   | `secretlint-version` | secretlint  | 14.0.1 | 14.1.0 |
+Fixed `setup-pnpm` failing in repositories without a `package.json`.
+The pnpm version is resolved in the following order of priority.
 
-### ドキュメントの更新
+| Priority | Condition                     | pnpm version used                          |
+| -------- | ----------------------------- | ------------------------------------------ |
+| 1        | `pnpm-version` input is set   | The specified version                      |
+| 2        | `package.json` does not exist | `latest`                                   |
+| 3        | Otherwise                     | Empty (follows the `packageManager` field) |
 
-- `ru-scan-secrets` のリファレンスに記載している betterleaks と secretlint のデフォルトバージョンを更新しました。
+### Added tests
 
-## 移行時の注意
+- Updated the `ca-run-secretlint` unit tests.
+- Added tests for the input priority and the `hashFiles` detection.
+- Added tests for the `latest` fallback and the empty default.
+- Added the `test-run-secretlint` job to `_tests_ca_composite-actions.yml`.
 
-- 参照タグを `v0.9.2` に更新してください。
-- バージョンの入力を指定していない場合は、新しいデフォルトバージョンが使用されます。
-- 以前のバージョンを使い続ける場合は、上記の表の入力に変更前のバージョンを指定してください。
+### Documentation updates
+
+- Added the following steps to the release procedure in the developer guide.
+  - Create a `-pre` tag on the implementation commit.
+  - Relock `actions.lock`.
+
+## Migration Notes
+
+- Update the reference tag to `v0.9.3`.
+- In a repository without `package.json`, the latest pnpm is used when `pnpm-version` is not specified.
+- To keep using a specific version, set `pnpm-version` to that version.

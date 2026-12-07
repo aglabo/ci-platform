@@ -1,26 +1,56 @@
 ---
 title: "ci-platform Change Log"
-version: "0.9.2"
-date: 2026-12-01
+version: "0.9.3"
+date: 2026-12-07
 tags:
   - release
   - reusable-workflows
   - ci-platform
 summary: >
-  v0.9.2 updates the default tool versions of ca-run-secretlint, ru-qa-actionlint,
-  and ru-scan-secrets.
-  v0.9.0 adds a cspell document QA job to ru-lint-documents and documents the
-  ru-scan-secrets workflow on the documentation site.
-  v0.8.1 updates gh actions-lock to 0.5.0 and makes actions.lock compatible with 0.5.0.
-  v0.8.0 resolves tool configurations in the reusable workflows via _ca-resolve-config,
-  adds validate_path for root-confined path validation, and aligns all composite
-  actions, reusable workflows, and the package version to v0.8.0.
+  v0.9.3 fixes ca-run-secretlint to use the latest pnpm when package.json is missing
+  and documents the -pre tag and relock steps in the release procedure.
 ---
 
 <!-- textlint-disable
   ja-technical-writing/sentence-length,
   ja-technical-writing/max-comma
   -->
+
+## 0.9.3 - 2026-12-07
+
+### Overview
+
+This release fixes `ca-run-secretlint` so that it installs the latest pnpm when the
+repository has no `package.json`. The developer guide now describes the `-pre` tag
+and relock steps of the release procedure.
+
+### Fixed
+
+#### Composite Actions
+
+- `ca-run-secretlint`: Fixed `setup-pnpm` failing in repositories without
+  `package.json`. The pnpm version is now resolved in this order: the
+  `pnpm-version` input, `latest` when `package.json` is missing, and otherwise an
+  empty value so that the `packageManager` field applies (#235).
+
+#### Tests
+
+- `ca-run-secretlint` unit tests: Updated T-RSL-ACT-12 and added T-RSL-ACT-15 to
+  T-RSL-ACT-18, which cover the input priority, the `hashFiles` detection, the
+  `latest` fallback, and the empty default.
+- `_tests_ca_composite-actions.yml`: Added the `test-run-secretlint` job and
+  included its result in the summary.
+
+### Changed
+
+#### Documentation
+
+- `developer-guide/06-versioning-and-release.ja.mdx`: Added the steps to create a
+  `-pre` tag on the implementation commit and to relock `actions.lock` against it.
+  Also added the merge and `.github/actions` diff check before the release tag, and
+  renumbered the steps to 12 (#231).
+
+---
 
 ## 0.9.2 - 2026-12-01
 
