@@ -616,6 +616,91 @@ jobs:
 
           exit "${_failed}"
 
+  test-run-secretlint:
+    name: Test ca-run-secretlint (pnpm version resolution)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - setup-foundation
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        id: checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # no package.json -> pnpm-version falls back to latest and the action succeeds
+      - name: Prepare fixture (no package.json)
+        id: prepare-none
+        if: steps.checkout.outcome == 'success'
+        run: rm -f package.json
+
+      - name: Test ca-run-secretlint (no package.json)
+        id: test-no-package-json
+        if: steps.prepare-none.outcome == 'success'
+        uses: $/.github/actions/ca-run-secretlint
+
+      - name: Record pnpm version (no package.json)
+        id: version-none
+        if: steps.test-no-package-json.outcome == 'success'
+        run: echo "pnpm=$(pnpm --version)" >> "${GITHUB_OUTPUT}"
+
+      # minimal package.json without packageManager + no pnpm-version -> the action must fail
+      - name: Prepare fixture (minimal package.json)
+        id: prepare-minimal
+        if: steps.checkout.outcome == 'success'
+        run: echo '{}' > package.json
+
+      - name: Test ca-run-secretlint (minimal package.json, no pnpm-version)
+        id: test-minimal-no-version
+        if: steps.prepare-minimal.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/ca-run-secretlint
+
+      # control: the same minimal package.json with an explicit pnpm-version succeeds
+      - name: Test ca-run-secretlint (minimal package.json, explicit pnpm-version)
+        id: test-minimal-explicit-version
+        if: steps.prepare-minimal.outcome == 'success'
+        uses: $/.github/actions/ca-run-secretlint
+        with:
+          pnpm-version: "10"
+
+      - name: Verify outcomes
+        id: verify
+        if: steps.checkout.outcome == 'success'
+        env:
+          OUTCOME_NONE: ${{ steps.test-no-package-json.outcome }}
+          PNPM_NONE: ${{ steps.version-none.outputs.pnpm }}
+          OUTCOME_MINIMAL: ${{ steps.test-minimal-no-version.outcome }}
+          OUTCOME_EXPLICIT: ${{ steps.test-minimal-explicit-version.outcome }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          _expect "no-package-json/outcome" "${OUTCOME_NONE}" "success"
+          if [ -z "${PNPM_NONE}" ]; then
+            echo "::error::[no-package-json/pnpm-version] pnpm version is empty"
+            _failed=1
+          else
+            echo "[no-package-json/pnpm-version] OK: ${PNPM_NONE}"
+          fi
+
+          _expect "minimal-no-version/outcome" "${OUTCOME_MINIMAL}" "failure"
+          _expect "minimal-explicit-version/outcome" "${OUTCOME_EXPLICIT}" "success"
+
+          exit "${_failed}"
+
   summary:
     name: Test Summary
     runs-on: ubuntu-latest
@@ -629,6 +714,7 @@ jobs:
       - test-get-changed-files
       - test-resolve-sha
       - test-resolve-config
+      - test-run-secretlint
     permissions:
       contents: read
     steps:
@@ -641,6 +727,7 @@ jobs:
           RESULT_GET_CHANGED_FILES: ${{ needs.test-get-changed-files.result }}
           RESULT_RESOLVE_SHA: ${{ needs.test-resolve-sha.result }}
           RESULT_RESOLVE_CONFIG: ${{ needs.test-resolve-config.result }}
+          RESULT_RUN_SECRETLINT: ${{ needs.test-run-secretlint.result }}
         run: |
           _failed=0
 
@@ -660,6 +747,7 @@ jobs:
             echo "| test-get-changed-files  | $(_status "${RESULT_GET_CHANGED_FILES}") |"
             echo "| test-resolve-sha        | $(_status "${RESULT_RESOLVE_SHA}") |"
             echo "| test-resolve-config     | $(_status "${RESULT_RESOLVE_CONFIG}") |"
+            echo "| test-run-secretlint     | $(_status "${RESULT_RUN_SECRETLINT}") |"
           } >> "${GITHUB_STEP_SUMMARY}"
 
           [ "${RESULT_FOUNDATION}" = "success" ] || _failed=1
@@ -669,5 +757,6 @@ jobs:
           [ "${RESULT_GET_CHANGED_FILES}" = "success" ] || _failed=1
           [ "${RESULT_RESOLVE_SHA}" = "success" ] || _failed=1
           [ "${RESULT_RESOLVE_CONFIG}" = "success" ] || _failed=1
+          [ "${RESULT_RUN_SECRETLINT}" = "success" ] || _failed=1
 
           exit "${_failed}"
