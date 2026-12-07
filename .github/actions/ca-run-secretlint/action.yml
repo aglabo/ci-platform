@@ -15,7 +15,7 @@ description: |
 
 inputs:
   pnpm-version:
-    description: "pnpm version (empty: use packageManager of package.json)"
+    description: "pnpm version (empty: use packageManager of package.json; latest if package.json is missing)"
     required: false
     default: ""
   secretlint-version:
@@ -29,7 +29,7 @@ runs:
     - name: setup-pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
-        version: ${{ inputs.pnpm-version }}
+        version: ${{ inputs.pnpm-version || (hashFiles('package.json') == '' && 'latest') || '' }}
 
     - name: Run secretlint
       shell: bash

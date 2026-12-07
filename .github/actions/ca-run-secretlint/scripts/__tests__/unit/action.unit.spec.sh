@@ -185,11 +185,36 @@ secretlint-version"
         The lines of output should equal 2
       End
 
-      It 'T-RSL-ACT-12: passes the pnpm-version input to the pnpm setup step'
+      It 'T-RSL-ACT-12: pnpm setup uses the input, else packageManager, else latest when package.json is missing'
         When call _act_step_with
         The status should be success
         # shellcheck disable=SC2016
-        The output should equal 'version: ${{ inputs.pnpm-version }}'
+        The output should equal "version: \${{ inputs.pnpm-version || (hashFiles('package.json') == '' && 'latest') || '' }}"
+      End
+
+      It 'T-RSL-ACT-15: an explicit pnpm-version input takes priority over the fallbacks'
+        When call _act_step_with
+        The status should be success
+        # shellcheck disable=SC2016
+        The output should start with 'version: ${{ inputs.pnpm-version ||'
+      End
+
+      It 'T-RSL-ACT-16: detects a missing package.json with hashFiles'
+        When call _act_step_with
+        The status should be success
+        The output should include "hashFiles('package.json') == ''"
+      End
+
+      It 'T-RSL-ACT-17: falls back to latest when package.json is missing'
+        When call _act_step_with
+        The status should be success
+        The output should include "&& 'latest')"
+      End
+
+      It 'T-RSL-ACT-18: otherwise passes an empty version (packageManager of package.json)'
+        When call _act_step_with
+        The status should be success
+        The output should end with "|| '' }}"
       End
 
       It 'T-RSL-ACT-05: passes the inputs to the script through env'
