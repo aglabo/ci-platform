@@ -16,8 +16,8 @@ secretlint v14 以降は設定を同梱するため、設定ファイルは指�
 
 ## テスト対象の略語
 
-| 略語  | 対象                                 |
-| ----- | ------------------------------------ |
-| `VER` | `validate_secretlint_version`        |
-| `RUN` | `run-secretlint.sh` の `main`        |
-| `ACT` | `action.yml` (静的検査)              |
+| 略語     | 対象                          |
+| -------- | ----------------------------- |
+| `VER`    | `validate_secretlint_version` |
+| `RUN`    | `run-secretlint.sh` の `main` |
+| `ACTRSL` | `action.yml` (静的検査)       |
