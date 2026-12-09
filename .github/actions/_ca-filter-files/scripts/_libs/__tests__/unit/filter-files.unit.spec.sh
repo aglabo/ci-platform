@@ -111,15 +111,15 @@ _PPT_BAD_UTF8_TEXT=$'\xff.sh'
 # Valid pattern line followed by a line with an invalid UTF-8 byte; used by T-FF-PPT-12
 _PPT_BAD_UTF8_SECOND_LINE_TEXT=$'*.sh\nx\xff'
 # Locale set by the caller of check_byte_limit in the UTF-8 cases;
-# used by T-FF-CBL-06, T-FF-CBL-07, T-FF-CBL-08
+# used by T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
 _CBL_UTF8_LOCALE="C.UTF-8"
-# ASCII text of exactly 120000 bytes ("a" x 120000); used by T-FF-CBL-02
+# ASCII text of exactly 120000 bytes ("a" x 120000); used by T-FF-CBLFF-02
 printf -v _CBL_ASCII_MAX_TEXT 'a%.0s' {1..120000}
-# ASCII text of 120001 bytes ("a" x 120001); used by T-FF-CBL-04, T-FF-CBL-05
+# ASCII text of 120001 bytes ("a" x 120001); used by T-FF-CBLFF-04, T-FF-CBLFF-05
 printf -v _CBL_ASCII_OVER_TEXT 'a%.0s' {1..120001}
-# "あ" (3 bytes in UTF-8) x 40001 = 120003 bytes; used by T-FF-CBL-06
+# "あ" (3 bytes in UTF-8) x 40001 = 120003 bytes; used by T-FF-CBLFF-06
 printf -v _CBL_KANA_OVER_TEXT 'あ%.0s' {1..40001}
-# "あ" x 40000 = 120000 bytes; used by T-FF-CBL-07
+# "あ" x 40000 = 120000 bytes; used by T-FF-CBLFF-07
 printf -v _CBL_KANA_MAX_TEXT 'あ%.0s' {1..40000}
 # files lines of exactly FF_MAX_FILES (3000) lines ("a.sh" each, no trailing
 # LF); used by T-FF-CLL-02
@@ -207,19 +207,19 @@ _FF_MD_SH_FILES=$'a.md\nb.sh'
 # A path that starts with "!", then the same path without it; used by
 # T-FF-FF-20
 _FF_BANG_FILES=$'!a.sh\na.sh'
-# Kept lines a.sh and b.sh, LF-separated with no trailing LF; used by T-FF-EO-01
+# Kept lines a.sh and b.sh, LF-separated with no trailing LF; used by T-FF-EOFF-01
 _EO_TWO_KEPT=$'a.sh\nb.sh'
-# Whole output file after emitting _EO_TWO_KEPT; used by T-FF-EO-01
+# Whole output file after emitting _EO_TWO_KEPT; used by T-FF-EOFF-01
 _EO_TWO_KEPT_OUTPUT=$'files<<EOF\na.sh\nb.sh\nEOF\ncount=2'
-# Whole output file after emitting no kept lines; used by T-FF-EO-04
+# Whole output file after emitting no kept lines; used by T-FF-EOFF-04
 _EO_NO_KEPT_OUTPUT=$'files<<EOF\nEOF\ncount=0'
-# Kept lines whose first line equals the default delimiter EOF; used by T-FF-EO-10
+# Kept lines whose first line equals the default delimiter EOF; used by T-FF-EOFF-10
 _EO_EOF_KEPT=$'EOF\na.sh'
 # 1000 kept lines f1.sh .. f1000.sh, LF-separated with no trailing LF;
-# used by T-FF-EO-11
+# used by T-FF-EOFF-11
 printf -v _EO_THOUSAND_KEPT 'f%d.sh\n' {1..1000}
 _EO_THOUSAND_KEPT=${_EO_THOUSAND_KEPT%$'\n'}
-# Line already in the output file before emit_outputs runs; used by T-FF-EO-12
+# Line already in the output file before emit_outputs runs; used by T-FF-EOFF-12
 _EO_EXISTING_LINE='existing=1'
 
 ##
@@ -314,7 +314,7 @@ _fe_source_isolated_copy() {
 ##
 # Run check_byte_limit with the caller's LC_ALL set to _CBL_UTF8_LOCALE
 # (function-local, so it never leaks between examples); used by
-# T-FF-CBL-06, T-FF-CBL-07.
+# T-FF-CBLFF-06, T-FF-CBLFF-07.
 # @arg $@ arguments passed to check_byte_limit as is
 # @return check_byte_limit's exit code
 _cbl_check_in_utf8() {
@@ -325,7 +325,7 @@ _cbl_check_in_utf8() {
 ##
 # With the caller's LC_ALL set to _CBL_UTF8_LOCALE (function-local), call
 # check_byte_limit files a.sh "$FF_MAX_FILES_BYTES" and print LC_ALL as seen
-# by the caller afterwards; used by T-FF-CBL-08.
+# by the caller afterwards; used by T-FF-CBLFF-08.
 # @stdout the caller's LC_ALL after the call
 # @return check_byte_limit's exit code
 _cbl_lc_all_after_check() {
@@ -455,7 +455,7 @@ _eo_teardown() {
 
 ##
 # Run emit_outputs with all the arguments, then count the entries (including
-# dot files) left in <dir>; used by T-FF-EO-06.
+# dot files) left in <dir>; used by T-FF-EOFF-06.
 # Sets: _eo_dir_entries — number of entries in <dir> after the call
 # @arg $1 dir  — directory passed to emit_outputs as the output file
 # @arg $2 kept — kept lines passed to emit_outputs as is
@@ -474,7 +474,7 @@ _eo_run_into_dir() {
 ##
 # Replace write_multiline_output with a stub that returns 2 (a write failure)
 # without writing anything, run emit_outputs with all the arguments, then
-# restore the original definition; used by T-FF-EO-08.
+# restore the original definition; used by T-FF-EOFF-08.
 # @arg $1 file — output file passed to emit_outputs as is
 # @arg $2 kept — kept lines passed to emit_outputs as is
 # @return emit_outputs's exit code; 3 when write_multiline_output is not
@@ -492,7 +492,7 @@ _eo_run_with_failing_wmo() {
 ##
 # Replace write_output with a stub that returns 2 (a write failure) without
 # writing anything, run emit_outputs with all the arguments, then restore the
-# original definition; used by T-FF-EO-09. write_multiline_output is not
+# original definition; used by T-FF-EOFF-09. write_multiline_output is not
 # replaced, so the files output is really written first.
 # @arg $1 file — output file passed to emit_outputs as is
 # @arg $2 kept — kept lines passed to emit_outputs as is
@@ -510,7 +510,7 @@ _eo_run_with_failing_wo() {
 
 ##
 # Write the single line _EO_EXISTING_LINE to <file>, then run emit_outputs
-# with all the arguments; used by T-FF-EO-12.
+# with all the arguments; used by T-FF-EOFF-12.
 # Requires: _eo_setup has run (the directory of <file> exists)
 # @arg $1 file — output file passed to emit_outputs as is
 # @arg $2 kept — kept lines passed to emit_outputs as is
@@ -526,9 +526,9 @@ _eo_run_with_existing() {
 # filter-files.lib.sh: helper functions for the _ca-filter-files composite action.
 # Assigned test IDs: T-FF-FE-01 .. T-FF-FE-13, T-FF-CLE-01 .. T-FF-CLE-09,
 #                    T-FF-PFL-01 .. T-FF-PFL-19, T-FF-PPT-01 .. T-FF-PPT-12,
-#                    T-FF-CBL-01 .. T-FF-CBL-08, T-FF-CLL-01 .. T-FF-CLL-08,
+#                    T-FF-CBLFF-01 .. T-FF-CBLFF-08, T-FF-CLL-01 .. T-FF-CLL-08,
 #                    T-FF-CP-01 .. T-FF-CP-12, T-FF-GTR-01 .. T-FF-GTR-40,
-#                    T-FF-FF-01 .. T-FF-FF-20, T-FF-EO-01 .. T-FF-EO-13
+#                    T-FF-FF-01 .. T-FF-FF-20, T-FF-EOFF-01 .. T-FF-EOFF-13
 Describe 'filter-files.lib.sh'
   ##
   # ff_error: emit one "::error::" annotation line to stderr. The form is chosen
@@ -543,7 +543,7 @@ Describe 'filter-files.lib.sh'
   #            a value with LF and a workflow command stays on one line;
   #            "%", CR and LF are each encoded, and an already-encoded-looking
   #            value ("%0A") has its "%" encoded rather than kept.
-  Describe 'ff_error'
+  Describe 'T-FF-FE: ff_error'
     # 正常系: FE-01..03 the normal form (value passed), FE-04 the empty form (value omitted)
     Context 'When: 正常系'
       It '[Normal] T-FF-FE-01: 通常の形式で stderr に 1 行出す'
@@ -616,6 +616,64 @@ Describe 'filter-files.lib.sh'
   End
 
   ##
+  # load guard: FILTER_FILES_LIB_LOADED marks the library as loaded, and the
+  # first source loads the shared libraries output.lib.sh and validation.lib.sh
+  # (which loads error.lib.sh). Every example sources
+  # the library in a fresh bash process (via the _fe_*_fresh_shell helpers),
+  # because the spec shell has already loaded it via Include.
+  # Assigned test IDs: T-FF-FE-05, T-FF-FE-06, T-FF-FE-08, T-FF-FE-13
+  # Scenarios: the first source returns 0, sets the guard to 1 and defines the
+  #            library's own function (ff_error) and those of output.lib.sh
+  #            (validate_output_file, write_multiline_output, write_output);
+  #            a second source returns 0 with empty stderr;
+  #            a copy whose relative output.lib.sh is missing fails to load;
+  #            a source with the guard already set returns 0 without
+  #            defining ff_error.
+  Describe 'load guard'
+    # 正常系: sourcing in a fresh process sets the guard and defines the functions
+    Context 'When: 正常系'
+      It '[Normal] T-FF-FE-05: 1 回目の読み込みでガード変数が設定され、依存関数がそろう'
+        When call _fe_source_lib_in_fresh_shell
+        The status should equal 0
+        The line 1 of output should equal 'loaded=1'
+        The line 2 of output should equal 'ff_error=defined'
+        The line 3 of output should equal 'validate_output_file=defined'
+        The line 4 of output should equal 'write_multiline_output=defined'
+        The line 5 of output should equal 'write_output=defined'
+        The line 6 of output should equal 'source_status=0'
+      End
+
+      It '[Normal] T-FF-FE-06: 2 回目の読み込みでもエラーにならない'
+        When call _fe_resource_lib_in_fresh_shell
+        The status should equal 0
+        The stderr should equal ''
+      End
+    End
+
+    # 異常系: FE-08 an isolated copy without the shared library fails to load
+    Context 'When: 異常系'
+      BeforeEach '_fe_setup'
+      AfterEach '_fe_teardown'
+
+      It '[Error] T-FF-FE-08: output.lib.sh が見つからなければ読み込みを失敗させる'
+        When call _fe_source_isolated_copy
+        The status should not equal 0
+        The stderr should include 'output.lib.sh'
+      End
+    End
+
+    # エッジケース: FE-13 a preset guard makes the source return without defining anything
+    Context 'When: エッジケース'
+      It '[Edge] T-FF-FE-13: ガード変数が設定済みなら関数を定義せずに戻る'
+        When call _fe_source_lib_in_fresh_shell 1
+        The status should equal 0
+        The output should include 'ff_error=undefined'
+        The output should include 'source_status=0'
+      End
+    End
+  End
+
+  ##
   # check_line_endings: check one input (files or patterns) for a CR that is
   # not followed by LF, and report only the first offending line via ff_error.
   # Assigned test IDs: T-FF-CLE-01, T-FF-CLE-02, T-FF-CLE-03, T-FF-CLE-04,
@@ -631,7 +689,7 @@ Describe 'filter-files.lib.sh'
   #            a CR line after a CRLF line is reported as that line only;
   #            with several CR lines, only the first one is reported;
   #            an extra CR right before a CRLF is reported (status 1).
-  Describe 'check_line_endings'
+  Describe 'T-FF-CLE: check_line_endings'
     # 正常系: CLE-01 LF-only line breaks, CLE-02 CRLF line breaks,
     #         CLE-03 empty string
     Context 'When: 正常系'
@@ -740,7 +798,7 @@ Describe 'filter-files.lib.sh'
   #            stderr); an input made only of LFs also gives 0 lines;
   #            a non-ASCII line that is valid UTF-8 is kept unchanged, also
   #            at the boundaries U+0080, U+FFFF and U+10FFFF.
-  Describe 'parse_filelist'
+  Describe 'T-FF-PFL: parse_filelist'
     # 正常系: PFL-01 two LF-separated lines, PFL-02 CRLF converted to LF,
     #         PFL-03 no empty line for a trailing LF,
     #         PFL-04 a zero-length line is dropped,
@@ -993,7 +1051,7 @@ Describe 'filter-files.lib.sh'
   #            status 0, empty stderr); an invalid UTF-8 byte on the second
   #            line is reported with that line only (status 1, one stderr
   #            line without the first line, empty stdout).
-  Describe 'parse_patterns'
+  Describe 'T-FF-PPT: parse_patterns'
     # 正常系: PPT-01 two LF-separated lines, PPT-02 spaces at both ends removed,
     #         PPT-03 trailing tab removed,
     #         PPT-04 a whitespace-only line is dropped,
@@ -1106,8 +1164,8 @@ Describe 'filter-files.lib.sh'
   ##
   # check_byte_limit: check that one input (files or patterns) is within its
   # byte limit, counted in bytes before conversion or splitting.
-  # Assigned test IDs: T-FF-CBL-01, T-FF-CBL-02, T-FF-CBL-03, T-FF-CBL-04,
-  #                    T-FF-CBL-05, T-FF-CBL-06, T-FF-CBL-07, T-FF-CBL-08
+  # Assigned test IDs: T-FF-CBLFF-01, T-FF-CBLFF-02, T-FF-CBLFF-03, T-FF-CBLFF-04,
+  #                    T-FF-CBLFF-05, T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
   # Scenarios: the byte-limit constants FF_MAX_FILES_BYTES and
   #            FF_MAX_PATTERNS_BYTES are both 120000 and readonly
   #            (status 0, empty stderr); a files value of exactly
@@ -1125,12 +1183,12 @@ Describe 'filter-files.lib.sh'
   #            empty stderr); with the caller's LC_ALL set to C.UTF-8, the
   #            caller's LC_ALL is still C.UTF-8 after the check (status 0,
   #            empty stderr).
-  Describe 'check_byte_limit'
+  Describe 'T-FF-CBLFF: check_byte_limit'
     # 正常系: CBL-01 the byte-limit constants are 120000 and readonly,
     #         CBL-02 a value of exactly the limit is accepted,
     #         CBL-03 a small value is accepted
     Context 'When: 正常系'
-      It '[Normal] T-FF-CBL-01: バイト数の上限の定数は 120000'
+      It '[Normal] T-FF-CBLFF-01: バイト数の上限の定数は 120000'
         When call declare -p FF_MAX_FILES_BYTES FF_MAX_PATTERNS_BYTES
         The status should equal 0
         The line 1 of output should equal 'declare -r FF_MAX_FILES_BYTES="120000"'
@@ -1138,13 +1196,13 @@ Describe 'filter-files.lib.sh'
         The stderr should equal ''
       End
 
-      It '[Normal] T-FF-CBL-02: 上限ちょうどを受け付ける'
+      It '[Normal] T-FF-CBLFF-02: 上限ちょうどを受け付ける'
         When call check_byte_limit files "$_CBL_ASCII_MAX_TEXT" "$FF_MAX_FILES_BYTES"
         The status should equal 0
         The stderr should equal ''
       End
 
-      It '[Normal] T-FF-CBL-03: 小さい値を受け付ける'
+      It '[Normal] T-FF-CBLFF-03: 小さい値を受け付ける'
         When call check_byte_limit files a.sh "$FF_MAX_FILES_BYTES"
         The status should equal 0
         The stderr should equal ''
@@ -1155,14 +1213,14 @@ Describe 'filter-files.lib.sh'
     #         (nothing is printed to stdout),
     #         CBL-05 a patterns value over the limit is reported as patterns
     Context 'When: 異常系'
-      It '[Error] T-FF-CBL-04: files が 120001 バイトならエラー'
+      It '[Error] T-FF-CBLFF-04: files が 120001 バイトならエラー'
         When call check_byte_limit files "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_FILES_BYTES"
         The status should equal 1
         The stderr should equal "::error::files: exceeds the limit of 120000 bytes (got: '120001')"
         The output should equal ''
       End
 
-      It '[Error] T-FF-CBL-05: patterns が 120001 バイトならエラー'
+      It '[Error] T-FF-CBLFF-05: patterns が 120001 バイトならエラー'
         When call check_byte_limit patterns "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_PATTERNS_BYTES"
         The status should equal 1
         The stderr should start with "::error::patterns: exceeds the limit of 120000 bytes"
@@ -1175,20 +1233,20 @@ Describe 'filter-files.lib.sh'
     #               CBL-07 multibyte text of exactly the limit in bytes is accepted,
     #               CBL-08 the caller's LC_ALL is not changed by the check
     Context 'When: エッジケース'
-      It '[Edge] T-FF-CBL-06: 日本語 40001 字 (120003 バイト) はエラー'
+      It '[Edge] T-FF-CBLFF-06: 日本語 40001 字 (120003 バイト) はエラー'
         When call _cbl_check_in_utf8 files "$_CBL_KANA_OVER_TEXT" "$FF_MAX_FILES_BYTES"
         The status should equal 1
         The stderr should include "(got: '120003')"
         The stderr should start with "::error::files:"
       End
 
-      It '[Edge] T-FF-CBL-07: 日本語 40000 字 (120000 バイト) は受け付ける'
+      It '[Edge] T-FF-CBLFF-07: 日本語 40000 字 (120000 バイト) は受け付ける'
         When call _cbl_check_in_utf8 files "$_CBL_KANA_MAX_TEXT" "$FF_MAX_FILES_BYTES"
         The status should equal 0
         The stderr should equal ''
       End
 
-      It '[Edge] T-FF-CBL-08: 呼び出し元のロケールを変えない'
+      It '[Edge] T-FF-CBLFF-08: 呼び出し元のロケールを変えない'
         When call _cbl_lc_all_after_check
         The status should equal 0
         The output should equal 'C.UTF-8'
@@ -1214,7 +1272,7 @@ Describe 'filter-files.lib.sh'
   #            1 (status 0, empty stderr); two lines are counted as 2 and are
   #            rejected at a limit of 1 (status 1, one ::error::files: line
   #            with got: '2').
-  Describe 'check_line_limit'
+  Describe 'T-FF-CLL: check_line_limit'
     # 正常系: CLL-01 the line-limit constants are 3000 and 100 and readonly,
     #         CLL-02 files lines of exactly 3000 accepted,
     #         CLL-03 patterns lines of exactly 100 accepted
@@ -1303,7 +1361,7 @@ Describe 'filter-files.lib.sh'
   #            line, empty stdout); a pattern with a tab inside and a pattern
   #            that ends with a backslash are accepted (status 0, empty
   #            stdout, empty stderr).
-  Describe 'check_patterns'
+  Describe 'T-FF-CP: check_patterns'
     # 正常系: CP-01 a line that does not start with "!" is accepted,
     #         CP-02 a line that starts with "!" is accepted,
     #         CP-03 include and exclude lines mixed are accepted,
@@ -1432,7 +1490,7 @@ Describe 'filter-files.lib.sh'
   #            "***.sh");
   #            "?" matches one UTF-8 character, a leading "." is matched
   #            like any other character, and matching is case-sensitive.
-  Describe 'glob_to_regex'
+  Describe 'T-FF-GTR: glob_to_regex'
     # 正常系: GTR-01 "*" matches a file name without "/",
     #         GTR-02 "*" does not match across "/",
     #         GTR-03 "**" alone matches a file name,
@@ -1756,7 +1814,7 @@ Describe 'filter-files.lib.sh'
   # which call it directly (not in a subshell) so that a change of the
   # caller's state is seen. FF-14 calls it through _ff_filter_outside_repo,
   # which runs it in a subshell in a temp dir outside any git work tree.
-  Describe 'filter_files'
+  Describe 'T-FF-FF: filter_files'
     # 正常系: FF-01 only the lines that match an include pattern are kept;
     #         FF-02 a later exclude pattern overrides an earlier include;
     #         FF-03 with exclude patterns only, every other line is kept;
@@ -1945,7 +2003,7 @@ Describe 'filter-files.lib.sh'
   ##
   # emit_outputs: validate the output file, then append the files and count
   # outputs, in this order.
-  # Assigned test IDs: T-FF-EO-01 .. T-FF-EO-13
+  # Assigned test IDs: T-FF-EOFF-01 .. T-FF-EOFF-13
   # Steps: validate_output_file returning 1 is reported as the empty form of a
   # GITHUB_OUTPUT error and returning 2 as the GITHUB_OUTPUT "is not a
   # writable file" error with the path as the value, both without writing
@@ -1959,7 +2017,7 @@ Describe 'filter-files.lib.sh'
   # by _eo_setup. EO-08 / EO-09 call it through _eo_run_with_failing_*, which
   # replace a shared function with a stub only inside that example and
   # restore it afterwards.
-  Describe 'emit_outputs'
+  Describe 'T-FF-EOFF: emit_outputs'
     BeforeEach '_eo_setup'
     AfterEach '_eo_teardown'
 
@@ -1967,13 +2025,13 @@ Describe 'filter-files.lib.sh'
     # EO-02 files is written before count; EO-03 success returns 0 and
     # prints nothing; EO-04 no kept lines give an empty files and count=0
     Context 'When: 正常系'
-      It '[Normal] T-FF-EO-01: 保持行を files に、件数を count に書く'
+      It '[Normal] T-FF-EOFF-01: 保持行を files に、件数を count に書く'
         When call emit_outputs "$_eo_file" "$_EO_TWO_KEPT"
         The status should equal 0
         The contents of file "$_eo_file" should equal "$_EO_TWO_KEPT_OUTPUT"
       End
 
-      It '[Normal] T-FF-EO-02: files を count より先に書く'
+      It '[Normal] T-FF-EOFF-02: files を count より先に書く'
         When call emit_outputs "$_eo_file" a.sh
         The status should equal 0
         The line 1 of contents of file "$_eo_file" should equal 'files<<EOF'
@@ -1981,14 +2039,14 @@ Describe 'filter-files.lib.sh'
         The lines of contents of file "$_eo_file" should equal 4
       End
 
-      It '[Normal] T-FF-EO-03: 成功時は 0 を返し、stdout に何も出さない'
+      It '[Normal] T-FF-EOFF-03: 成功時は 0 を返し、stdout に何も出さない'
         When call emit_outputs "$_eo_file" a.sh
         The status should equal 0
         The output should equal ''
         The stderr should equal ''
       End
 
-      It '[Normal] T-FF-EO-04: 0 件なら files は空、count は 0'
+      It '[Normal] T-FF-EOFF-04: 0 件なら files は空、count は 0'
         When call emit_outputs "$_eo_file" ''
         The status should equal 0
         The contents of file "$_eo_file" should equal "$_EO_NO_KEPT_OUTPUT"
@@ -2005,14 +2063,14 @@ Describe 'filter-files.lib.sh'
     # reported as "count: failed to write" with the path and files is left
     # in place
     Context 'When: 異常系'
-      It '[Error] T-FF-EO-05: 出力先が空ならエラー'
+      It '[Error] T-FF-EOFF-05: 出力先が空ならエラー'
         When call emit_outputs '' a.sh
         The status should equal 1
         The output should equal ''
         The stderr should equal '::error::GITHUB_OUTPUT: value must not be empty'
       End
 
-      It '[Error] T-FF-EO-06: 出力先がディレクトリならエラー'
+      It '[Error] T-FF-EOFF-06: 出力先がディレクトリならエラー'
         When call _eo_run_into_dir "$_eo_dir" a.sh
         The status should equal 1
         The output should equal ''
@@ -2020,14 +2078,14 @@ Describe 'filter-files.lib.sh'
         The variable _eo_dir_entries should equal 0
       End
 
-      It '[Error] T-FF-EO-07: 親ディレクトリが無ければエラー'
+      It '[Error] T-FF-EOFF-07: 親ディレクトリが無ければエラー'
         When call emit_outputs "${_eo_tmpdir}/no-such-dir/out" a.sh
         The status should equal 1
         The output should equal ''
         The stderr should equal "::error::GITHUB_OUTPUT: is not a writable file (got: '${_eo_tmpdir}/no-such-dir/out')"
       End
 
-      It '[Error] T-FF-EO-08: files の書き込みに失敗したら count を書かない'
+      It '[Error] T-FF-EOFF-08: files の書き込みに失敗したら count を書かない'
         When call _eo_run_with_failing_wmo "$_eo_file" a.sh
         The status should equal 1
         The output should equal ''
@@ -2036,7 +2094,7 @@ Describe 'filter-files.lib.sh'
         The contents of file "$_eo_file" should not include 'files<<'
       End
 
-      It '[Error] T-FF-EO-09: count の書き込みに失敗したら files は残る'
+      It '[Error] T-FF-EOFF-09: count の書き込みに失敗したら files は残る'
         When call _eo_run_with_failing_wo "$_eo_file" a.sh
         The status should equal 1
         The output should equal ''
@@ -2052,21 +2110,21 @@ Describe 'filter-files.lib.sh'
     # appended after it; EO-13 a missing output file under a writable
     # directory is created by the write
     Context 'When: エッジケース'
-      It '[Edge] T-FF-EO-10: 保持行に EOF があれば区切り文字を選び直す'
+      It '[Edge] T-FF-EOFF-10: 保持行に EOF があれば区切り文字を選び直す'
         When call emit_outputs "$_eo_file" "$_EO_EOF_KEPT"
         The status should equal 0
         The line 1 of contents of file "$_eo_file" should equal 'files<<EOF_1'
         The contents of file "$_eo_file" should include 'count=2'
       End
 
-      It '[Edge] T-FF-EO-11: count は先頭ゼロ・空白の無い 10 進整数'
+      It '[Edge] T-FF-EOFF-11: count は先頭ゼロ・空白の無い 10 進整数'
         When call emit_outputs "$_eo_file" "$_EO_THOUSAND_KEPT"
         The status should equal 0
         The lines of contents of file "$_eo_file" should equal 1003
         The line 1003 of contents of file "$_eo_file" should equal 'count=1000'
       End
 
-      It '[Edge] T-FF-EO-12: 既存の内容を残して追記する'
+      It '[Edge] T-FF-EOFF-12: 既存の内容を残して追記する'
         When call _eo_run_with_existing "$_eo_file" a.sh
         The status should equal 0
         The line 1 of contents of file "$_eo_file" should equal 'existing=1'
@@ -2074,68 +2132,10 @@ Describe 'filter-files.lib.sh'
         The lines of contents of file "$_eo_file" should equal 5
       End
 
-      It '[Edge] T-FF-EO-13: 存在しない出力先は書き出しで作られる'
+      It '[Edge] T-FF-EOFF-13: 存在しない出力先は書き出しで作られる'
         When call emit_outputs "${_eo_tmpdir}/out" a.sh
         The status should equal 0
         The line 4 of contents of file "${_eo_tmpdir}/out" should equal 'count=1'
-      End
-    End
-  End
-
-  ##
-  # load guard: FILTER_FILES_LIB_LOADED marks the library as loaded, and the
-  # first source loads the shared libraries output.lib.sh and validation.lib.sh
-  # (which loads error.lib.sh). Every example sources
-  # the library in a fresh bash process (via the _fe_*_fresh_shell helpers),
-  # because the spec shell has already loaded it via Include.
-  # Assigned test IDs: T-FF-FE-05, T-FF-FE-06, T-FF-FE-08, T-FF-FE-13
-  # Scenarios: the first source returns 0, sets the guard to 1 and defines the
-  #            library's own function (ff_error) and those of output.lib.sh
-  #            (validate_output_file, write_multiline_output, write_output);
-  #            a second source returns 0 with empty stderr;
-  #            a copy whose relative output.lib.sh is missing fails to load;
-  #            a source with the guard already set returns 0 without
-  #            defining ff_error.
-  Describe 'load guard'
-    # 正常系: sourcing in a fresh process sets the guard and defines the functions
-    Context 'When: 正常系'
-      It '[Normal] T-FF-FE-05: 1 回目の読み込みでガード変数が設定され、依存関数がそろう'
-        When call _fe_source_lib_in_fresh_shell
-        The status should equal 0
-        The line 1 of output should equal 'loaded=1'
-        The line 2 of output should equal 'ff_error=defined'
-        The line 3 of output should equal 'validate_output_file=defined'
-        The line 4 of output should equal 'write_multiline_output=defined'
-        The line 5 of output should equal 'write_output=defined'
-        The line 6 of output should equal 'source_status=0'
-      End
-
-      It '[Normal] T-FF-FE-06: 2 回目の読み込みでもエラーにならない'
-        When call _fe_resource_lib_in_fresh_shell
-        The status should equal 0
-        The stderr should equal ''
-      End
-    End
-
-    # 異常系: FE-08 an isolated copy without the shared library fails to load
-    Context 'When: 異常系'
-      BeforeEach '_fe_setup'
-      AfterEach '_fe_teardown'
-
-      It '[Error] T-FF-FE-08: output.lib.sh が見つからなければ読み込みを失敗させる'
-        When call _fe_source_isolated_copy
-        The status should not equal 0
-        The stderr should include 'output.lib.sh'
-      End
-    End
-
-    # エッジケース: FE-13 a preset guard makes the source return without defining anything
-    Context 'When: エッジケース'
-      It '[Edge] T-FF-FE-13: ガード変数が設定済みなら関数を定義せずに戻る'
-        When call _fe_source_lib_in_fresh_shell 1
-        The status should equal 0
-        The output should include 'ff_error=undefined'
-        The output should include 'source_status=0'
       End
     End
   End
