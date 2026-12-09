@@ -3,18 +3,18 @@
 # src: ./.github/actions/ca-validate-environment/scripts/__tests__/validate-apps/unit/check-jq.unit.spec.sh
 # @(#) : Unit tests for check_jq() in validate-apps.sh
 
-Describe 'check_jq()'
+Describe 'T-VEN-CJQ: check_jq()'
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   Include "${SCRIPT_DIR}/validate-apps.sh"
   export GITHUB_OUTPUT="/dev/null"
 
   Context 'when jq is available'
-    It 'returns success'
+    It '[Normal] T-VEN-CJQ-01: returns success'
       When call check_jq
       The status should be success
     End
 
-    It 'outputs nothing to stderr'
+    It '[Normal] T-VEN-CJQ-02: outputs nothing to stderr'
       When call check_jq
       The status should be success
       The stderr should be blank
@@ -35,12 +35,12 @@ Describe 'check_jq()'
     BeforeEach 'setup_empty_path'
     AfterEach 'teardown_empty_path'
 
-    It 'returns failure'
+    It '[Error] T-VEN-CJQ-03: returns failure'
       When call check_jq
       The status should be failure
     End
 
-    It 'outputs nothing to stderr'
+    It '[Error] T-VEN-CJQ-04: outputs nothing to stderr'
       When call check_jq
       The status should be failure
       The stderr should be blank

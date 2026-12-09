@@ -20,9 +20,9 @@ Describe 'validate-git-runner.sh - Architecture Unit'
   # OS Detection Tests
   # ============================================================================
 
-  Describe 'detect_os()'
+  Describe 'T-VEN-DOS: detect_os()'
     Context 'with Linux argument'
-      It 'returns normalized os name'
+      It '[Normal] T-VEN-DOS-01: returns normalized os name'
         When call detect_os "Linux"
         The status should be success
         The output should eq "linux"
@@ -30,7 +30,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with Darwin argument'
-      It 'returns normalized os name'
+      It '[Normal] T-VEN-DOS-02: returns normalized os name'
         When call detect_os "Darwin"
         The status should be success
         The output should eq "darwin"
@@ -38,7 +38,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with uppercase LINUX argument'
-      It 'normalizes to lowercase'
+      It '[Normal] T-VEN-DOS-03: normalizes to lowercase'
         When call detect_os "LINUX"
         The status should be success
         The output should eq "linux"
@@ -46,7 +46,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with Windows MINGW64 string'
-      It 'normalizes to lowercase'
+      It '[Normal] T-VEN-DOS-04: normalizes to lowercase'
         When call detect_os "MINGW64_NT-10.0-19045"
         The status should be success
         The output should eq "mingw64_nt-10.0-19045"
@@ -54,7 +54,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with Cygwin string'
-      It 'normalizes to lowercase'
+      It '[Normal] T-VEN-DOS-05: normalizes to lowercase'
         When call detect_os "CYGWIN_NT-10.0"
         The status should be success
         The output should eq "cygwin_nt-10.0"
@@ -66,9 +66,9 @@ Describe 'validate-git-runner.sh - Architecture Unit'
   # Architecture Detection Tests
   # ============================================================================
 
-  Describe 'detect_architecture()'
+  Describe 'T-VEN-DAR: detect_architecture()'
     Context 'with x86_64 argument'
-      It 'returns x86_64'
+      It '[Normal] T-VEN-DAR-01: returns x86_64'
         When call detect_architecture "x86_64"
         The status should be success
         The output should eq "x86_64"
@@ -76,7 +76,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with aarch64 argument'
-      It 'returns aarch64'
+      It '[Normal] T-VEN-DAR-02: returns aarch64'
         When call detect_architecture "aarch64"
         The status should be success
         The output should eq "aarch64"
@@ -84,7 +84,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with 32bit ARM argument'
-      It 'returns arm'
+      It '[Normal] T-VEN-DAR-03: returns arm'
         When call detect_architecture "arm"
         The status should be success
         The output should eq "arm"
@@ -92,7 +92,7 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with 32bit x86 argument'
-      It 'returns i686'
+      It '[Normal] T-VEN-DAR-04: returns i686'
         When call detect_architecture "i686"
         The status should be success
         The output should eq "i686"
@@ -104,9 +104,9 @@ Describe 'validate-git-runner.sh - Architecture Unit'
   # OS Validation Tests
   # ============================================================================
 
-  Describe 'validate_os()'
+  Describe 'T-VEN-VOS: validate_os()'
     Context 'with Linux OS'
-      It 'returns success for Linux OS'
+      It '[Normal] T-VEN-VOS-01: returns success for Linux OS'
         When call validate_os "linux"
         The status should be success
         The output should eq "SUCCESS:Operating system is Linux"
@@ -114,25 +114,25 @@ Describe 'validate-git-runner.sh - Architecture Unit'
     End
 
     Context 'with non-Linux OS'
-      It 'returns failure for Darwin (macOS)'
+      It '[Error] T-VEN-VOS-02: returns failure for Darwin (macOS)'
         When call validate_os "darwin"
         The status should be failure
         The output should eq "ERROR:Unsupported OS: darwin (Linux required)"
       End
 
-      It 'returns failure for Windows'
+      It '[Error] T-VEN-VOS-03: returns failure for Windows'
         When call validate_os "mingw64_nt-10.0-19045"
         The status should be failure
         The output should eq "ERROR:Unsupported OS: mingw64_nt-10.0-19045 (Linux required)"
       End
 
-      It 'returns failure for FreeBSD'
+      It '[Error] T-VEN-VOS-04: returns failure for FreeBSD'
         When call validate_os "freebsd"
         The status should be failure
         The output should eq "ERROR:Unsupported OS: freebsd (Linux required)"
       End
 
-      It 'returns failure with empty OS value'
+      It '[Error] T-VEN-VOS-05: returns failure with empty OS value'
         When call validate_os ""
         The status should be failure
         The output should eq "ERROR:Unsupported OS:  (Linux required)"

@@ -3,7 +3,7 @@
 # src: ./.github/actions/ca-validate-environment/scripts/__tests__/validate-apps/functional/handle-validation-error.functional.spec.sh
 # @(#) : Functional tests for handle_validation_error() in validate-apps.sh
 
-Describe 'handle_validation_error()'
+Describe 'T-VEN-HVE: handle_validation_error()'
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   Include "${SCRIPT_DIR}/validate-apps.sh"
 
@@ -21,26 +21,26 @@ Describe 'handle_validation_error()'
   }
 
   Describe 'default behavior (fail-fast)'
-    It 'returns failure status'
+    It '[Error] T-VEN-HVE-01: returns failure status'
       When call handle_validation_error "Git version too old"
       The status should be failure
       The stderr should not be blank
     End
 
-    It 'outputs error message to stderr with ::error:: prefix'
+    It '[Error] T-VEN-HVE-02: outputs error message to stderr with ::error:: prefix'
       When call handle_validation_error "Git version too old"
       The status should be failure
       The stderr should include "::error::Git version too old"
     End
 
-    It 'writes status=error to GITHUB_OUTPUT'
+    It '[Error] T-VEN-HVE-03: writes status=error to GITHUB_OUTPUT'
       When call handle_validation_error "Git version too old"
       The status should be failure
       The stderr should not be blank
       The contents of file "$GITHUB_OUTPUT_FILE" should include "status=error"
     End
 
-    It 'writes message to GITHUB_OUTPUT'
+    It '[Error] T-VEN-HVE-04: writes message to GITHUB_OUTPUT'
       When call handle_validation_error "Git version too old"
       The status should be failure
       The stderr should not be blank

@@ -20,7 +20,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
   # Permission Probe Functional Tests
   # ============================================================================
 
-  Describe 'probe_github_write_permission()'
+  Describe 'T-VEN-PGWF: probe_github_write_permission()'
     BeforeEach 'setup_probe_tests'
     AfterEach 'cleanup_probe_tests'
 
@@ -42,7 +42,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGWF-01: returns success'
         When call probe_github_write_permission "commit"
         The status should be success
       End
@@ -56,7 +56,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-PGWF-02: returns failure'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Permission denied (403)"
@@ -71,7 +71,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGWF-03: returns success'
         When call probe_github_write_permission "commit"
         The status should be success
       End
@@ -86,7 +86,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post get_default_branch
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGWF-04: returns success'
         When call probe_github_write_permission "pr"
         The status should be success
       End
@@ -101,7 +101,7 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post get_default_branch
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-PGWF-05: returns failure'
         When call probe_github_write_permission "pr"
         The status should be failure
         The stderr should include "Permission denied (403)"
@@ -116,13 +116,13 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
         export -f github_api_post
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-PGWF-06: returns failure'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Authentication failed"
       End
 
-      It 'outputs authentication error to stderr'
+      It '[Error] T-VEN-PGWF-07: outputs authentication error to stderr'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Authentication failed"
@@ -130,13 +130,13 @@ Describe 'validate-permissions.sh - probe_github_write_permission() Functional'
     End
 
     Context 'unknown operation'
-      It 'returns failure'
+      It '[Error] T-VEN-PGWF-08: returns failure'
         When call probe_github_write_permission "delete"
         The status should be failure
         The stderr should include "Unknown operation"
       End
 
-      It 'outputs unknown operation error to stderr'
+      It '[Error] T-VEN-PGWF-09: outputs unknown operation error to stderr'
         When call probe_github_write_permission "delete"
         The status should be failure
         The stderr should include "Unknown operation"

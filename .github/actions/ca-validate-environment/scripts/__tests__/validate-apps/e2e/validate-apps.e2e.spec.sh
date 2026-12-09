@@ -3,7 +3,7 @@
 # src: ./.github/actions/__tests__/e2e/validate-apps/validate-apps.e2e.spec.sh
 # @(#) : E2E tests for main() - end-user facing orchestrator in validate-apps.sh
 
-Describe 'main() - E2E'
+Describe 'T-VEN-MAINVA: main() - E2E'
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   Include "${SCRIPT_DIR}/validate-apps.sh"
 
@@ -27,7 +27,7 @@ Describe 'main() - E2E'
   # ============================================================================
 
   Describe 'success cases'
-    It 'validates default apps (git + curl) successfully'
+    It '[Normal] T-VEN-MAINVA-01: validates default apps (git + curl) successfully'
       run_main() { main < /dev/null; }
       When call run_main
       The status should be success
@@ -35,7 +35,7 @@ Describe 'main() - E2E'
       The stderr should include "Application validation passed"
     End
 
-    It 'writes status=success to GITHUB_OUTPUT'
+    It '[Normal] T-VEN-MAINVA-02: writes status=success to GITHUB_OUTPUT'
       check_output_status() {
         main < /dev/null > /dev/null
         grep "^status=" "$GITHUB_OUTPUT_FILE" | tr -d '\r'
@@ -45,7 +45,7 @@ Describe 'main() - E2E'
       The stderr should not be blank
     End
 
-    It 'writes message with Git and curl to GITHUB_OUTPUT'
+    It '[Normal] T-VEN-MAINVA-03: writes message with Git and curl to GITHUB_OUTPUT'
       check_output_message() {
         main < /dev/null > /dev/null
         grep -A20 "^message<<" "$GITHUB_OUTPUT_FILE" | tr -d '\r'
@@ -62,7 +62,7 @@ Describe 'main() - E2E'
   # ============================================================================
 
   Describe 'failure cases'
-    It 'returns failure when additional app via stdin does not exist'
+    It '[Error] T-VEN-MAINVA-04: returns failure when additional app via stdin does not exist'
       run_main_with_bad_app() {
         echo "nonExistentCmd12345|NonExistent" | main
       }
@@ -72,7 +72,7 @@ Describe 'main() - E2E'
       The stderr should include "NonExistent is not installed"
     End
 
-    It 'writes status=error to GITHUB_OUTPUT on failure'
+    It '[Error] T-VEN-MAINVA-05: writes status=error to GITHUB_OUTPUT on failure'
       check_error_status() {
         echo "nonExistentCmd12345|NonExistent" | main > /dev/null || true
         grep "^status=" "$GITHUB_OUTPUT_FILE" | tr -d '\r'

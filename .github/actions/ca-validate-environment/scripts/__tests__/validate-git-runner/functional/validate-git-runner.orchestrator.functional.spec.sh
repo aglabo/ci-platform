@@ -55,7 +55,7 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
   # 許容: self-hosted / larger / vendor 不問
   # ============================================================================
 
-  Describe 'validate_git_runner()'
+  Describe 'T-VEN-VGR: validate_git_runner()'
     Context 'require-git-hosted=false (default): self-hosted runner is allowed'
       BeforeEach 'setup_self_hosted_default'
 
@@ -64,14 +64,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export RUNNER_ENVIRONMENT="self-hosted"
       }
 
-      It 'returns success for self-hosted runner'
+      It '[Normal] T-VEN-VGR-01: returns success for self-hosted runner'
         When call validate_git_runner
         The status should be success
         The output should be present
         The stderr should be blank
       End
 
-      It 'outputs validation passed message'
+      It '[Normal] T-VEN-VGR-02: outputs validation passed message'
         When call validate_git_runner
         The status should be success
         The output should include "GitHub runner validation passed"
@@ -87,7 +87,7 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         unset RUNNER_ENVIRONMENT
       }
 
-      It 'returns success when RUNNER_ENVIRONMENT is not set'
+      It '[Normal] T-VEN-VGR-03: returns success when RUNNER_ENVIRONMENT is not set'
         When call validate_git_runner
         The status should be success
         The output should be present
@@ -103,14 +103,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export RUNNER_ENVIRONMENT="github-hosted"
       }
 
-      It 'returns success for github-hosted runner'
+      It '[Normal] T-VEN-VGR-04: returns success for github-hosted runner'
         When call validate_git_runner
         The status should be success
         The output should be present
         The stderr should be blank
       End
 
-      It 'outputs RUNNER_ENVIRONMENT confirmation'
+      It '[Normal] T-VEN-VGR-05: outputs RUNNER_ENVIRONMENT confirmation'
         When call validate_git_runner
         The status should be success
         The output should include "github-hosted"
@@ -130,14 +130,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export RUNNER_ENVIRONMENT="self-hosted"
       }
 
-      It 'returns failure for self-hosted runner'
+      It '[Error] T-VEN-VGR-06: returns failure for self-hosted runner'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs GitHub-hosted runner error to stderr'
+      It '[Error] T-VEN-VGR-07: outputs GitHub-hosted runner error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "GitHub-hosted runner"
@@ -153,14 +153,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export -f detect_os
       }
 
-      It 'returns failure for non-Linux OS'
+      It '[Error] T-VEN-VGR-08: returns failure for non-Linux OS'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs Linux requirement error to stderr'
+      It '[Error] T-VEN-VGR-09: outputs Linux requirement error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "Linux"
@@ -176,14 +176,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export -f detect_architecture
       }
 
-      It 'returns failure for unsupported architecture'
+      It '[Error] T-VEN-VGR-10: returns failure for unsupported architecture'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs unsupported architecture error to stderr'
+      It '[Error] T-VEN-VGR-11: outputs unsupported architecture error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "Unsupported architecture"
@@ -200,14 +200,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export -f detect_architecture
       }
 
-      It 'returns failure on architecture mismatch'
+      It '[Error] T-VEN-VGR-12: returns failure on architecture mismatch'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs architecture mismatch error to stderr'
+      It '[Error] T-VEN-VGR-13: outputs architecture mismatch error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "mismatch"
@@ -222,14 +222,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         export GITHUB_ACTIONS="false"
       }
 
-      It 'returns failure when not in GitHub Actions environment'
+      It '[Error] T-VEN-VGR-14: returns failure when not in GitHub Actions environment'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs GitHub Actions environment error to stderr'
+      It '[Error] T-VEN-VGR-15: outputs GitHub Actions environment error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "GitHub Actions"
@@ -244,14 +244,14 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         unset RUNNER_TEMP
       }
 
-      It 'returns failure when RUNNER_TEMP is missing'
+      It '[Error] T-VEN-VGR-16: returns failure when RUNNER_TEMP is missing'
         When call validate_git_runner
         The status should be failure
         The output should be present
         The stderr should be present
       End
 
-      It 'outputs missing variables error to stderr'
+      It '[Error] T-VEN-VGR-17: outputs missing variables error to stderr'
         When call validate_git_runner
         The status should be failure
         The stderr should include "environment variables"
@@ -266,7 +266,7 @@ Describe 'validate-git-runner.sh - Orchestrator Functional'
         unset GITHUB_PATH
       }
 
-      It 'returns failure when GITHUB_PATH is missing'
+      It '[Error] T-VEN-VGR-18: returns failure when GITHUB_PATH is missing'
         When call validate_git_runner
         The status should be failure
         The output should be present

@@ -3,7 +3,7 @@
 # src: ./.github/actions/ca-validate-environment/scripts/__tests__/validate-apps/functional/validate-app-version.functional.spec.sh
 # @(#) : Functional tests for validate_app_version() in validate-apps.sh
 
-Describe 'validate_app_version()'
+Describe 'T-VEN-VAVF: validate_app_version()'
   # Get absolute path to script
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   SCRIPT_PATH="${SCRIPT_DIR}/validate-apps.sh"
@@ -15,21 +15,21 @@ Describe 'validate_app_version()'
   Include "$SCRIPT_PATH"
 
   Context 'success cases'
-    It 'returns SUCCESS for valid version (git)'
+    It '[Normal] T-VEN-VAVF-01: returns SUCCESS for valid version (git)'
       When call validate_app_version "git" "Git" "field:3" "2.0"
       The status should be success
       The line 1 of output should start with "SUCCESS:"
       The stderr should include "✓"
     End
 
-    It 'returns SUCCESS when version meets minimum'
+    It '[Normal] T-VEN-VAVF-02: returns SUCCESS when version meets minimum'
       When call validate_app_version "bash" "Bash" "regex:version ([0-9.]+)" "4.0"
       The status should be success
       The line 1 of output should start with "SUCCESS:"
       The stderr should include "✓"
     End
 
-    It 'returns WARNING when no minimum version specified'
+    It '[Normal] T-VEN-VAVF-03: returns WARNING when no minimum version specified'
       When call validate_app_version "git" "Git" "" ""
       The status should be success
       The line 1 of output should start with "WARNING:"
@@ -39,7 +39,7 @@ Describe 'validate_app_version()'
   End
 
   Context 'version too low'
-    It 'returns ERROR when version is below minimum'
+    It '[Error] T-VEN-VAVF-04: returns ERROR when version is below minimum'
       When call validate_app_version "git" "Git" "field:3" "999.0"
       The status should be failure
       The line 1 of output should start with "ERROR:"
@@ -47,7 +47,7 @@ Describe 'validate_app_version()'
       The stderr should include "::error::"
     End
 
-    It 'returns ERROR with version details'
+    It '[Error] T-VEN-VAVF-05: returns ERROR with version details'
       When call validate_app_version "bash" "Bash" "regex:version ([0-9.]+)" "999.0"
       The status should be failure
       The line 1 of output should start with "ERROR:"
@@ -58,7 +58,7 @@ Describe 'validate_app_version()'
   End
 
   Context 'extraction errors'
-    It 'returns ERROR when extractor is invalid'
+    It '[Error] T-VEN-VAVF-06: returns ERROR when extractor is invalid'
       When call validate_app_version "git" "Git" "field:abc" "2.30"
       The status should be failure
       The line 1 of output should start with "ERROR:"
@@ -66,7 +66,7 @@ Describe 'validate_app_version()'
       The stderr should include "Invalid field number"
     End
 
-    It 'returns ERROR when regex pattern does not match'
+    It '[Error] T-VEN-VAVF-07: returns ERROR when regex pattern does not match'
       When call validate_app_version "git" "Git" "regex:notfound ([0-9.]+)" "2.30"
       The status should be failure
       The line 1 of output should start with "ERROR:"
