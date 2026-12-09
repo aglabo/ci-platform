@@ -60,7 +60,7 @@ Describe 'output.lib.sh'
   #            with no stdout/stderr output and creates no directory;
   #            the delimiter is the first of EOF, EOF_1, EOF_2, ... that equals no <line> argument exactly;
   #            a <line> containing "<<" is written as-is.
-  Describe 'write_multiline_output'
+  Describe 'T-FF-WMO: write_multiline_output'
     BeforeEach '_wmo_setup'
     AfterEach '_wmo_teardown'
 
