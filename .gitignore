@@ -6,8 +6,9 @@
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 
-## ------------------------------------------------------------
+## ---------------------------------------------------------------
 ##   default: ignore all files
+# ignore all
 *
 
 ## ---------------------------------------------------------------
@@ -19,6 +20,10 @@
 !**/LICENSE*
 !**/CONTRIBUTING*
 
+# Allow version up documents
+!**/CHANGELOG*
+!**/Release-Note*
+
 # Allow .github directories
 !.github/
 !.github/**
@@ -26,20 +31,23 @@
 # Allow editorconfig
 !**/.editorconfig
 
-# Allow settings
-!**/settings.json
-
 
 ## Root configs
+# allow on ext
+!*.json
+!*.jsonc
+!*.yaml
+!*.yml
+!*rc
+!*spec
+
+# allow pnpm packages
 !**/package.json
 !**/pnpm-lock.yaml
-!**/renovate.json
-!**/lefthook.yml
-!**/dprint.jsonc
+
+# allow shell settings
 !**/.shellspec
-!**/.mcp.json
-!**/CHANGELOG.*
-!**/Release-Note.*
+
 
 ## Project directories
 # config files
@@ -53,10 +61,14 @@
 !configs/**/*.js
 !configs/**/*.mjs
 
-# runners & scripts
+## Scripts
+# runners (for pnpm scripts)
 !/runners
 !/runners/**
 !/runners/**/*.sh
+!/runners/**/*.ts
+
+# scripts (develop environment, ...)
 !/scripts
 !/scripts/**
 !/scripts/**/*.sh
@@ -73,18 +85,13 @@
 ## AI Agents
 # General
 !**/AGENT.md
-
-# claude code
 !**/CLAUDE*.md
 
 # allowlist details: .claude/.gitignore
 !.claude/
-!.claude/agents/
-!.claude/agents/**
-!.claude/rules/
-!.claude/rules/**
-!.claude/commands/
-!.claude/commands/**
+!.claude/**/
+!.claude/**/*.md
+!.claude/**/*.sh
 
 ##  Editor
 #   VSCode
@@ -94,8 +101,12 @@
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
+
+# cspell settings, dictionaries
 !.vscode/cspell*
-!.vscode/cspell*/**
+!.vscode/cspell*/**/
+!.vscode/cspell*/**/*.dic
+
 
 ## ---------------------------------------------------------------
 ##  Project specific
@@ -111,6 +122,17 @@
 
 # source (tests live in src/**/__tests__/{unit,functional,integration,e2e})
 
+## ---------------------------------------------------------------
+##   Allow settings/ignore
+
+
+# Allow settings
+!**/settings.json
+**/*.local.*
+
+# allow all gitignore
+!**/.gitignore
+!**/*ignore
 
 ## ---------------------------------------------------------------
 ##  Re-exclude: secrets and generated files
@@ -172,12 +194,3 @@ thumbs.db
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
-
-
-
-## ---------------------------------------------------------------
-##   Allow ignore
-
-# allow all gitignore
-!**/.gitignore
-!**/*ignore
