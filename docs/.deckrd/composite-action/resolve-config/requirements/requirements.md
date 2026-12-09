@@ -317,8 +317,8 @@ CI では `_tests_ca_composite-actions.yml` の `test-resolve-config` ジョブ�
 | REQ-F-007  | AC-015, AC-016                 | F    |
 | REQ-F-008  | AC-017                         | F    |
 | REQ-F-009  | AC-018, AC-019                 | F    |
-| REQ-NF-001 | (T-RC-ACT-04, T-RC-ACT-05)     | NF   |
-| REQ-NF-002 | (T-RC-RC-0304)                 | NF   |
+| REQ-NF-001 | (T-RC-ACTRC-04, T-RC-ACTRC-05) | NF   |
+| REQ-NF-002 | (T-RC-RC-24)                   | NF   |
 | REQ-NF-003 | (specifications.md R-ERR-001)  | NF   |
 
 ## 11. Change History

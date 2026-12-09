@@ -3,6 +3,7 @@ title: resolve-config
 test_scope: RC
 owns:
   - .github/actions/_ca-resolve-config/**
+  - .github/actions/_libs/__tests__/unit/path.unit.spec.sh
 ---
 
 ## resolve-config
@@ -13,21 +14,16 @@ owns:
 決めたファイルの絶対パスと、その出所 (`input` / `local` / `global`) を出力する。
 
 パスの検査は共有ライブラリ `.github/actions/_libs/path.lib.sh` の `validate_path` に任せる。
-`validate_path` のテスト `_libs/__tests__/unit/path.unit.spec.sh` は `test_scope: PA` で書かれている。
-本モジュールの `test_scope` とは異なるため、本モジュールは所有しない。
+`validate_path` のテスト `_libs/__tests__/unit/path.unit.spec.sh` は本モジュールが所有する。
+テスト ID は本モジュールの `test_scope: RC` と略語 `VP` で書く。
 
 ## テスト対象の略語
 
-テストコードは、ユニットのグループ名に ID を宣言していない。
-略語は、ケース ID の第 2 セグメントから導出する。
-functional のケースは、略語の代わりにシナリオ番号 (`01`〜`05`) を使う。
+テストコードは、対象ごとのグループ名にグループ ID (`T-RC-<略語>`) を宣言する。
 
-| 略語  | 対象                                                       |
-| ----- | ---------------------------------------------------------- |
-| `RC`  | `resolve_config` (`resolve-config.lib.sh`)                 |
-| `ACT` | `action.yml` (静的検査)                                    |
-| `01`  | `resolve-config.sh`: 設定ファイルが解決できる              |
-| `02`  | `resolve-config.sh`: 解決できずエラーになる                |
-| `03`  | `resolve-config.sh`: source で読み込む                     |
-| `04`  | `resolve-config.sh`: `INPUT_CONFIG` が不在で local は存在  |
-| `05`  | `resolve-config.sh`: パスに空白を含む                      |
+| 略語     | 対象                                       |
+| -------- | ------------------------------------------ |
+| `RC`     | `resolve_config` (`resolve-config.lib.sh`) |
+| `ACTRC`  | `action.yml` (静的検査)                    |
+| `MAINRC` | `resolve-config.sh` の `main` (functional) |
+| `VP`     | `validate_path` (`_libs/path.lib.sh`)      |
