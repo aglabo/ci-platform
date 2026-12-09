@@ -579,7 +579,7 @@ Describe 'ca-get-changed-files'
   # the internal _ca-filter-files action; the file list byte limit
   # GCF_MAX_FILES_BYTES and FF_MAX_FILES_BYTES of _ca-filter-files are both
   # assigned the shared constant GHA_MAX_ENV_VALUE_BYTES.
-  Describe 'action.yml と配下の静的検査'
+  Describe 'T-GCF-GACT: action.yml と配下の静的検査'
     # 正常系: the declared contract of action.yml
     Context 'When: 正常系'
       It '[Normal] T-GCF-GACT-01: 入力は commit-count と pattern だけ'

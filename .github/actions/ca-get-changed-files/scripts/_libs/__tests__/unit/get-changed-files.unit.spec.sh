@@ -695,7 +695,7 @@ Describe 'get-changed-files.lib.sh'
   # the library sourced twice still loads and lists the files; an after that
   # is not HEAD returns only the changes between before and after, those of
   # the commits in between included.
-  Describe 'list_changed_files'
+  Describe 'T-GCF-LCF: list_changed_files'
     # 正常系: the list of changed files
     Context 'When: 正常系'
       It '[Normal] T-GCF-LCF-01: 変更と追加のファイルを返す'
