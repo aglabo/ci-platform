@@ -41,49 +41,51 @@ _run_integration_flow() {
 
 # T-05-01: [正常] 正常系統合フロー
 
-Describe 'Given: valid inputs, pnpm-lock.yaml and bin/ exist, node_modules/.bin/ exists'
-  BeforeEach 'setup_env'
-  AfterEach 'cleanup_env'
+Describe 'T-SR-INTSR: setup-repo library chain'
+  Describe 'Given: valid inputs, pnpm-lock.yaml and bin/ exist, node_modules/.bin/ exists'
+    BeforeEach 'setup_env'
+    AfterEach 'cleanup_env'
 
-  Describe 'When: validate_inputs, validate_repo_structure, verify_and_add_path are called in sequence'
-    Describe 'Then: Task T-05-01 - all libraries pass and GITHUB_PATH is updated'
-      It "T-05-01-01: exits 0 and GITHUB_PATH contains bin/ path"
-        When call _run_integration_flow
-        The status should equal 0
-        The contents of file "${GITHUB_PATH}" should include "${_TEST_DIR}/bin"
+    Describe 'When: validate_inputs, validate_repo_structure, verify_and_add_path are called in sequence'
+      Describe 'Then: [T-05-01] - all libraries pass and GITHUB_PATH is updated'
+        It "[Normal] T-SR-INTSR-01: exits 0 and GITHUB_PATH contains bin/ path"
+          When call _run_integration_flow
+          The status should equal 0
+          The contents of file "${GITHUB_PATH}" should include "${_TEST_DIR}/bin"
+        End
       End
     End
   End
-End
 
-# T-05-02: [異常] 異常系統合フロー
+  # T-05-02: [異常] 異常系統合フロー
 
-Describe 'Given: invalid repo format (no slash)'
-  BeforeEach 'setup_env'
-  AfterEach 'cleanup_env'
+  Describe 'Given: invalid repo format (no slash)'
+    BeforeEach 'setup_env'
+    AfterEach 'cleanup_env'
 
-  Describe 'When: validate_inputs is called with repo="agla-doc-tools"'
-    Describe 'Then: Task T-05-02-01 - validate_inputs fails before subsequent scripts'
-      It "T-05-02-01: exits 1 and stderr contains ::error::"
-        When run validate_inputs "agla-doc-tools" "./tools/agla" "v1.0.0"
-        The stderr should include "::error::"
-        The status should equal 1
+    Describe 'When: validate_inputs is called with repo="agla-doc-tools"'
+      Describe 'Then: [T-05-02-01] - validate_inputs fails before subsequent scripts'
+        It "[Error] T-SR-INTSR-02: exits 1 and stderr contains ::error::"
+          When run validate_inputs "agla-doc-tools" "./tools/agla" "v1.0.0"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: path/.repo contains different repo (other/repo@abc123)'
-  BeforeEach 'setup_env'
-  AfterEach 'cleanup_env'
+  Describe 'Given: path/.repo contains different repo (other/repo@abc123)'
+    BeforeEach 'setup_env'
+    AfterEach 'cleanup_env'
 
-  Describe 'When: check_existing is called with repo="owner/repo" but .repo has "other/repo@abc123"'
-    Describe 'Then: Task T-05-02-02 - check_existing exits 1 on repo conflict'
-      It "T-05-02-02: exits 1 and stderr contains ::error::"
-        printf 'other/repo@abc123' > "${_TEST_DIR}/.repo"
-        When run check_existing "owner/repo" "${_TEST_DIR}"
-        The stderr should include "::error::"
-        The status should equal 1
+    Describe 'When: check_existing is called with repo="owner/repo" but .repo has "other/repo@abc123"'
+      Describe 'Then: [T-05-02-02] - check_existing exits 1 on repo conflict'
+        It "[Error] T-SR-INTSR-03: exits 1 and stderr contains ::error::"
+          printf 'other/repo@abc123' > "${_TEST_DIR}/.repo"
+          When run check_existing "owner/repo" "${_TEST_DIR}"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
