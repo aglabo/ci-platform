@@ -60,65 +60,67 @@ _teardown_extract() {
 
 # ─── Tests
 
-Describe 'Given: valid tar.gz containing actionlint binary'
-  BeforeEach '_setup_extract_ok'
-  AfterEach '_teardown_extract'
+Describe 'T-ST-EXI: extract_install'
+  Describe 'Given: valid tar.gz containing actionlint binary'
+    BeforeEach '_setup_extract_ok'
+    AfterEach '_teardown_extract'
 
-  Describe 'When: extract_install is called'
-    Describe 'Then: Task T-ext-nor - Normal Cases'
-      It "T-ext-nor-01: binary exists at \${_bin_dir}/actionlint"
-        When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
-        The file "${_test_bin_dir}/actionlint" should be exist
-      End
+    Describe 'When: extract_install is called'
+      Describe 'Then: [T-ext-nor] - Normal Cases'
+        It "[Normal] T-ST-EXI-01: binary exists at \${_bin_dir}/actionlint"
+          When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
+          The file "${_test_bin_dir}/actionlint" should be exist
+        End
 
-      It "T-ext-nor-02: binary has permission 755"
-        When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
-        The file "${_test_bin_dir}/actionlint" should be executable
-      End
-    End
-  End
-End
-
-Describe 'Given: tar.gz contains no actionlint binary (only README)'
-  BeforeEach '_setup_extract_no_binary'
-  AfterEach '_teardown_extract'
-
-  Describe 'When: extract_install is called'
-    Describe 'Then: Task T-ext-err - Binary Not Found'
-      It "T-ext-err-01: stderr contains ::error:: and exit code is 4"
-        When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
-        The stderr should include "::error::"
-        The status should equal 4
+        It "[Normal] T-ST-EXI-02: binary has permission 755"
+          When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
+          The file "${_test_bin_dir}/actionlint" should be executable
+        End
       End
     End
   End
-End
 
-Describe 'Given: tar.gz is corrupted (not a valid archive)'
-  BeforeEach '_setup_extract_corrupt'
-  AfterEach '_teardown_extract'
+  Describe 'Given: tar.gz contains no actionlint binary (only README)'
+    BeforeEach '_setup_extract_no_binary'
+    AfterEach '_teardown_extract'
 
-  Describe 'When: extract_install is called'
-    Describe 'Then: Task T-ext-err - Tar Failure'
-      It "T-ext-err-02: stderr contains ::error:: and exit code is 4"
-        When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
-        The stderr should include "::error::"
-        The status should equal 4
+    Describe 'When: extract_install is called'
+      Describe 'Then: [T-ext-err] - Binary Not Found'
+        It "[Error] T-ST-EXI-03: stderr contains ::error:: and exit code is 4"
+          When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
+          The stderr should include "::error::"
+          The status should equal 4
+        End
       End
     End
   End
-End
 
-Describe 'Given: BIN_DIR already contains an existing actionlint binary'
-  BeforeEach '_setup_extract_idempotent'
-  AfterEach '_teardown_extract'
+  Describe 'Given: tar.gz is corrupted (not a valid archive)'
+    BeforeEach '_setup_extract_corrupt'
+    AfterEach '_teardown_extract'
 
-  Describe 'When: extract_install is called'
-    Describe 'Then: Task T-ext-edg - Idempotency'
-      It "T-ext-edg-01: overwrites existing binary and exits 0"
-        When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
-        The file "${_test_bin_dir}/actionlint" should be exist
-        The status should be success
+    Describe 'When: extract_install is called'
+      Describe 'Then: [T-ext-err] - Tar Failure'
+        It "[Error] T-ST-EXI-04: stderr contains ::error:: and exit code is 4"
+          When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
+          The stderr should include "::error::"
+          The status should equal 4
+        End
+      End
+    End
+  End
+
+  Describe 'Given: BIN_DIR already contains an existing actionlint binary'
+    BeforeEach '_setup_extract_idempotent'
+    AfterEach '_teardown_extract'
+
+    Describe 'When: extract_install is called'
+      Describe 'Then: [T-ext-edg] - Idempotency'
+        It "[Edge] T-ST-EXI-05: overwrites existing binary and exits 0"
+          When call extract_install "actionlint" "$_test_temp_dir" "$_test_bin_dir"
+          The file "${_test_bin_dir}/actionlint" should be exist
+          The status should be success
+        End
       End
     End
   End
@@ -143,33 +145,35 @@ _teardown_cleanup() {
   rm -rf "$_test_temp_dir"
 }
 
-Describe 'Given: TEMP_DIR exists'
-  BeforeEach '_setup_cleanup'
-  AfterEach '_teardown_cleanup'
-  Describe 'When: cleanup is called'
-    Describe 'Then: Task T-cln-nor - Normal Cases'
-      It "T-cln-nor-01: removes TEMP_DIR"
-        When call cleanup "$_test_temp_dir"
-        The directory "$_test_temp_dir" should not be exist
-        The output should include "Cleanup completed"
-      End
-      It "T-cln-nor-02: outputs Cleanup completed to stdout"
-        When call cleanup "$_test_temp_dir"
-        The output should include "Cleanup completed"
+Describe 'T-ST-CLN: cleanup'
+  Describe 'Given: TEMP_DIR exists'
+    BeforeEach '_setup_cleanup'
+    AfterEach '_teardown_cleanup'
+    Describe 'When: cleanup is called'
+      Describe 'Then: [T-cln-nor] - Normal Cases'
+        It "[Normal] T-ST-CLN-01: removes TEMP_DIR"
+          When call cleanup "$_test_temp_dir"
+          The directory "$_test_temp_dir" should not be exist
+          The output should include "Cleanup completed"
+        End
+        It "[Normal] T-ST-CLN-02: outputs Cleanup completed to stdout"
+          When call cleanup "$_test_temp_dir"
+          The output should include "Cleanup completed"
+        End
       End
     End
   End
-End
 
-Describe 'Given: TEMP_DIR does not exist'
-  BeforeEach '_setup_cleanup_nonexistent'
-  AfterEach '_teardown_cleanup'
-  Describe 'When: cleanup is called'
-    Describe 'Then: Task T-cln-edg - Edge Cases'
-      It "T-cln-edg-01: exits 0 even when TEMP_DIR does not exist (idempotent)"
-        When call cleanup "$_test_temp_dir"
-        The status should be success
-        The output should include "Cleanup completed"
+  Describe 'Given: TEMP_DIR does not exist'
+    BeforeEach '_setup_cleanup_nonexistent'
+    AfterEach '_teardown_cleanup'
+    Describe 'When: cleanup is called'
+      Describe 'Then: [T-cln-edg] - Edge Cases'
+        It "[Edge] T-ST-CLN-03: exits 0 even when TEMP_DIR does not exist (idempotent)"
+          When call cleanup "$_test_temp_dir"
+          The status should be success
+          The output should include "Cleanup completed"
+        End
       End
     End
   End

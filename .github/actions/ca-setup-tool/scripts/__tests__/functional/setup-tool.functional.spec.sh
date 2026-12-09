@@ -328,147 +328,149 @@ _teardown_integration() {
 
 # ─── T-15: setup-tool.sh 統合テスト ──────────────────────────────────────────
 
-Describe 'Given: valid fixtures and mocked curl'
-  BeforeEach '_setup_integration_ok'
-  BeforeEach '_mock_curl_integration'
-  AfterEach '_teardown_integration'
+Describe 'T-ST-MAINSTF: setup-tool.sh main'
+  Describe 'Given: valid fixtures and mocked curl'
+    BeforeEach '_setup_integration_ok'
+    BeforeEach '_mock_curl_integration'
+    AfterEach '_teardown_integration'
 
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-nor - Normal Cases'
-      It "T-sts-nor-04: binary actionlint exists in BIN_DIR and is executable"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should be executable
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-nor] - Normal Cases'
+        It "[Normal] T-ST-MAINSTF-01: binary actionlint exists in BIN_DIR and is executable"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should be executable
+        End
+        It "[Normal] T-ST-MAINSTF-02: exits 0"
+          When run main "rhysd/actionlint" "1.7.7"
+          The status should be success
+        End
+        It "[Normal] T-ST-MAINSTF-03: BIN_DIR exists after main() returns"
+          When run main "rhysd/actionlint" "1.7.7"
+          The directory "${_test_runner_temp}/bin" should be exist
+        End
+        It "[Normal] T-ST-MAINSTF-04: v-prefixed version v1.7.7 normalizes and exits 0"
+          When run main "rhysd/actionlint" "v1.7.7"
+          The status should be success
+        End
       End
-      It "T-sts-nor-05: exits 0"
-        When run main "rhysd/actionlint" "1.7.7"
-        The status should be success
-      End
-      It "T-sts-nor-07: BIN_DIR exists after main() returns"
-        When run main "rhysd/actionlint" "1.7.7"
-        The directory "${_test_runner_temp}/bin" should be exist
-      End
-      It "T-sts-nor-08: v-prefixed version v1.7.7 normalizes and exits 0"
-        When run main "rhysd/actionlint" "v1.7.7"
-        The status should be success
+    End
+
+    Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
+      BeforeEach '_setup_real_github_env'
+
+      Describe 'Then: [T-sts-nor] - Trap Cleanup'
+        It "[Normal] T-ST-MAINSTF-05: TEMP_DIR is deleted after main() returns (trap cleanup)"
+          When call _run_script_check_cleanup
+          The output should equal "cleaned"
+          The status should be success
+        End
       End
     End
   End
 
-  Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
-    BeforeEach '_setup_real_github_env'
+  Describe 'Given: curl always fails'
+    BeforeEach '_setup_integration_ok'
+    BeforeEach '_mock_curl_fail_integration'
+    AfterEach '_teardown_integration'
 
-    Describe 'Then: Task T-sts-nor - Trap Cleanup'
-      It "T-sts-nor-06: TEMP_DIR is deleted after main() returns (trap cleanup)"
-        When call _run_script_check_cleanup
-        The output should equal "cleaned"
-        The status should be success
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-err] - Error Cases'
+        It "[Error] T-ST-MAINSTF-06: binary is not created and exit code is 2"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should not be exist
+          The stderr should include "::error::"
+          The status should equal 2
+        End
       End
     End
-  End
-End
 
-Describe 'Given: curl always fails'
-  BeforeEach '_setup_integration_ok'
-  BeforeEach '_mock_curl_fail_integration'
-  AfterEach '_teardown_integration'
+    Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
+      BeforeEach '_setup_real_github_env'
 
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-err - Error Cases'
-      It "T-sts-err-12: binary is not created and exit code is 2"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should not be exist
-        The stderr should include "::error::"
-        The status should equal 2
-      End
-    End
-  End
-
-  Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
-    BeforeEach '_setup_real_github_env'
-
-    Describe 'Then: Task T-sts-edg - Cleanup on Download Failure'
-      It "T-sts-edg-03: TEMP_DIR deleted after download failure"
-        When call _run_script_check_cleanup
-        The output should equal "cleaned"
-        The status should be success
-      End
-    End
-  End
-End
-
-Describe 'Given: ARM64 fixtures and mocked curl'
-  BeforeEach '_setup_integration_arm64'
-  BeforeEach '_mock_curl_arm64'
-  AfterEach '_teardown_integration'
-
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-nor - ARM64 Cases'
-      It "T-sts-nor-09: RUNNER_ARCH=ARM64 installs arm64 binary to BIN_DIR"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should be executable
-        The status should be success
-      End
-    End
-  End
-End
-
-Describe 'Given: versioned checksums fixture and mocked curl'
-  BeforeEach '_setup_versioned_checksums'
-  BeforeEach '_mock_curl_versioned_checksums'
-  AfterEach '_teardown_integration'
-
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-edg - Versioned Checksums Fallback'
-      It "T-sts-edg-02: versioned checksums.txt fallback resolves and exits 0"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should be executable
-        The status should be success
-      End
-    End
-  End
-End
-
-Describe 'Given: checksum mismatch fixture and mocked curl'
-  BeforeEach '_setup_checksum_mismatch'
-  BeforeEach '_mock_curl_bad_checksum'
-  AfterEach '_teardown_integration'
-
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-err - Checksum Mismatch'
-      It "T-sts-err-13: SHA256 mismatch — binary not in BIN_DIR, exit 3"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should not be exist
-        The stderr should include "::error::"
-        The status should equal 3
+      Describe 'Then: [T-sts-edg] - Cleanup on Download Failure'
+        It "[Edge] T-ST-MAINSTF-07: TEMP_DIR deleted after download failure"
+          When call _run_script_check_cleanup
+          The output should equal "cleaned"
+          The status should be success
+        End
       End
     End
   End
 
-  Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
-    BeforeEach '_setup_real_github_env'
+  Describe 'Given: ARM64 fixtures and mocked curl'
+    BeforeEach '_setup_integration_arm64'
+    BeforeEach '_mock_curl_arm64'
+    AfterEach '_teardown_integration'
 
-    Describe 'Then: Task T-sts-edg - Cleanup on Checksum Failure'
-      It "T-sts-edg-04: TEMP_DIR deleted after checksum mismatch"
-        When call _run_script_check_cleanup
-        The output should equal "cleaned"
-        The status should be success
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-nor] - ARM64 Cases'
+        It "[Normal] T-ST-MAINSTF-08: RUNNER_ARCH=ARM64 installs arm64 binary to BIN_DIR"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should be executable
+          The status should be success
+        End
       End
     End
   End
-End
 
-Describe 'Given: corrupt tar.gz fixture and mocked curl'
-  BeforeEach '_setup_corrupt_tar'
-  BeforeEach '_mock_curl_corrupt_tar'
-  AfterEach '_teardown_integration'
+  Describe 'Given: versioned checksums fixture and mocked curl'
+    BeforeEach '_setup_versioned_checksums'
+    BeforeEach '_mock_curl_versioned_checksums'
+    AfterEach '_teardown_integration'
 
-  Describe 'When: main is called with rhysd/actionlint 1.7.7'
-    Describe 'Then: Task T-sts-err - Corrupt tar.gz'
-      It "T-sts-err-14: corrupt tar.gz — binary not in BIN_DIR, exit 4"
-        When run main "rhysd/actionlint" "1.7.7"
-        The file "${_test_runner_temp}/bin/actionlint" should not be exist
-        The stderr should include "::error::"
-        The status should equal 4
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-edg] - Versioned Checksums Fallback'
+        It "[Edge] T-ST-MAINSTF-09: versioned checksums.txt fallback resolves and exits 0"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should be executable
+          The status should be success
+        End
+      End
+    End
+  End
+
+  Describe 'Given: checksum mismatch fixture and mocked curl'
+    BeforeEach '_setup_checksum_mismatch'
+    BeforeEach '_mock_curl_bad_checksum'
+    AfterEach '_teardown_integration'
+
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-err] - Checksum Mismatch'
+        It "[Error] T-ST-MAINSTF-10: SHA256 mismatch — binary not in BIN_DIR, exit 3"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should not be exist
+          The stderr should include "::error::"
+          The status should equal 3
+        End
+      End
+    End
+
+    Describe 'When: main is called with rhysd/actionlint 1.7.7 (cleanup verification)'
+      BeforeEach '_setup_real_github_env'
+
+      Describe 'Then: [T-sts-edg] - Cleanup on Checksum Failure'
+        It "[Edge] T-ST-MAINSTF-11: TEMP_DIR deleted after checksum mismatch"
+          When call _run_script_check_cleanup
+          The output should equal "cleaned"
+          The status should be success
+        End
+      End
+    End
+  End
+
+  Describe 'Given: corrupt tar.gz fixture and mocked curl'
+    BeforeEach '_setup_corrupt_tar'
+    BeforeEach '_mock_curl_corrupt_tar'
+    AfterEach '_teardown_integration'
+
+    Describe 'When: main is called with rhysd/actionlint 1.7.7'
+      Describe 'Then: [T-sts-err] - Corrupt tar.gz'
+        It "[Error] T-ST-MAINSTF-12: corrupt tar.gz — binary not in BIN_DIR, exit 4"
+          When run main "rhysd/actionlint" "1.7.7"
+          The file "${_test_runner_temp}/bin/actionlint" should not be exist
+          The stderr should include "::error::"
+          The status should equal 4
+        End
       End
     End
   End
