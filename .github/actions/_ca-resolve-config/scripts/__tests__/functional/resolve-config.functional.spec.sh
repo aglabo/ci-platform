@@ -71,16 +71,12 @@ _rcf_output() {
 }
 
 # --- テスト本体 ---
-# T-RC-01-01 .. T-RC-01-06 : [Normal]
-# T-RC-02-01 .. T-RC-02-03 : [Error]
-# T-RC-03-01               : [Edge]
-# T-RC-04-01               : [Edge] no fallback
-Describe 'resolve-config.sh'
+Describe 'T-RC-MAINRC: resolve-config.sh'
   BeforeEach '_rcf_setup'
   AfterEach '_rcf_cleanup'
 
   Context 'When: 設定ファイルが解決できる'
-    It '[Normal] T-RC-01-01: INPUT_CONFIG が存在すると source=input'
+    It '[Normal] T-RC-MAINRC-01: INPUT_CONFIG が存在すると source=input'
       export INPUT_CONFIG="conf/a.yml"
       When call _rcf_run
       The status should equal 0
@@ -89,7 +85,7 @@ Describe 'resolve-config.sh'
 source=input"
     End
 
-    It '[Normal] T-RC-01-02: local のみ存在すると source=local'
+    It '[Normal] T-RC-MAINRC-02: local のみ存在すると source=local'
       export INPUT_LOCAL_CONFIG="l.yml"
       When call _rcf_run
       The status should equal 0
@@ -98,7 +94,7 @@ source=input"
 source=local"
     End
 
-    It '[Normal] T-RC-01-03: global のみ存在すると source=global'
+    It '[Normal] T-RC-MAINRC-03: global のみ存在すると source=global'
       export INPUT_GLOBAL_CONFIG="g.yml"
       When call _rcf_run
       The status should equal 0
@@ -107,7 +103,7 @@ source=local"
 source=global"
     End
 
-    It '[Normal] T-RC-01-04: local と global が両方存在すると local が優先'
+    It '[Normal] T-RC-MAINRC-04: local と global が両方存在すると local が優先'
       export INPUT_LOCAL_CONFIG="l.yml"
       export INPUT_GLOBAL_CONFIG="g.yml"
       When call _rcf_run
@@ -117,14 +113,14 @@ source=global"
 source=local"
     End
 
-    It '[Normal] T-RC-01-05: ::notice:: 行に source と path が 1 行出る'
+    It '[Normal] T-RC-MAINRC-05: ::notice:: 行に source と path が 1 行出る'
       export INPUT_CONFIG="conf/a.yml"
       When call _rcf_run
       The status should equal 0
       The stdout should equal "::notice::Using input config: ${_RCF_WS}/conf/a.yml"
     End
 
-    It '[Normal] T-RC-01-06: GITHUB_OUTPUT のキーは config-file と source のみ'
+    It '[Normal] T-RC-MAINRC-06: GITHUB_OUTPUT のキーは config-file と source のみ'
       export INPUT_CONFIG="conf/a.yml"
       When call _rcf_run
       The status should equal 0
@@ -134,7 +130,7 @@ source=local"
   End
 
   Context 'When: 解決できずエラーになる'
-    It '[Error] T-RC-02-01: INPUT_CONFIG が存在しないとエラー'
+    It '[Error] T-RC-MAINRC-07: INPUT_CONFIG が存在しないとエラー'
       export INPUT_CONFIG="missing.yml"
       When call _rcf_run
       The status should not equal 0
@@ -142,14 +138,14 @@ source=local"
       The contents of file "$_RCF_OUTPUT" should equal ""
     End
 
-    It '[Error] T-RC-02-02: どの設定ファイルも存在しないとエラー'
+    It '[Error] T-RC-MAINRC-08: どの設定ファイルも存在しないとエラー'
       When call _rcf_run
       The status should not equal 0
       The stderr should start with "::error::"
       The contents of file "$_RCF_OUTPUT" should equal ""
     End
 
-    It "[Error] T-RC-02-03: '..' を含むパスを拒否する"
+    It "[Error] T-RC-MAINRC-09: '..' を含むパスを拒否する"
       export INPUT_CONFIG="../outside.yml"
       When call _rcf_run
       The status should not equal 0
@@ -159,7 +155,7 @@ source=local"
   End
 
   Context 'When: source で読み込む'
-    It '[Edge] T-RC-03-01: source しても main が走らない'
+    It '[Edge] T-RC-MAINRC-10: source しても main が走らない'
       export INPUT_CONFIG="conf/a.yml"
       # $1 is expanded by the inner bash (the script path), not by this shell
       # shellcheck disable=SC2016
@@ -171,7 +167,7 @@ source=local"
   End
 
   Context 'When: INPUT_CONFIG が不在で local は存在する'
-    It '[Edge] T-RC-04-01: local にフォールバックせずエラー'
+    It '[Edge] T-RC-MAINRC-11: local にフォールバックせずエラー'
       export INPUT_CONFIG="missing.yml"
       export INPUT_LOCAL_CONFIG="l.yml"
       When call _rcf_run
@@ -182,7 +178,7 @@ source=local"
   End
 
   Context 'When: パスに空白を含む'
-    It '[Error] T-RC-05-01: INPUT_CONFIG に空白があると拒否する'
+    It '[Error] T-RC-MAINRC-12: INPUT_CONFIG に空白があると拒否する'
       mkdir -p "${_RCF_WS}/conf dir" && : >"${_RCF_WS}/conf dir/a b.yml"
       export INPUT_CONFIG="conf dir/a b.yml"
       When call _rcf_run
@@ -192,7 +188,7 @@ source=local"
       The contents of file "$_RCF_OUTPUT" should equal ""
     End
 
-    It '[Error] T-RC-05-02: INPUT_LOCAL_CONFIG に空白があると拒否する'
+    It '[Error] T-RC-MAINRC-13: INPUT_LOCAL_CONFIG に空白があると拒否する'
       : >"${_RCF_WS}/l c.yml"
       export INPUT_LOCAL_CONFIG="l c.yml"
       When call _rcf_run
@@ -202,7 +198,7 @@ source=local"
       The contents of file "$_RCF_OUTPUT" should equal ""
     End
 
-    It '[Error] T-RC-05-03: INPUT_GLOBAL_CONFIG に空白があると拒否する'
+    It '[Error] T-RC-MAINRC-14: INPUT_GLOBAL_CONFIG に空白があると拒否する'
       : >"${_RCF_WS}/g c.yml"
       export INPUT_GLOBAL_CONFIG="g c.yml"
       When call _rcf_run
