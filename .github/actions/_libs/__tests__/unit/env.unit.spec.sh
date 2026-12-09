@@ -14,14 +14,14 @@ Describe 'env.lib.sh'
   LIB_PATH="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_libs/env.lib.sh"
   Include "$LIB_PATH"
 
-  Describe 'check_env_var()'
+  Describe 'T-VEN-CEV: check_env_var()'
     Context '正常系: 変数存在確認のみ'
       setup() { export TEST_CHECK_VAR="some_value"; }
       cleanup() { unset TEST_CHECK_VAR; }
       Before 'setup'
       After 'cleanup'
 
-      It '変数が存在する場合 exit 0 を返す'
+      It '[Normal] T-VEN-CEV-01: 変数が存在する場合 exit 0 を返す'
         When call check_env_var 'TEST_CHECK_VAR'
         The status should equal 0
       End
@@ -33,7 +33,7 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It '値が一致する場合 exit 0 を返す'
+      It '[Normal] T-VEN-CEV-02: 値が一致する場合 exit 0 を返す'
         When call check_env_var 'TEST_CHECK_VAR' 'expected'
         The status should equal 0
       End
@@ -45,7 +45,7 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It '値が不一致の場合 exit 1 を返す'
+      It '[Error] T-VEN-CEV-03: 値が不一致の場合 exit 1 を返す'
         When call check_env_var 'TEST_CHECK_VAR' 'different'
         The status should equal 1
       End
@@ -55,7 +55,7 @@ Describe 'env.lib.sh'
       setup() { unset TEST_UNSET_VAR; }
       Before 'setup'
 
-      It '変数が未設定の場合 exit 1 を返す'
+      It '[Error] T-VEN-CEV-04: 変数が未設定の場合 exit 1 を返す'
         When call check_env_var 'TEST_UNSET_VAR'
         The status should equal 1
       End
@@ -67,7 +67,7 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It '変数が空文字の場合 exit 1 を返す'
+      It '[Edge] T-VEN-CEV-05: 変数が空文字の場合 exit 1 を返す'
         When call check_env_var 'TEST_EMPTY_VAR'
         The status should equal 1
       End
@@ -79,7 +79,7 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It 'スペースのみの値は非空なので exit 0 を返す'
+      It '[Edge] T-VEN-CEV-06: スペースのみの値は非空なので exit 0 を返す'
         When call check_env_var 'TEST_SPACE_VAR'
         The status should equal 0
       End
@@ -91,7 +91,7 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It 'expected_value が空文字のとき存在確認のみで exit 0 を返す'
+      It '[Edge] T-VEN-CEV-07: expected_value が空文字のとき存在確認のみで exit 0 を返す'
         When call check_env_var 'TEST_CHECK_VAR' ''
         The status should equal 0
       End
@@ -103,12 +103,12 @@ Describe 'env.lib.sh'
       Before 'setup'
       After 'cleanup'
 
-      It '"github-hosted" と一致するとき exit 0 を返す'
+      It '[Edge] T-VEN-CEV-08: "github-hosted" と一致するとき exit 0 を返す'
         When call check_env_var 'TEST_SPECIAL_VAR' 'github-hosted'
         The status should equal 0
       End
 
-      It '"github-hosted" と異なる値のとき exit 1 を返す'
+      It '[Edge] T-VEN-CEV-09: "github-hosted" と異なる値のとき exit 1 を返す'
         When call check_env_var 'TEST_SPECIAL_VAR' 'self-hosted'
         The status should equal 1
       End
