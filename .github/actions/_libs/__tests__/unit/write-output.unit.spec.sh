@@ -55,7 +55,7 @@ Describe 'output.lib.sh'
   #            a write failure (directory path, missing parent directory) returns status 2
   #            without writing anything to stderr;
   #            an empty value is accepted and written as "<key>=".
-  Describe 'write_output'
+  Describe 'T-RS-WO: write_output'
     BeforeEach '_wo_setup'
     AfterEach '_wo_teardown'
 
