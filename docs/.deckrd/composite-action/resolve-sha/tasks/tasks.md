@@ -42,8 +42,8 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 | T-10: resolve_head_n           | 5         | 17    | done   |
 | T-11: resolve_sha              | 6         | 34    | done   |
 | T-12: emit_outputs             | 4         | 14    | done   |
-| T-13: resolve-sha.sh (MAINF)   | 4         | 17    | done   |
-| T-14: action.yml (ACT)         | 3         | 7     | done   |
+| T-13: resolve-sha.sh (MAINRS)  | 4         | 17    | done   |
+| T-14: action.yml (ACTRS)       | 3         | 7     | done   |
 | T-15: resolve-sha.lib.sh (RLG) | 3         | 4     | done   |
 
 ---
@@ -1194,7 +1194,7 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 ---
 
-## T-13: resolve-sha.sh (MAINF)
+## T-13: resolve-sha.sh (MAINRS)
 
 対象: `scripts/resolve-sha.sh` の `main` を、環境変数を設定して実行する (functional)。テストファイルは `scripts/__tests__/functional/resolve-sha.functional.spec.sh`。
 
@@ -1206,25 +1206,25 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-13-01-01**: workflow_dispatch で commit-count 未設定なら HEAD~1
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-01
+  - Test ID: T-RS-MAINRS-01
   - Scenario: Given `GITHUB_EVENT_NAME=workflow_dispatch`、`INPUT_COMMIT_COUNT` は未設定, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、出力ファイルに `before_sha=<HEAD~1>`、`after_sha=<HEAD>`、`resolution=fallback-head-n` がある (AC-003、REQ-F-001)
 
 - [x] **T-13-01-02**: push の通常解決
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-02
+  - Test ID: T-RS-MAINRS-02
   - Scenario: Given `GITHUB_EVENT_NAME=push`、`GITHUB_BEFORE_SHA` が HEAD~2、`GITHUB_AFTER_SHA` が HEAD, When スクリプトを実行する
   - Expected: Then 出力ファイルに `resolution=event` と 3 行がそろう (AC-001)
 
 - [x] **T-13-01-03**: pull_request
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-03
+  - Test ID: T-RS-MAINRS-03
   - Scenario: Given `GITHUB_EVENT_NAME=pull_request`、`GITHUB_BASE_SHA` が HEAD~3、`GITHUB_HEAD_SHA` が HEAD, When スクリプトを実行する
   - Expected: Then 出力ファイルに `before_sha=<HEAD~3>` と `resolution=event` がある (AC-002)
 
 - [x] **T-13-01-04**: オーバーライド
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-04
+  - Test ID: T-RS-MAINRS-04
   - Scenario: Given `INPUT_BEFORE_SHA` が HEAD~2、`INPUT_AFTER_SHA` が HEAD、`GITHUB_EVENT_NAME=workflow_dispatch`, When スクリプトを実行する
   - Expected: Then 出力ファイルに `resolution=override` がある (AC-007)
 
@@ -1234,37 +1234,37 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-13-02-01**: 不正な commit-count
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-05
+  - Test ID: T-RS-MAINRS-05
   - Scenario: Given `INPUT_COMMIT_COUNT=0`、`GITHUB_EVENT_NAME=push`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::commit-count:` で始まり、出力ファイルは空である (AC-004)
 
 - [x] **T-13-02-02**: 3 つの不正が同時にあれば commit-count のエラーだけを出す
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-06
+  - Test ID: T-RS-MAINRS-06
   - Scenario: Given `INPUT_COMMIT_COUNT=0`、`INPUT_BEFORE_SHA` のみ有効 OID、`GITHUB_EVENT_NAME=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::commit-count:` で始まる 1 行だけで、出力ファイルは空である (AC-022、REQ-F-003)
 
 - [x] **T-13-02-03**: イベント名が空
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-07
+  - Test ID: T-RS-MAINRS-07
   - Scenario: Given `GITHUB_EVENT_NAME=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_EVENT_NAME:` で始まり、出力ファイルは空である (AC-016)
 
 - [x] **T-13-02-04**: イベント名が未設定
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-08
+  - Test ID: T-RS-MAINRS-08
   - Scenario: Given `GITHUB_EVENT_NAME` を unset, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、出力ファイルは空である (AC-016)
 
 - [x] **T-13-02-05**: partial clone ではエラーにし、git fetch を起動しない
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-09
+  - Test ID: T-RS-MAINRS-09
   - Scenario: Given 作業ディレクトリが partial clone、`GITHUB_EVENT_NAME=workflow_dispatch`、`GIT_TRACE` をファイルに出力, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、`GIT_TRACE` の出力に `fetch` の実行が無く、出力ファイルは空である (AC-018)
 
 - [x] **T-13-02-06**: タグの push
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-10
+  - Test ID: T-RS-MAINRS-10
   - Scenario: Given `GITHUB_EVENT_NAME=push`、`GITHUB_REF=refs/tags/v1.0.0`, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_REF:` で始まり、出力ファイルは空である (AC-019)
 
@@ -1272,13 +1272,13 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-13-03-01**: `GITHUB_OUTPUT` が未設定
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-11
+  - Test ID: T-RS-MAINRS-11
   - Scenario: Given `GITHUB_OUTPUT` を unset、`GITHUB_EVENT_NAME=workflow_dispatch`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::GITHUB_OUTPUT:` で始まる (AC-021)
 
 - [x] **T-13-03-02**: `GITHUB_OUTPUT` が書き込めない
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-12
+  - Test ID: T-RS-MAINRS-12
   - Scenario: Given `GITHUB_OUTPUT` が既存のディレクトリのパス, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::GITHUB_OUTPUT:` で始まる (AC-021)
 
@@ -1288,37 +1288,37 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-13-04-01**: 有効なオーバーライドでもイベント名が空ならエラー
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-13
+  - Test ID: T-RS-MAINRS-13
   - Scenario: Given オーバーライドが HEAD~1 と HEAD、`GITHUB_EVENT_NAME=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_EVENT_NAME:` で始まる (index §5、AC-016)
 
 - [x] **T-13-04-02**: 有効なオーバーライドならタグの push でも解決する
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-14
+  - Test ID: T-RS-MAINRS-14
   - Scenario: Given オーバーライドが HEAD~1 と HEAD、`GITHUB_EVENT_NAME=push`、`GITHUB_REF=refs/tags/v1.0.0`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、`resolution=override` がある (AC-019)
 
 - [x] **T-13-04-03**: commit-count に LF が含まれてもエラーは 1 行
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-15
+  - Test ID: T-RS-MAINRS-15
   - Scenario: Given `INPUT_COMMIT_COUNT=$'1\n::add-mask::x'`, When スクリプトを実行する
   - Expected: Then stderr は 1 行で、`%0A` を含む (index §3.3、§5)
 
 - [x] **T-13-04-04**: 履歴不足では empty-tree で成功する
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-16
+  - Test ID: T-RS-MAINRS-16
   - Scenario: Given 作業ディレクトリが 2 コミットのリポジトリ、`INPUT_COMMIT_COUNT=1000`、`GITHUB_EVENT_NAME=workflow_dispatch`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、`before_sha=<空ツリー SHA>` と `resolution=empty-tree` がある (AC-020、AC-011)
 
 - [x] **T-13-04-05**: 既存の出力ファイルの内容を残す
   - Target: `resolve-sha.sh`
-  - Test ID: T-RS-MAINF-17
+  - Test ID: T-RS-MAINRS-17
   - Scenario: Given `GITHUB_OUTPUT` が `existing=1` の 1 行を持つファイル、`GITHUB_EVENT_NAME=workflow_dispatch`, When スクリプトを実行する
   - Expected: Then 出力ファイルの 1 行目は `existing=1` のままである
 
 ---
 
-## T-14: action.yml (ACT)
+## T-14: action.yml (ACTRS)
 
 対象: `_ca-resolve-sha/action.yml` の静的検査 (DR-27)。テストファイルは `scripts/__tests__/unit/action.unit.spec.sh`。
 
@@ -1328,25 +1328,25 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-14-01-01**: REQ-C-006 の 10 個の環境変数がそろっている
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-01
+  - Test ID: T-RS-ACTRS-01
   - Scenario: Given action.yml, When step の `env` から環境変数名を抽出する
   - Expected: Then `GITHUB_EVENT_NAME`、`GITHUB_REF`、`GITHUB_EVENT_DELETED`、`GITHUB_BEFORE_SHA`、`GITHUB_AFTER_SHA`、`GITHUB_BASE_SHA`、`GITHUB_HEAD_SHA`、`INPUT_COMMIT_COUNT`、`INPUT_BEFORE_SHA`、`INPUT_AFTER_SHA` がすべてある
 
 - [x] **T-14-01-02**: outputs は kebab-case の 3 つである
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-02
+  - Test ID: T-RS-ACTRS-02
   - Scenario: Given action.yml, When `outputs` の名前を抽出する
   - Expected: Then `before-sha`、`after-sha`、`resolution` の 3 つだけである
 
 - [x] **T-14-01-03**: outputs の値は実在する step ID を参照している
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-03
+  - Test ID: T-RS-ACTRS-03
   - Scenario: Given action.yml, When outputs の `value` が参照する step ID を抽出する
   - Expected: Then その ID を持つ step が action.yml に存在する
 
 - [x] **T-14-01-04**: 環境変数は run を持つ同じ step にある
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-04
+  - Test ID: T-RS-ACTRS-04
   - Scenario: Given action.yml, When 10 個の環境変数を持つ step を特定する
   - Expected: Then その step は `run` で `scripts/resolve-sha.sh` を実行している
 
@@ -1356,7 +1356,7 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-14-02-01**: run の中に式展開が無い
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-05
+  - Test ID: T-RS-ACTRS-05
   - Scenario: Given action.yml, When `run` の内容を抽出する
   - Expected: Then `${{` を含まない (REQ-C-001)
 
@@ -1366,13 +1366,13 @@ source: specifications-index.md v2.1.3, implementation.md v1.1.5
 
 - [x] **T-14-03-01**: commit-count の既定値は "1"
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-06
+  - Test ID: T-RS-ACTRS-06
   - Scenario: Given action.yml, When `inputs.commit-count` を確認する
   - Expected: Then `required: false` で、`default: "1"` である (REQ-C-006)
 
 - [x] **T-14-03-02**: before-sha / after-sha の既定値は空
   - Target: `action.yml`
-  - Test ID: T-RS-ACT-07
+  - Test ID: T-RS-ACTRS-07
   - Scenario: Given action.yml, When `inputs.before-sha` と `inputs.after-sha` を確認する
   - Expected: Then どちらも `required: false` で、`default: ""` である (REQ-C-006)
 
