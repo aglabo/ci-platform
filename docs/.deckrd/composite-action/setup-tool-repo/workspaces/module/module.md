@@ -23,3 +23,4 @@ Node.js ベースのツール管理リポジトリを指定ディレクトリに
 | `INTSR` | ライブラリ連携 (`validate_inputs` から順に呼ぶ統合テスト) |
 | `ACTSR` | `action.yml` (静的検査)                                   |
 | `SKPSR` | `action.yml` の step の skip 条件 (静的検査)              |
+| `COESR` | `action.yml` の step の continue-on-error (静的検査)      |
