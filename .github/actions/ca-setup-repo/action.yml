@@ -30,6 +30,17 @@ inputs:
     required: false
     default: ""
 
+outputs:
+  repo-name:
+    description: "Repository name (the part after owner/)"
+    value: ${{ steps.checkout-info.outputs.repo_name }}
+  dir-name:
+    description: "Checkout directory name derived from path"
+    value: ${{ steps.checkout-info.outputs.dir_name }}
+  sha:
+    description: "Commit SHA of the checkout"
+    value: ${{ steps.checkout-info.outputs.sha }}
+
 runs:
   using: composite
   steps:
@@ -62,6 +73,14 @@ runs:
         path: ${{ inputs.path }}
         ref: ${{ inputs.ref }}
         persist-credentials: false
+
+    - name: checkout-info
+      id: checkout-info
+      shell: bash
+      run: bash "${GITHUB_ACTION_PATH}/../_ca-checkout-info/scripts/checkout-info.sh"
+      env:
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_PATH: ${{ inputs.path }}
 
     - name: setup-pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
