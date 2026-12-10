@@ -17,21 +17,21 @@ owns:
 
 ## テスト対象の略語
 
-| 略語   | 対象                                |
-| ------ | ----------------------------------- |
-| `VLG`  | `validation.lib.sh` のロードガード  |
-| `VPI`  | `validate_positive_int`             |
-| `WO`   | `write_output`                      |
-| `RE`   | `rs_error`                          |
-| `NCC`  | `normalize_commit_count`            |
-| `VOV`  | `validate_override`                 |
-| `IPC`  | `is_partial_clone`                  |
-| `IC`   | `is_commit`                         |
-| `VC`   | `verify_commit`                     |
-| `RHN`  | `resolve_head_n`                    |
-| `RSH`  | `resolve_sha`                       |
-| `EO`   | `emit_outputs`                      |
-| `RLG`  | `resolve-sha.lib.sh` のロードガード |
-| `MAIN` | `resolve-sha.sh` の `main`          |
-| `ACT`  | `action.yml`                        |
-| `GF`   | テストフィクスチャ `git-fixture.sh` |
+| 略語     | 対象                                |
+| -------- | ----------------------------------- |
+| `VLG`    | `validation.lib.sh` のロードガード  |
+| `VPI`    | `validate_positive_int`             |
+| `WO`     | `write_output`                      |
+| `RE`     | `rs_error`                          |
+| `NCC`    | `normalize_commit_count`            |
+| `VOV`    | `validate_override`                 |
+| `IPC`    | `is_partial_clone`                  |
+| `IC`     | `is_commit`                         |
+| `VC`     | `verify_commit`                     |
+| `RHN`    | `resolve_head_n`                    |
+| `RSH`    | `resolve_sha`                       |
+| `EO`     | `emit_outputs`                      |
+| `RLG`    | `resolve-sha.lib.sh` のロードガード |
+| `MAINRS` | `resolve-sha.sh` の `main`          |
+| `ACTRS`  | `action.yml`                        |
+| `GF`     | テストフィクスチャ `git-fixture.sh` |

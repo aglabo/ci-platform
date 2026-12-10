@@ -315,21 +315,21 @@ checkout の深さと取得対象は REQ-C-003 に従う。本仕様での帰結
   | RSH  | resolve_sha <event> <n> <ov_before> <ov_after> <ev_before> <ev_after> <base> <head> <ref> <deleted> | scripts/_libs/resolve-sha.lib.sh | resolution |
   | WO   | write_output <file> <key> <value>                                         | _libs/output.lib.sh              | output              |
   | EO   | emit_outputs <file> <before> <after> <resolution>                         | scripts/_libs/resolve-sha.lib.sh | output              |
-  | MAIN | main (scripts/resolve-sha.sh)                                             | scripts/resolve-sha.sh           | output (functional) |
-  | ACT  | action.yml の静的検査                                                     | action.yml                       | index 3.1           |
+  | MAINRS | main (scripts/resolve-sha.sh)                                             | scripts/resolve-sha.sh           | output (functional) |
+  | ACTRS  | action.yml の静的検査                                                     | action.yml                       | index 3.1           |
 
   - 空ツリー SHA の定数は、モジュール専用ライブラリに置く。他モジュールが必要とした時点で共有ライブラリへ昇格する。
   - 本モジュールによる共有ライブラリへの追加は、WO、VPI、validation.lib.sh のロードガードの 3 点のみとする (REQ-C-008)。
     error.lib.sh (gha_error)、constants.lib.sh、check_byte_limit は、後に get-changed-files モジュールが共通化のため追加した。
     validation.lib.sh は error.lib.sh を読み込み、RE は gha_error を呼ぶだけの互換ラッパーとなった (tasks.md T-15)。
-  - MAIN の functional テストは、レイヤサフィックス F を付けた MAINF となる。
+  - main は functional テストだけで検証し、略語は MAINRS とする。
   - 戻り値の規約: 内部の解決処理は "<before> <after> <resolution>" を空白区切りの 1 行で標準出力へ返す。
     呼び出し側は `if ! out=$(...); then exit 1; fi` で失敗を検知し、`read -r` で分解する。
-  - 環境変数を読むのは MAIN のみとし、他の関数は引数だけを入力とする。`$GITHUB_OUTPUT` も MAIN が読み、EO 経由で WO へ渡す。
+  - 環境変数を読むのは MAINRS のみとし、他の関数は引数だけを入力とする。`$GITHUB_OUTPUT` も MAINRS が読み、EO 経由で WO へ渡す。
   - VPI と WO はエラーを出さず、終了コードだけを返す (DR-26)。エラーは呼び出し側が RE で 3.3 の形式で出す。
     WO は不正な引数 (出力先が空、値に CR / LF) で終了コード 1、書き込みの失敗で終了コード 2 を返す。
   - VLG・VPI・WO のテストは _libs/__tests__/unit/ の新しいテストファイルに置き、RS モジュールが所有する。
-  - ACT は action.yml を grep で静的に検査する (DR-27)。
+  - ACTRS は action.yml を grep で静的に検査する (DR-27)。
   - v1.1.0 の RG (rs_git)、IFO (is_full_oid) は廃止した。オーバーライドの形式判定は VOV の内部で行う。
   - VPI は、数値として比較する前に桁数を <max> の桁数以下に制限する。bash の算術比較は符号付き 64 bit で桁あふれするため。
     テストの代表値: 18446744073709551617 (2^64+1。桁あふれで 1 となり、桁数の検査がないと上限をすり抜ける)、

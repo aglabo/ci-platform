@@ -25,21 +25,21 @@ _ACT_YML="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-resolve-sha/action.yml"
 
 # --- 内部ヘルパー ---
 # 定数
-# The 10 step env vars required by REQ-C-006; used by T-RS-ACT-01 and
-# T-RS-ACT-04
+# The 10 step env vars required by REQ-C-006; used by T-RS-ACTRS-01 and
+# T-RS-ACTRS-04
 _ACT_ENV_VARS="GITHUB_EVENT_NAME GITHUB_REF GITHUB_EVENT_DELETED GITHUB_BEFORE_SHA GITHUB_AFTER_SHA GITHUB_BASE_SHA GITHUB_HEAD_SHA INPUT_COMMIT_COUNT INPUT_BEFORE_SHA INPUT_AFTER_SHA"
-# The expected outputs names, sorted, one per line; used by T-RS-ACT-02
+# The expected outputs names, sorted, one per line; used by T-RS-ACTRS-02
 _ACT_OUTPUT_NAMES="after-sha
 before-sha
 resolution"
-# BRE matching the entry script in a step's run command; used by T-RS-ACT-04
+# BRE matching the entry script in a step's run command; used by T-RS-ACTRS-04
 _ACT_SCRIPT_RE='scripts/resolve-sha\.sh'
-# Expected before-sha / after-sha contracts, one per line; used by T-RS-ACT-07
+# Expected before-sha / after-sha contracts, one per line; used by T-RS-ACTRS-07
 _ACT_SHA_INPUT_CONTRACTS='before-sha required=false default=""
 after-sha required=false default=""'
 # Expected `KEY: ${{ expr }}` env lines of the step running resolve-sha.sh,
 # sorted (LC_ALL=C); each env var reads exactly this expression. Used by
-# T-RS-ACT-08
+# T-RS-ACTRS-08
 _ACT_ENV_MAP='GITHUB_AFTER_SHA: ${{ github.sha }}
 GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
 GITHUB_BEFORE_SHA: ${{ github.event.before }}
@@ -51,7 +51,7 @@ INPUT_AFTER_SHA: ${{ inputs.after-sha }}
 INPUT_BEFORE_SHA: ${{ inputs.before-sha }}
 INPUT_COMMIT_COUNT: ${{ inputs.commit-count }}'
 # Expected `<output>: <value>` lines of the outputs section, sorted (LC_ALL=C);
-# each output reads exactly this step output. Used by T-RS-ACT-09
+# each output reads exactly this step output. Used by T-RS-ACTRS-09
 _ACT_OUTPUT_MAP='after-sha: ${{ steps.resolve-sha.outputs.after_sha }}
 before-sha: ${{ steps.resolve-sha.outputs.before_sha }}
 resolution: ${{ steps.resolve-sha.outputs.resolution }}'
@@ -323,7 +323,7 @@ _act_input_contract() {
 
 ##
 # Print the contracts of the two SHA override inputs, before-sha then
-# after-sha, one per line, via _act_input_contract; used by T-RS-ACT-07.
+# after-sha, one per line, via _act_input_contract; used by T-RS-ACTRS-07.
 # Requires: none (reads _ACT_YML).
 # @stdout the two contract lines
 # @return 0 on success, 1 when action.yml does not exist
@@ -336,7 +336,7 @@ _act_sha_input_contracts() {
 ##
 # Print the env mapping (_act_step_env_map) of the first step of the runs
 # section whose `run:` matches _ACT_SCRIPT_RE, sorted (LC_ALL=C); used by
-# T-RS-ACT-08.
+# T-RS-ACTRS-08.
 # Requires: none (reads _ACT_YML).
 # @stdout the sorted `KEY: value` env lines of that step
 # @return 0 on success, 1 when no step runs the entry script or action.yml
@@ -359,7 +359,7 @@ _act_script_step_env_map() {
 ##
 # Print each output of the top-level outputs section as `<name>: <value>`,
 # the value read verbatim from the `    value:` line of that output's own
-# block, sorted (LC_ALL=C); used by T-RS-ACT-09.
+# block, sorted (LC_ALL=C); used by T-RS-ACTRS-09.
 # Requires: none (reads _ACT_YML).
 # @stdout the sorted output mapping lines
 # @return 0 on success, 1 when action.yml does not exist
@@ -375,8 +375,8 @@ _act_output_map() {
 ##
 # action.yml of the internal composite action _ca-resolve-sha.
 # Static checks on the YAML sections, extracted section by section (DR-27).
-# Test IDs: T-RS-ACT-01 .. T-RS-ACT-09
-Describe 'action.yml'
+# Test IDs: T-RS-ACTRS-01 .. T-RS-ACTRS-09
+Describe 'T-RS-ACTRS: action.yml'
   ##
   # Mapping of inputs / outputs / step env vars.
   # Verifies the step env passes every variable resolve-sha.sh reads
@@ -385,38 +385,38 @@ Describe 'action.yml'
   # referencing a step ID that exists in the runs section; each env var of
   # that step reads exactly its expected `${{ }}` expression and each output
   # reads exactly its matching step output.
-  # Test IDs: T-RS-ACT-01 .. T-RS-ACT-04, T-RS-ACT-08 .. T-RS-ACT-09
+  # Test IDs: T-RS-ACTRS-01 .. T-RS-ACTRS-04, T-RS-ACTRS-08 .. T-RS-ACTRS-09
   Describe '入出力と環境変数の対応付け'
     Context 'When: 正常系'
-      It '[Normal] T-RS-ACT-01: REQ-C-006 の 10 個の環境変数がそろっている'
+      It '[Normal] T-RS-ACTRS-01: REQ-C-006 の 10 個の環境変数がそろっている'
         When call _act_missing_env_vars
         The status should be success
         The output should be blank
       End
 
-      It '[Normal] T-RS-ACT-02: outputs は kebab-case の 3 つである'
+      It '[Normal] T-RS-ACTRS-02: outputs は kebab-case の 3 つである'
         When call _act_output_names
         The output should equal "$_ACT_OUTPUT_NAMES"
       End
 
-      It '[Normal] T-RS-ACT-03: outputs の値は実在する step ID を参照している'
+      It '[Normal] T-RS-ACTRS-03: outputs の値は実在する step ID を参照している'
         When call _act_dangling_output_refs
         The status should be success
         The output should be blank
       End
 
-      It '[Normal] T-RS-ACT-04: 環境変数は run を持つ同じ step にある'
+      It '[Normal] T-RS-ACTRS-04: 環境変数は run を持つ同じ step にある'
         When call _act_env_step_runs_script
         The status should be success
       End
 
-      It '[Normal] T-RS-ACT-08: resolve-sha.sh を実行する step の環境変数はそれぞれ対応する式を読む'
+      It '[Normal] T-RS-ACTRS-08: resolve-sha.sh を実行する step の環境変数はそれぞれ対応する式を読む'
         When call _act_script_step_env_map
         The status should be success
         The output should equal "$_ACT_ENV_MAP"
       End
 
-      It '[Normal] T-RS-ACT-09: outputs はそれぞれ同名の step 出力を読む'
+      It '[Normal] T-RS-ACTRS-09: outputs はそれぞれ同名の step 出力を読む'
         When call _act_output_map
         The status should be success
         The output should equal "$_ACT_OUTPUT_MAP"
@@ -428,10 +428,10 @@ Describe 'action.yml'
   # Script injection prevention (REQ-C-001).
   # Verifies no step's run content contains a `${{` expression; expressions
   # are passed through env: instead, so `${{` in env: / outputs is legitimate.
-  # Test IDs: T-RS-ACT-05
+  # Test IDs: T-RS-ACTRS-05
   Describe 'スクリプトインジェクションの防止'
     Context 'When: 異常系'
-      It '[Error] T-RS-ACT-05: run の中に式展開が無い'
+      It '[Error] T-RS-ACTRS-05: run の中に式展開が無い'
         When call _act_all_runs
         The status should be success
         The output should be present
@@ -445,15 +445,15 @@ Describe 'action.yml'
   # Verifies each input's required / default, read only from that input's own
   # block inside the top-level inputs section, so a value in another input
   # block or another section does not satisfy the check.
-  # Test IDs: T-RS-ACT-06 .. T-RS-ACT-07
+  # Test IDs: T-RS-ACTRS-06 .. T-RS-ACTRS-07
   Describe '入力の既定値'
     Context 'When: エッジケース'
-      It '[Edge] T-RS-ACT-06: commit-count の既定値は "1"'
+      It '[Edge] T-RS-ACTRS-06: commit-count の既定値は "1"'
         When call _act_input_contract commit-count
         The output should equal 'commit-count required=false default="1"'
       End
 
-      It '[Edge] T-RS-ACT-07: before-sha / after-sha の既定値は空'
+      It '[Edge] T-RS-ACTRS-07: before-sha / after-sha の既定値は空'
         When call _act_sha_input_contracts
         The output should equal "$_ACT_SHA_INPUT_CONTRACTS"
       End
