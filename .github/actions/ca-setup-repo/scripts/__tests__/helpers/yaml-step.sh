@@ -40,7 +40,8 @@ YS_MUT_DIR=''
 #   val[s, path]  value, verbatim with trailing spaces removed
 #   at[s, path]   line number;  ind[s, path]  indentation (column of the key)
 #   name[s]       step name, quotes removed (name: may stand anywhere)
-# ys_step(want) returns the number of the last step named want (0: none).
+# ys_step(want) returns the number of the only step named want (0: none, or
+# more than one step has that name).
 # The gawk source is literal: $0, $1, ... are awk fields, not shell ones
 # shellcheck disable=SC2016
 _YS_WALK_AWK='
@@ -73,10 +74,14 @@ _YS_WALK_AWK='
     sep[steps, body_path] = "\n"
   }
 
-  # The number of the last step named want (0: none)
-  function ys_step(want,   s) {
-    for (s = steps; s > 0 && name[s] != want; s--) ;
-    return s
+  # The number of the only step named want (0: none, or more than one)
+  function ys_step(want,   s, hit) {
+    for (s = steps; s > 0; s--) {
+      if (name[s] != want) continue
+      if (hit) return 0
+      hit = s
+    }
+    return hit + 0
   }
 
   # col: column of the step keys, blk: column of the open block scalar key
@@ -98,7 +103,8 @@ _YS_WALK_AWK='
 # @arg $2 yml — path of the YAML file
 # @arg $3 paths — space-separated walker paths, tried in order (e.g. run.body run)
 # @stdout the value (blank when the step has none of the paths)
-# @return 0 on success, 1 when the file does not exist or no step has that name
+# @return 0 on success, 1 when the file does not exist or not exactly one step
+#   has that name
 _ys_lookup() {
   [ -f "$2" ] || return 1
   gawk -v want="$1" -v paths="$3" -e "$_YS_WALK_AWK" -e '
@@ -119,7 +125,8 @@ _ys_lookup() {
 # @arg $2 name — step name (e.g. checkout-info)
 # @arg $3 yml — path of the YAML file
 # @stdout the value (blank when the step has no such key)
-# @return 0 on success, 1 when the file does not exist or no step has that name
+# @return 0 on success, 1 when the file does not exist or not exactly one step
+#   has that name
 ys_step_value() {
   _ys_lookup "$2" "$3" "$1"
 }
@@ -132,7 +139,8 @@ ys_step_value() {
 # @arg $2 name — step name (e.g. verify-and-add-path)
 # @arg $3 yml — path of the YAML file
 # @stdout the value (blank when the step has no such env var)
-# @return 0 on success, 1 when the file does not exist or no step has that name
+# @return 0 on success, 1 when the file does not exist or not exactly one step
+#   has that name
 ys_step_env() {
   _ys_lookup "$2" "$3" "env.$1"
 }
@@ -145,7 +153,8 @@ ys_step_env() {
 # @arg $1 name — step name (e.g. verify-and-add-path)
 # @arg $2 yml — path of the YAML file
 # @stdout the command (blank when the step has no run:)
-# @return 0 on success, 1 when the file does not exist or no step has that name
+# @return 0 on success, 1 when the file does not exist or not exactly one step
+#   has that name
 ys_step_run() {
   _ys_lookup "$1" "$2" 'run.body run'
 }
@@ -175,8 +184,8 @@ ys_mutant_teardown() {
 # @arg $3 value — value, written verbatim
 # @arg $4 yml — path of the source YAML file
 # @stdout the path of the mutated copy
-# @return 0 on success, 1 when no step has that name or the copy cannot be
-#   written
+# @return 0 on success, 1 when not exactly one step has that name or the
+#   copy cannot be written
 ys_mutant_add_key() {
   YS_VALUE="$3" gawk -v key="$1" -v want="$2" -e "$_YS_WALK_AWK" -e '
     END {
@@ -203,8 +212,8 @@ ys_mutant_add_key() {
 # @arg $4 value — new value for set, written verbatim (ignored for del)
 # @arg $5 yml — path of the source YAML file
 # @stdout the path of the mutated copy
-# @return 0 on success, 1 when the step or its env var does not exist or the
-#   copy cannot be written
+# @return 0 on success, 1 when not exactly one step has that name, the step
+#   has no such env var, or the copy cannot be written
 _ys_mutant_env() {
   YS_VALUE="$4" gawk -v op="$1" -v key="$2" -v want="$3" -e "$_YS_WALK_AWK" -e '
     END {
@@ -228,8 +237,8 @@ _ys_mutant_env() {
 # @arg $3 value — new value, written verbatim
 # @arg $4 yml — path of the source YAML file
 # @stdout the path of the mutated copy
-# @return 0 on success, 1 when the step or its env var does not exist or the
-#   copy cannot be written
+# @return 0 on success, 1 when not exactly one step has that name, the step
+#   has no such env var, or the copy cannot be written
 ys_mutant_set_env() {
   _ys_mutant_env set "$1" "$2" "$3" "$4"
 }
@@ -242,8 +251,8 @@ ys_mutant_set_env() {
 # @arg $2 name — step name (e.g. verify-and-add-path)
 # @arg $3 yml — path of the source YAML file
 # @stdout the path of the mutated copy
-# @return 0 on success, 1 when the step or its env var does not exist or the
-#   copy cannot be written
+# @return 0 on success, 1 when not exactly one step has that name, the step
+#   has no such env var, or the copy cannot be written
 ys_mutant_del_env() {
   _ys_mutant_env del "$1" "$2" '' "$3"
 }
