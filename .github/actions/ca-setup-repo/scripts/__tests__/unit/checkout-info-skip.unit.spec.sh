@@ -27,7 +27,9 @@ _SKP_COND_WRAPPED="\${{ steps.check-existing-repo.outputs.skip == 'false' }}"
 # 関数
 ##
 # Print the `if:` value of the step of the runs section whose `name:` equals
-# the given step name, kept verbatim with trailing spaces removed.
+# the given step name, kept verbatim with trailing spaces removed. The
+# indentation of the step items is taken from the first `- ` item of the runs
+# section, so any consistent indentation works. Only the step's own keys count.
 # @arg $1 name — step name (e.g. checkout-info)
 # @arg $2 yml — path of the YAML file (default: _SKP_YML)
 # @stdout the if: value (blank when the step has no if:)
@@ -35,23 +37,21 @@ _SKP_COND_WRAPPED="\${{ steps.check-existing-repo.outputs.skip == 'false' }}"
 _skip_step_if() {
   local _yml="${2:-$_SKP_YML}"
   [ -f "$_yml" ] || return 1
-  awk -v want="$1" '
+  gawk -v want="$1" '
+    # End the current step: print its value when it is the wanted one
     function flush() {
-      if (name == want) { found = 1; if (cond != "") print cond }
-      name = ""; cond = ""
+      if (name == want) { found = 1; if (val != "") print val }
+      name = val = ""
     }
-    /^[^ #]/ { flush(); in_runs = ($0 ~ /^runs:/); next }
-    !in_runs { next }
-    /^    - / { flush() }
-    /^(    - |      )name:/ {
-      v = $0; sub(/^ *(- )?name:[ ]*/, "", v); gsub(/["\047]/, "", v); sub(/[ ]+$/, "", v)
-      name = v
-    }
-    /^(    - |      )if:/ {
-      v = $0; sub(/^ *(- )?if:[ ]*/, "", v); sub(/[ ]+$/, "", v)
-      cond = v
-    }
-    END { flush(); exit(found ? 0 : 1) }
+    /^[^ #]/ { flush(); in_runs = /^runs:/; col = -1; next }
+    # m[1] indent, m[2] "- " of a step item, m[3] key, m[4] value
+    !in_runs || !match($0, /^( *)(- +)?([[:alnum:]_-]+):[ ]*(.*[^ ])?/, m) { next }
+    { c = length(m[1] m[2]) }
+    m[2] != "" && (col < 0 || c == col) { flush(); col = c }
+    c != col { next }
+    m[3] == "name" { name = gensub(/["\047]/, "", "g", m[4]) }
+    m[3] == "if" { val = m[4] }
+    END { flush(); exit !found }
   ' "$_yml"
 }
 
@@ -75,17 +75,20 @@ _skp_mutant_teardown() {
 
 ##
 # Write a copy of the real action.yml into the temp dir with the line
-# `      if: <cond>` inserted right after `    - name: <name>`, so the step is
-# found by name, as _skip_step_if finds it. The real file is never changed.
+# `if: <cond>` inserted right after `- name: <name>`, at the step's key
+# indentation, so the step is found by name, as _skip_step_if finds it. The
+# real file is never changed.
 # Requires: _skp_mutant_setup was called.
 # @arg $1 name — step name (e.g. checkout-info)
 # @arg $2 cond — if: value, written verbatim
 # @stdout the path of the mutated copy
 # @return 0 on success, 1 when the copy cannot be written
 _skp_mutant_add_if() {
-  _SKP_COND="$2" awk -v name="$1" '
-    { print }
-    $0 == "    - name: " name { print "      if: " ENVIRON["_SKP_COND"] }
+  _SKP_COND="$2" gawk -v name="$1" '
+    1
+    match($0, /^( *)- +name: *(.*[^ ])/, m) && m[2] == name {
+      print m[1] "  if: " ENVIRON["_SKP_COND"]
+    }
   ' "$_SKP_YML" > "${_SKP_MUT_DIR}/mutant.yml" || return 1
   echo "${_SKP_MUT_DIR}/mutant.yml"
 }
