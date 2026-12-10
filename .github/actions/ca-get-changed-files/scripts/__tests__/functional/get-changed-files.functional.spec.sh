@@ -28,30 +28,30 @@ Include "${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-resolve-sha/scripts/__tes
 # --- 内部ヘルパー ---
 # 定数
 # Exit code of the fixture runners (_mainf_run_*) when the fixture setup fails
-# (returned by _setup_failed); no T-GCF-MAINF case expects it
+# (returned by _setup_failed); no T-GCF-MAINGCF case expects it
 _SETUP_FAILED=98
 # Line written to the output file before the script runs
 # (_mainf_write_existing_line): kept with the files output appended after it
-# on success (T-GCF-MAINF-04), left as the only content on a check failure
-# (T-GCF-MAINF-22)
+# on success (T-GCF-MAINGCF-04), left as the only content on a check failure
+# (T-GCF-MAINGCF-22)
 _MAINF_EXISTING_LINE='prev=1'
-# 40-hex SHA that no fixture repository contains; used by T-GCF-MAINF-11 / 16
+# 40-hex SHA that no fixture repository contains; used by T-GCF-MAINGCF-11 / 16
 _MISSING_SHA=1111111111111111111111111111111111111111
-# files output of the _mainf_run_modify_add diff; used by T-GCF-MAINF-01 / 18
+# files output of the _mainf_run_modify_add diff; used by T-GCF-MAINGCF-01 / 18
 _MAINF_MODIFY_ADD_FILES=$'a.sh\nb.md'
-# Output block the script writes for that diff; used by T-GCF-MAINF-01 / 04 / 18
+# Output block the script writes for that diff; used by T-GCF-MAINGCF-01 / 04 / 18
 _MAINF_MODIFY_ADD_BLOCK="files<<EOF"$'\n'"${_MAINF_MODIFY_ADD_FILES}"$'\n'"EOF"
 # Output block the script writes for an empty list (no lines between the
-# delimiters); used by T-GCF-MAINF-05 / 06
+# delimiters); used by T-GCF-MAINGCF-05 / 06
 _MAINF_EMPTY_BLOCK=$'files<<EOF\nEOF'
 # Output block the script writes for a file named EOF (delimiter EOF_1);
-# used by T-GCF-MAINF-19
+# used by T-GCF-MAINGCF-19
 _MAINF_EOF_BLOCK=$'files<<EOF_1\nEOF\nEOF_1'
 # stderr line for an empty BEFORE_SHA (R-DIF-010); used by
-# T-GCF-MAINF-07 / 15 / 22
+# T-GCF-MAINGCF-07 / 15 / 22
 _MAINF_ERR_BEFORE_EMPTY='::error::BEFORE_SHA: value must not be empty'
 # stderr line for an empty or unset GITHUB_OUTPUT (R-DIF-012); used by
-# T-GCF-MAINF-09 / 17
+# T-GCF-MAINGCF-09 / 17
 _MAINF_ERR_OUTPUT_EMPTY='::error::GITHUB_OUTPUT: value must not be empty'
 
 # 関数
@@ -165,7 +165,7 @@ _mainf_commit_index_files() {
 # Used for the fixtures with many paths, where one --cacheinfo call per path
 # would be too slow. The paths must hold no LF, TAB or other character that
 # --index-info would misread.
-# Used by _mainf_build_paths_file (T-GCF-MAINF-12 / 21).
+# Used by _mainf_build_paths_file (T-GCF-MAINGCF-12 / 21).
 # Requires: <repo> was created by gf_init_repo and paths.txt exists.
 # @arg $1 repo    — repository path
 # @arg $2 message — commit message
@@ -190,7 +190,7 @@ _mainf_commit_index_paths_file() {
 # (101 with its LF), split into directories of 100 paths; one last path
 # "z/x..." takes the remaining 10 to 110 bytes. Every path component stays
 # within 255 bytes. Counted under LC_ALL=C, so awk pads and measures in bytes.
-# Used by _mainf_run_list_of_bytes (T-GCF-MAINF-12 / 21).
+# Used by _mainf_run_list_of_bytes (T-GCF-MAINGCF-12 / 21).
 # Requires: _mainf_setup has been called (BeforeEach); 10 <= <bytes> < 1010010
 # (so that "dNN" keeps two digits and every padded path stays 100 bytes).
 # @arg $1 bytes — byte count of the LF-joined list
@@ -216,7 +216,7 @@ _mainf_write_paths_of_bytes() {
 # Fixture self-check: the list in ${GF_TMP_ROOT}/paths.txt, joined by LF with
 # no trailing LF, is exactly <bytes> bytes (counted under LC_ALL=C), checked
 # before the fixture is built so that a wrong list never reaches the script.
-# Used by _mainf_run_list_of_bytes (T-GCF-MAINF-12 / 21).
+# Used by _mainf_run_list_of_bytes (T-GCF-MAINGCF-12 / 21).
 # Requires: _mainf_write_paths_of_bytes has written paths.txt.
 # @arg $1 bytes — expected byte count
 # @stderr the actual byte count when it differs
@@ -236,7 +236,7 @@ _mainf_paths_have_bytes() {
 # in which "git diff --name-only" prints them (DR-15), written one per line.
 # The paths of _mainf_write_paths_of_bytes are plain ASCII, so git prints them
 # unquoted. The single place where paths.txt is turned into the expected list.
-# Used by _mainf_files_match_expected (T-GCF-MAINF-21).
+# Used by _mainf_files_match_expected (T-GCF-MAINGCF-21).
 # Requires: _mainf_write_paths_of_bytes has written paths.txt (through
 # _mainf_run_list_of_bytes).
 # @return 0 on success, non-zero when sort or tr fails (pipefail is set in a
@@ -252,7 +252,7 @@ _mainf_write_expected() {
 # Build ${GF_TMP_ROOT}/expected.txt (_mainf_write_expected) and compare the
 # files output (_mainf_files_output, no trailing LF) with it by diff,
 # appending one LF to match the line-terminated file.
-# Used by T-GCF-MAINF-21.
+# Used by T-GCF-MAINGCF-21.
 # Requires: _mainf_run_list_of_bytes has written paths.txt and run the script.
 # @stderr a message when expected.txt cannot be built, or the diff when they
 #         differ
@@ -270,7 +270,7 @@ _mainf_files_match_expected() {
 # 所要時間の記録 (implementation.md §1.3)
 # Informational only: the timings never decide a result, and nothing is
 # written to the subject's stdout or stderr. Used by _mainf_run_list_of_bytes
-# (T-GCF-MAINF-12 / 21).
+# (T-GCF-MAINGCF-12 / 21).
 
 ##
 # Store the current time in microseconds in the variable named <var>, read
@@ -289,7 +289,7 @@ _mainf_now_us() {
 # discarded so that the record never changes the result or the subject's
 # stderr. Line format (fields separated by one TAB, times in seconds):
 #   <case> fixture=<s.uuuuuu> run=<s.uuuuuu>
-# @arg $1 case  — Test ID of the case (e.g. T-GCF-MAINF-12)
+# @arg $1 case  — Test ID of the case (e.g. T-GCF-MAINGCF-12)
 # @arg $2 start — time before building the fixture (_mainf_now_us)
 # @arg $3 built — time after building it, before the run
 # @arg $4 done  — time after the run
@@ -308,7 +308,7 @@ _mainf_record_timing() {
 ##
 # Run get-changed-files.sh with bash in <repo> (gf_run_in, so the test never
 # changes its own cwd); the variables a case exported / unset reach the script
-# as they are. T-GCF-MAINF-13 does not use it: it calls main with a failing
+# as they are. T-GCF-MAINGCF-13 does not use it: it calls main with a failing
 # write_multiline_output through its own helper (_mainf_run_write_fails /
 # _mainf_main_with_failing_write), so the script run here is never altered.
 # @arg $1 repo — repository to run the script in
@@ -440,7 +440,7 @@ _mainf_build_paths_file() {
 ##
 # before: a.sh / after: a.sh modified and b.md added; run the script. On
 # success the files output is _MAINF_MODIFY_ADD_FILES.
-# Used by T-GCF-MAINF-01, 04, 09, 10, 14, 17 and 18.
+# Used by T-GCF-MAINGCF-01, 04, 09, 10, 14, 17 and 18.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr the script's output, or a setup-failure message
 # @return the script's exit code, or _SETUP_FAILED (98)
@@ -450,7 +450,7 @@ _mainf_run_modify_add() {
 
 ##
 # before: old.sh / after: old.sh deleted and new.sh added; run the script.
-# Used by T-GCF-MAINF-02.
+# Used by T-GCF-MAINGCF-02.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr the script's output, or a setup-failure message
 # @return the script's exit code, or _SETUP_FAILED (98)
@@ -461,7 +461,7 @@ _mainf_run_delete_add() {
 ##
 # before: old.sh / after: old.sh deleted and nothing else changed; run the
 # script.
-# Used by T-GCF-MAINF-06.
+# Used by T-GCF-MAINGCF-06.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr the script's output, or a setup-failure message
 # @return the script's exit code, or _SETUP_FAILED (98)
@@ -472,7 +472,7 @@ _mainf_run_delete_only() {
 ##
 # before: a.sh / after: each <path> added with the content "doc" (through the
 # work tree); run the script.
-# Used by T-GCF-MAINF-19 (a file named EOF).
+# Used by T-GCF-MAINGCF-19 (a file named EOF).
 # Requires: _mainf_setup has been called (BeforeEach).
 # @arg $@ paths — ordinary file names added by the after commit
 # @stdout / @stderr the script's output, or a setup-failure message
@@ -490,7 +490,7 @@ _mainf_run_add_files() {
 ##
 # before: a.sh / after: <path> added with the content "doc" (registered in the
 # index directly); run the script.
-# Used by T-GCF-MAINF-03 (non-ASCII path) / 20 (quoted path).
+# Used by T-GCF-MAINGCF-03 (non-ASCII path) / 20 (quoted path).
 # Requires: _mainf_setup has been called (BeforeEach).
 # @arg $1 path — special file name added by the after commit
 # @stdout / @stderr the script's output, or a setup-failure message
@@ -501,7 +501,7 @@ _mainf_run_add_index_file() {
 
 ##
 # One commit (a.sh) used as both BEFORE_SHA and AFTER_SHA; run the script.
-# Used by T-GCF-MAINF-05.
+# Used by T-GCF-MAINGCF-05.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr the script's output, or a setup-failure message
 # @return the script's exit code, or _SETUP_FAILED (98)
@@ -512,8 +512,8 @@ _mainf_run_same_tree() {
 ##
 # One commit (a.sh) as one side and <value> as <var> (the other side); run the
 # script (fixture: _mainf_build_with_sha).
-# Used by T-GCF-MAINF-07, 15 and 22 (empty BEFORE_SHA), T-GCF-MAINF-08 (empty
-# AFTER_SHA) and T-GCF-MAINF-11 and 16 (BEFORE_SHA=_MISSING_SHA).
+# Used by T-GCF-MAINGCF-07, 15 and 22 (empty BEFORE_SHA), T-GCF-MAINGCF-08 (empty
+# AFTER_SHA) and T-GCF-MAINGCF-11 and 16 (BEFORE_SHA=_MISSING_SHA).
 # Requires: _mainf_setup has been called (BeforeEach).
 # @arg $1 var   — BEFORE_SHA or AFTER_SHA, the variable exported as <value>
 # @arg $2 value — value exported as <var>
@@ -530,7 +530,7 @@ _mainf_run_with_sha() {
 # build its expected list from it afterwards (_mainf_files_match_expected). The fixture build time and the
 # run time are recorded for <case> with _mainf_record_timing (only when
 # GCF_FIXTURE_TIMING is set).
-# Used by T-GCF-MAINF-12 (120001 bytes) and T-GCF-MAINF-21 (120000 bytes).
+# Used by T-GCF-MAINGCF-12 (120001 bytes) and T-GCF-MAINGCF-21 (120000 bytes).
 # Requires: _mainf_setup has been called (BeforeEach).
 # @arg $1 case  — Test ID of the case, for the timing record
 # @arg $2 bytes — byte count of the LF-joined list
@@ -558,7 +558,7 @@ _mainf_run_list_of_bytes() {
 # (implementation.md §1.3). Sourcing does not run main (the script's guard),
 # and the subshell keeps the script's "set -euo pipefail" and its definitions
 # from leaking into the ShellSpec shell.
-# Used by _mainf_run_write_fails (T-GCF-MAINF-13), through gf_run_in.
+# Used by _mainf_run_write_fails (T-GCF-MAINGCF-13), through gf_run_in.
 # @stdout / @stderr main's output
 # @return main's exit code
 _mainf_main_with_failing_write() {
@@ -575,7 +575,7 @@ _mainf_main_with_failing_write() {
 # and b.md added), but call main in the repository with write_multiline_output
 # failing (_mainf_main_with_failing_write). Kept apart from _mainf_run, which
 # executes the script unchanged.
-# Used by T-GCF-MAINF-13.
+# Used by T-GCF-MAINGCF-13.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr main's output, or a setup-failure message
 # @return main's exit code, or _SETUP_FAILED (98)
@@ -589,9 +589,9 @@ _mainf_run_write_fails() {
 # after "files<<<delimiter>" up to (not including) the line equal to the
 # delimiter. Lines are read with IFS= and read -r, so spaces at both ends and
 # backslashes are kept. Reads the file named by GITHUB_OUTPUT, so a case that
-# exports another output path (T-GCF-MAINF-18) reads that file.
-# Used by T-GCF-MAINF-01 .. 03, 05, 06 and 18 .. 20, and by
-# _mainf_files_match_expected (T-GCF-MAINF-21).
+# exports another output path (T-GCF-MAINGCF-18) reads that file.
+# Used by T-GCF-MAINGCF-01 .. 03, 05, 06 and 18 .. 20, and by
+# _mainf_files_match_expected (T-GCF-MAINGCF-21).
 # Requires: _mainf_setup has been called (BeforeEach) or GITHUB_OUTPUT names
 # the output file.
 # @stdout the files lines separated by LF, with no trailing LF
@@ -618,7 +618,7 @@ _mainf_files_output() {
 # Print the delimiter of the multiline files output (what follows "files<<")
 # in the output file. Reads the file named by GITHUB_OUTPUT, the same file as
 # _mainf_files_output.
-# Used by T-GCF-MAINF-19.
+# Used by T-GCF-MAINGCF-19.
 # Requires: _mainf_setup has been called (BeforeEach) or GITHUB_OUTPUT names
 # the output file.
 # @stdout the delimiter
@@ -637,7 +637,7 @@ _mainf_delimiter() {
 ##
 # Write _MAINF_EXISTING_LINE (followed by LF) to the output file named by
 # GITHUB_OUTPUT, as content that was there before the script runs.
-# Used by T-GCF-MAINF-04 and 22.
+# Used by T-GCF-MAINGCF-04 and 22.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @return 0 on success, non-zero when the write fails
 _mainf_write_existing_line() {
@@ -647,7 +647,7 @@ _mainf_write_existing_line() {
 ##
 # Print the number of entries (dot files included) in the directory
 # <dir>, so a case can check that nothing was written into it.
-# Used by T-GCF-MAINF-10 and 16.
+# Used by T-GCF-MAINGCF-10 and 16.
 # @arg $1 dir — directory to count the entries of
 # @stdout the number of entries in <dir>
 # @return 0
@@ -662,7 +662,7 @@ _mainf_dir_entries() {
 ##
 # Create the empty directory ${GF_TMP_ROOT}/outdir and export it as
 # GITHUB_OUTPUT, so the output path is a directory (R-DIF-013).
-# Used by T-GCF-MAINF-10 and 16.
+# Used by T-GCF-MAINGCF-10 and 16.
 # Requires: _mainf_setup has been called (BeforeEach).
 # Sets: _MAINF_DIR_OUTPUT — the directory path.
 # Exports: GITHUB_OUTPUT="$_MAINF_DIR_OUTPUT".
@@ -683,7 +683,7 @@ _mainf_export_dir_output() {
 # with the after OID read from ${GF_TMP_ROOT}/after.txt (written by
 # _mainf_build_with_sha). git's own output may precede that line (R-DIF-014),
 # so only the last line is compared, not the whole stderr.
-# Used by T-GCF-MAINF-11.
+# Used by T-GCF-MAINGCF-11.
 # Requires: _mainf_build_with_sha has written after.txt.
 # @arg $1 before — expected before side of the error value
 # @stderr the expected and the actual last line when they differ, or a
@@ -738,10 +738,10 @@ Describe 'get-changed-files.sh'
   #     EOF_1; a quoted path is written as is; a list of exactly 120000 bytes
   #     is written whole; a check failure leaves a line already in the output
   #     file unchanged.
-  Describe 'main'
+  Describe 'T-GCF-MAINGCF: main'
     # Cases where the changed files are written to the output file
     Context 'When: 正常系'
-      It '[Normal] T-GCF-MAINF-01: 変更と追加のファイルを files に書く'
+      It '[Normal] T-GCF-MAINGCF-01: 変更と追加のファイルを files に書く'
         When call _mainf_run_modify_add
         The status should equal 0
         The stdout should equal ''
@@ -750,21 +750,21 @@ Describe 'get-changed-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal "$_MAINF_MODIFY_ADD_BLOCK"
       End
 
-      It '[Normal] T-GCF-MAINF-02: 削除されたファイルは files に含めない'
+      It '[Normal] T-GCF-MAINGCF-02: 削除されたファイルは files に含めない'
         When call _mainf_run_delete_add
         The status should equal 0
         The stderr should equal ''
         The result of function _mainf_files_output should equal 'new.sh'
       End
 
-      It '[Normal] T-GCF-MAINF-03: 非 ASCII 文字を含むパスをそのまま書く'
+      It '[Normal] T-GCF-MAINGCF-03: 非 ASCII 文字を含むパスをそのまま書く'
         When call _mainf_run_add_index_file 'docs/日本語.md'
         The status should equal 0
         The stderr should equal ''
         The result of function _mainf_files_output should equal 'docs/日本語.md'
       End
 
-      It '[Normal] T-GCF-MAINF-04: 出力ファイルの既存の内容を残して追記する'
+      It '[Normal] T-GCF-MAINGCF-04: 出力ファイルの既存の内容を残して追記する'
         _mainf_write_existing_line
         When call _mainf_run_modify_add
         The status should equal 0
@@ -773,7 +773,7 @@ Describe 'get-changed-files.sh'
         The contents of file "$GITHUB_OUTPUT" should equal "${_MAINF_EXISTING_LINE}"$'\n'"${_MAINF_MODIFY_ADD_BLOCK}"
       End
 
-      It '[Normal] T-GCF-MAINF-05: 同じツリーなら空の files を書く'
+      It '[Normal] T-GCF-MAINGCF-05: 同じツリーなら空の files を書く'
         When call _mainf_run_same_tree
         The status should equal 0
         The stderr should equal ''
@@ -781,7 +781,7 @@ Describe 'get-changed-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal "$_MAINF_EMPTY_BLOCK"
       End
 
-      It '[Normal] T-GCF-MAINF-06: 削除だけの差分は空の files を書く'
+      It '[Normal] T-GCF-MAINGCF-06: 削除だけの差分は空の files を書く'
         When call _mainf_run_delete_only
         The status should equal 0
         The stderr should equal ''
@@ -792,26 +792,26 @@ Describe 'get-changed-files.sh'
 
     # Cases where a step fails. Each checks, in this order: a non-zero exit;
     # the error on stderr, as exactly one ::error:: line, except
-    # T-GCF-MAINF-11, where git's own output may precede the ::error:: line
+    # T-GCF-MAINGCF-11, where git's own output may precede the ::error:: line
     # (R-DIF-014); and the output file prepared by _mainf_setup
     # (_MAINF_OUTPUT) left empty, also when a case points GITHUB_OUTPUT
-    # elsewhere (T-GCF-MAINF-09 / 10), except T-GCF-MAINF-13 (see its comment)
+    # elsewhere (T-GCF-MAINGCF-09 / 10), except T-GCF-MAINGCF-13 (see its comment)
     Context 'When: 異常系'
-      It '[Error] T-GCF-MAINF-07: BEFORE_SHA が空'
+      It '[Error] T-GCF-MAINGCF-07: BEFORE_SHA が空'
         When call _mainf_run_with_sha BEFORE_SHA ''
         The status should not equal 0
         The stderr should equal "$_MAINF_ERR_BEFORE_EMPTY"
         The contents of file "$_MAINF_OUTPUT" should equal ''
       End
 
-      It '[Error] T-GCF-MAINF-08: AFTER_SHA が空'
+      It '[Error] T-GCF-MAINGCF-08: AFTER_SHA が空'
         When call _mainf_run_with_sha AFTER_SHA ''
         The status should not equal 0
         The stderr should equal '::error::AFTER_SHA: value must not be empty'
         The contents of file "$_MAINF_OUTPUT" should equal ''
       End
 
-      It '[Error] T-GCF-MAINF-09: GITHUB_OUTPUT が空'
+      It '[Error] T-GCF-MAINGCF-09: GITHUB_OUTPUT が空'
         export GITHUB_OUTPUT=''
         When call _mainf_run_modify_add
         The status should not equal 0
@@ -819,7 +819,7 @@ Describe 'get-changed-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal ''
       End
 
-      It '[Error] T-GCF-MAINF-10: GITHUB_OUTPUT がディレクトリ'
+      It '[Error] T-GCF-MAINGCF-10: GITHUB_OUTPUT がディレクトリ'
         _mainf_export_dir_output
         When call _mainf_run_modify_add
         The status should not equal 0
@@ -828,15 +828,15 @@ Describe 'get-changed-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal ''
       End
 
-      It '[Error] T-GCF-MAINF-11: git diff の失敗'
+      It '[Error] T-GCF-MAINGCF-11: git diff の失敗'
         When call _mainf_run_with_sha BEFORE_SHA "$_MISSING_SHA"
         The status should not equal 0
         The entire stderr should satisfy _mainf_ends_with_list_error "$_MISSING_SHA"
         The contents of file "$_MAINF_OUTPUT" should equal ''
       End
 
-      It '[Error] T-GCF-MAINF-12: 120001 バイトの一覧'
-        When call _mainf_run_list_of_bytes T-GCF-MAINF-12 120001
+      It '[Error] T-GCF-MAINGCF-12: 120001 バイトの一覧'
+        When call _mainf_run_list_of_bytes T-GCF-MAINGCF-12 120001
         The status should not equal 0
         The stderr should equal "::error::files: exceeds the limit of 120000 bytes (got: '120001')"
         The contents of file "$_MAINF_OUTPUT" should equal ''
@@ -845,7 +845,7 @@ Describe 'get-changed-files.sh'
       # A failure after writing has started may leave output behind (spec
       # index §3.2), so only the error is checked and the output file is not
       # (_mainf_run_write_fails, apart from _mainf_run)
-      It '[Error] T-GCF-MAINF-13: files の書き込みの失敗'
+      It '[Error] T-GCF-MAINGCF-13: files の書き込みの失敗'
         When call _mainf_run_write_fails
         The status should not equal 0
         The stderr should equal "::error::files: failed to write (got: '${GITHUB_OUTPUT}')"
@@ -853,13 +853,13 @@ Describe 'get-changed-files.sh'
     End
 
     # Boundary cases: several checks fail at once and only the first in the
-    # check order (R-DIF-010 .. R-DIF-014) is reported (T-GCF-MAINF-15 / 16);
+    # check order (R-DIF-010 .. R-DIF-014) is reported (T-GCF-MAINGCF-15 / 16);
     # GITHUB_OUTPUT is unset rather than empty (17); the output file does not
     # exist yet (18) or already has content when a check fails (22); a path
     # collides with the default delimiter (19) or is quoted by git (20); the
     # list is exactly at the 120000-byte limit (21)
     Context 'When: エッジケース'
-      It '[Edge] T-GCF-MAINF-15: BEFORE_SHA と GITHUB_OUTPUT がともに空なら BEFORE_SHA だけを報告する'
+      It '[Edge] T-GCF-MAINGCF-15: BEFORE_SHA と GITHUB_OUTPUT がともに空なら BEFORE_SHA だけを報告する'
         export GITHUB_OUTPUT=''
         When call _mainf_run_with_sha BEFORE_SHA ''
         The status should not equal 0
@@ -869,7 +869,7 @@ Describe 'get-changed-files.sh'
 
       # R-DIF-013 is checked before git diff runs (R-DIF-014), so the
       # missing BEFORE_SHA never reaches git and stderr holds no git output
-      It '[Edge] T-GCF-MAINF-16: 出力先の検証は git diff より先に行う'
+      It '[Edge] T-GCF-MAINGCF-16: 出力先の検証は git diff より先に行う'
         _mainf_export_dir_output
         When call _mainf_run_with_sha BEFORE_SHA "$_MISSING_SHA"
         The status should not equal 0
@@ -879,8 +879,8 @@ Describe 'get-changed-files.sh'
       End
 
       # An unset GITHUB_OUTPUT is read as empty (no "unbound variable" under
-      # set -u) and reported in the empty form, like T-GCF-MAINF-09
-      It '[Edge] T-GCF-MAINF-17: GITHUB_OUTPUT が未設定'
+      # set -u) and reported in the empty form, like T-GCF-MAINGCF-09
+      It '[Edge] T-GCF-MAINGCF-17: GITHUB_OUTPUT が未設定'
         unset GITHUB_OUTPUT
         When call _mainf_run_modify_add
         The status should not equal 0
@@ -890,7 +890,7 @@ Describe 'get-changed-files.sh'
 
       # A missing output file is accepted when its parent directory is
       # writable (validate_output_file), and the write creates it
-      It '[Edge] T-GCF-MAINF-18: 存在しない出力先は親ディレクトリが書ければ作って書く'
+      It '[Edge] T-GCF-MAINGCF-18: 存在しない出力先は親ディレクトリが書ければ作って書く'
         export GITHUB_OUTPUT="${GF_TMP_ROOT}/new-output"
         When call _mainf_run_modify_add
         The status should equal 0
@@ -902,7 +902,7 @@ Describe 'get-changed-files.sh'
 
       # A path equal to the whole line EOF collides with the default
       # delimiter, so write_multiline_output picks EOF_1 (spec diff §5)
-      It '[Edge] T-GCF-MAINF-19: 行全体が EOF のパスがあれば区切り文字を EOF_1 にする'
+      It '[Edge] T-GCF-MAINGCF-19: 行全体が EOF のパスがあれば区切り文字を EOF_1 にする'
         When call _mainf_run_add_files EOF
         The status should equal 0
         The stderr should equal ''
@@ -914,7 +914,7 @@ Describe 'get-changed-files.sh'
       # git diff always quotes a path holding a double quote, even with
       # core.quotePath off; main writes the quoted form as is, and validating
       # the path is left to the filter stage (R-DIF-004)
-      It '[Edge] T-GCF-MAINF-20: 引用表記のパスはそのまま書く'
+      It '[Edge] T-GCF-MAINGCF-20: 引用表記のパスはそのまま書く'
         When call _mainf_run_add_index_file 'a"b.sh'
         The status should equal 0
         The stderr should equal ''
@@ -923,8 +923,8 @@ Describe 'get-changed-files.sh'
 
       # A list of exactly the limit (R-DIF-003 rejects only above 120000
       # bytes) is written whole, in git's byte order
-      It '[Edge] T-GCF-MAINF-21: 120000 バイトちょうどの一覧を書く'
-        When call _mainf_run_list_of_bytes T-GCF-MAINF-21 120000
+      It '[Edge] T-GCF-MAINGCF-21: 120000 バイトちょうどの一覧を書く'
+        When call _mainf_run_list_of_bytes T-GCF-MAINGCF-21 120000
         The status should equal 0
         The stderr should equal ''
         The result of function _mainf_files_match_expected should be successful
@@ -932,7 +932,7 @@ Describe 'get-changed-files.sh'
 
       # A failure in the checks (Step 1-4) writes nothing, so a line already
       # in the output file stays the only content (spec diff)
-      It '[Edge] T-GCF-MAINF-22: 検証で失敗しても出力ファイルの既存の内容を変えない'
+      It '[Edge] T-GCF-MAINGCF-22: 検証で失敗しても出力ファイルの既存の内容を変えない'
         _mainf_write_existing_line
         When call _mainf_run_with_sha BEFORE_SHA ''
         The status should not equal 0

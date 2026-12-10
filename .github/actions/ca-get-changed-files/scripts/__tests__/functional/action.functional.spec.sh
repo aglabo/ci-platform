@@ -1107,7 +1107,7 @@ Describe 'ca-get-changed-files'
   #     the line limit and an invalid or oversized pattern stop it at
   #     filter-files. The failed step writes no output, the later steps are
   #     never run and the Action publishes neither files nor count.
-  Describe 'action.yml の step 連鎖'
+  Describe 'T-GCF-RUNF: action.yml の step 連鎖'
     # Cases where the chain succeeds and the filter-files step writes files / count
     Context 'When: 正常系'
       It '[Normal] T-GCF-RUNF-01: push で before..after の変更ファイルを返す'

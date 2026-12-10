@@ -44,7 +44,7 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
 - テストを追加したコミットでは、テスト ID の機械検査 B / D を実行する。検査 A / C は PR の最後 (Phase 4 の後) に実行する。
   - 専用のスクリプトは無い。testing-guidelines §6.1 の抽出パイプラインを、§6.2〜§6.5 の走査範囲 (B / D は本モジュールの `owns` 配下) に対して実行する。
 - 内部シンボルは先頭アンダースコアで区別する。本 Action のスクリプトの中でだけ使う関数は、ファイルをまたいで呼ぶ場合も内部シンボルとする (coding-guidelines「内部シンボルの命名」)。
-- 環境変数を読むのは MAINF の対象 (`main`) だけとし、`${VAR:-}` の形で読む。`list_changed_files` は引数だけを入力とする。
+- 環境変数を読むのは MAINGCF の対象 (`main`) だけとし、`${VAR:-}` の形で読む。`list_changed_files` は引数だけを入力とする。
 
 ### 1.2 Reference
 
@@ -68,15 +68,15 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
 
 実装単位 (関数・テスト対象)、テストの略語、シグネチャ、所在は、`workspaces/module/module.md` の「関数一覧」を正とする。本書では再掲しない。
 
-| ファイル                                                            | 内容                                         |
-| ------------------------------------------------------------------- | -------------------------------------------- |
-| `scripts/_libs/get-changed-files.lib.sh`                            | ロードガード、上限の定数、LCF                |
-| `scripts/get-changed-files.sh`                                      | MAINF の対象 (`main`)                        |
-| `action.yml`                                                        | 3 つの step の連鎖                           |
-| `scripts/_libs/__tests__/unit/get-changed-files.unit.spec.sh`       | T-GCF-LCF-*                                  |
-| `scripts/__tests__/functional/get-changed-files.functional.spec.sh` | T-GCF-MAINF-* (旧ファイルの内容を置き換える) |
-| `scripts/__tests__/unit/action.unit.spec.sh`                        | T-GCF-GACT-*                                 |
-| `scripts/__tests__/functional/action.functional.spec.sh`            | T-GCF-RUNF-*                                 |
+| ファイル                                                            | 内容                                           |
+| ------------------------------------------------------------------- | ---------------------------------------------- |
+| `scripts/_libs/get-changed-files.lib.sh`                            | ロードガード、上限の定数、LCF                  |
+| `scripts/get-changed-files.sh`                                      | MAINGCF の対象 (`main`)                        |
+| `action.yml`                                                        | 3 つの step の連鎖                             |
+| `scripts/_libs/__tests__/unit/get-changed-files.unit.spec.sh`       | T-GCF-LCF-*                                    |
+| `scripts/__tests__/functional/get-changed-files.functional.spec.sh` | T-GCF-MAINGCF-* (旧ファイルの内容を置き換える) |
+| `scripts/__tests__/unit/action.unit.spec.sh`                        | T-GCF-GACT-*                                   |
+| `scripts/__tests__/functional/action.functional.spec.sh`            | T-GCF-RUNF-*                                   |
 
 パスは `.github/actions/ca-get-changed-files/` からの相対とする。
 
@@ -89,7 +89,7 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
   - `_ca-filter-files` のライブラリは別プロセスで動くため、読み込まない (impl-note DD-DIF-03)。値の一致は、両ライブラリが同じ共通定数を代入していることを GACT の静的検査で確かめる (R-DIF-033)。
 - エラー出力は共有ライブラリ `_libs/error.lib.sh` の `gha_error <target> [<problem> <value>]` を使う。
   - 形式は `ff_error` / `rs_error` と同じ (DD-IDX-01、DR-14)。引数が 3 個未満なら空の形式、3 個なら通常の形式とする。値の `%` / CR / LF は `%25` / `%0D` / `%0A` にエンコードする。
-  - `gha_error` 自体は T-GCF-GE / T-GCF-ELG で検証する。本 Action での形式は LCF と MAINF のテストで検証する。
+  - `gha_error` 自体は T-GCF-GE / T-GCF-ELG で検証する。本 Action での形式は LCF と MAINGCF のテストで検証する。
 - バイト数の上限の検査は共有ライブラリ `_libs/validation.lib.sh` の `check_byte_limit` を使い、上限に `GCF_MAX_FILES_BYTES` を渡す (文言 `exceeds the limit of <max> bytes` は `check_byte_limit` が組み立てる)。
 - エラーの文言 (specifications-diff.md「エラーの文言」) のうち、`_ca-filter-files` / `_ca-resolve-sha` と共通のもの (`GITHUB_OUTPUT`、R-DIF-013 の `is not a writable file`、R-DIF-016 の `failed to write`) は `_libs/error.lib.sh` の定数 `GHA_TARGET_GITHUB_OUTPUT` / `GHA_MSG_NOT_WRITABLE` / `GHA_MSG_WRITE_FAILED` を使う。本 Action 固有の文言はライブラリの定数として 1 か所にまとめる。`main` は文言を直接書かず、定数を参照する。
 
@@ -133,13 +133,13 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
   - 120000 / 120001 バイトの一覧は、上の方法で長いパスを多数登録して作る。パスの要素は 255 バイト以下とし、ディレクトリで分ける。
   - fixture の git はホストの global / system 設定を無視するため、`diff.renames` などは既定値になる。`list_changed_files` は必ず `gf_run_in` を通して実行する。
   - ShellSpec は Windows では `runners/run-shellspec.sh` が WSL 上で実行する。index への直接の登録により、`SHELLSPEC_NO_WSL=1` で Git Bash から実行した場合も fixture を作れる。
-- MAINF (functional): 実 git fixture で `main` を実行し、`$GITHUB_OUTPUT` の内容を検証する。失敗系では、出力先ファイルが空のままであることを確かめる。
+- MAINGCF (functional): 実 git fixture で `main` を実行し、`$GITHUB_OUTPUT` の内容を検証する。失敗系では、出力先ファイルが空のままであることを確かめる。
   - 通常のケースは、スクリプトを `bash` で実行する内部ヘルパーで動かす。
   - R-DIF-016 (検証を通過した後の書き込み失敗) だけは専用の内部ヘルパーを使う。サブシェルの中でスクリプトを source し、`write_multiline_output` を 0 以外を返す関数に差し替えてから `main` を呼ぶ。`set -euo pipefail` を ShellSpec の実行シェルに残さないためである。
 - GACT (unit): action.yml を awk で静的に検査する。RUNF は action.yml を読まないため、step の構成と env の値は GACT だけが検証する。`_ca-filter-files` の action.unit.spec.sh の抽出関数 (`_act_section`・`_act_step`・step env の抽出) を、本ファイルの内部ヘルパーとして書く (所有範囲の外のファイルは読み込まない)。
   - R-ACT-040 は `_ca-resolve-sha/action.yml`、R-ACT-041 は `_ca-filter-files/action.yml`、R-DIF-033 は `_ca-filter-files/scripts/_libs/filter-files.lib.sh` の `FF_MAX_FILES_BYTES` の右辺を読んで比べる。
   - step の数 (3)・順序・`id` (R-ACT-010〜R-ACT-012、DD-ACT-04) と、全 step が `shell: bash` で `if:`・`continue-on-error` を持たないこと (R-ACT-013) を検査する。
-  - 3 つの step の env は、期待する `KEY: value` の行の集合と過不足なく一致することを確かめる (R-ACT-020〜R-ACT-023。filter-files の T-FF-ACT-01 と同じ方式)。
+  - 3 つの step の env は、期待する `KEY: value` の行の集合と過不足なく一致することを確かめる (R-ACT-020〜R-ACT-023。filter-files の T-FF-ACTFF-01 と同じ方式)。
 - RUNF (functional): `ca-get-changed-files`・`_ca-resolve-sha`・`_ca-filter-files`・`_libs` を一時ディレクトリにコピーし、action.yml と同じパスと env で 3 つのスクリプトを順に実行する (AC-014)。
   - 作業ディレクトリは `.github/actions` を持たない fixture リポジトリとする。
   - イベントの環境変数は、action.yml の resolve-sha の step の env と同じ名前で渡す。
@@ -151,19 +151,19 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
   - 失敗系では、失敗した step より後の step の `$GITHUB_OUTPUT` が作られていないことと、filter-files の step の出力に `files`・`count` のキーが無いことを確かめる。
     Action の出力として公開されるのは filter-files の step の出力だけである (R-ACT-002)。filter-files の段で失敗するケースでは、get-changed-files の step の出力に `files` が残る。
   - 3001 件の差分は、LCF と同じく index への直接の登録で作り、期待値ファイルとの比較で検証する。
-- 期待値ファイルとの比較 (LCF・MAINF・RUNF 共通): 大量のパス (120000 / 120001 バイト、3001 件) と特殊文字のパスのケースは、実際の出力を期待値ファイル `expected.txt` と比べて検証する。git はスタブにしない (REQ-NF-001、DR-15)。
+- 期待値ファイルとの比較 (LCF・MAINGCF・RUNF 共通): 大量のパス (120000 / 120001 バイト、3001 件) と特殊文字のパスのケースは、実際の出力を期待値ファイル `expected.txt` と比べて検証する。git はスタブにしない (REQ-NF-001、DR-15)。
   - `gf_setup` の一時ディレクトリ (`GF_TMP_ROOT`) を作業領域とし、その下のサブディレクトリを実 git リポジトリとして初期化する。
   - `GF_TMP_ROOT` の直下 (リポジトリの外) に、fixture のパス一覧 `paths.txt` と期待値 `expected.txt` を作る。
   - リポジトリへは `paths.txt` から index への直接の登録で入れ、コミットする。
-  - 実際の出力 (LCF は stdout、MAINF / RUNF は `$GITHUB_OUTPUT` から取り出した `files`) を `expected.txt` と `diff` で比べる。
+  - 実際の出力 (LCF は stdout、MAINGCF / RUNF は `$GITHUB_OUTPUT` から取り出した `files`) を `expected.txt` と `diff` で比べる。
   - `expected.txt` は `paths.txt` を `LC_ALL=C sort` で並べたものとする (`git diff --name-only` はパスをバイト順に出す)。
     `"`・`\`・タブを含むパスは git の引用表記 (例: `"a\"b.sh"`) に変える。この変換は内部ヘルパー 1 か所にまとめる。
   - 境界のケースでは、実行前に `paths.txt` から作る一覧のバイト数 (LF で連結、末尾の LF なし) が 120000 / 120001 であることを確かめる。
   - 対象のコードは `gf_run_in <repo>` で実行し、テストの中で `cd` しない。後始末は `AfterEach 'gf_cleanup'` に任せる。
   - fixture は `gf_setup` の後、`It` の中で作り、作成の失敗を `It` の中で検出する (`BeforeEach` が失敗すると ShellSpec は `AfterEach` を実行しない)。
-- 環境変数の隔離 (MAINF・RUNF 共通): スクリプトが読む環境変数 (`BEFORE_SHA`・`AFTER_SHA`・`GITHUB_OUTPUT`・`GITHUB_EVENT_NAME`・`GITHUB_REF`・`GITHUB_EVENT_DELETED`・`GITHUB_*_SHA`・`INPUT_*`) とライブラリのロードガード変数 (`*_LIB_LOADED`) は、ケースごとにすべて明示的に設定するか unset してから実行する。
+- 環境変数の隔離 (MAINGCF・RUNF 共通): スクリプトが読む環境変数 (`BEFORE_SHA`・`AFTER_SHA`・`GITHUB_OUTPUT`・`GITHUB_EVENT_NAME`・`GITHUB_REF`・`GITHUB_EVENT_DELETED`・`GITHUB_*_SHA`・`INPUT_*`) とライブラリのロードガード変数 (`*_LIB_LOADED`) は、ケースごとにすべて明示的に設定するか unset してから実行する。
   ランナーや開発者の環境の値 (例: ランナーの実際の `GITHUB_OUTPUT`) を漏れ込ませないためである。書き方は `_ca-filter-files` の functional テスト (`INPUT_FILES` の unset、`GITHUB_OUTPUT` の export) に合わせる。ただし RUNF は step ごとに別の出力ファイルを使うため、`GITHUB_OUTPUT` を export せず、各 step の実行時に env で渡す。
-- 所要時間の記録 (LCF・MAINF・RUNF 共通): 所要時間はテストの合否に使わない (実行環境で大きく変わり、閾値は不安定なテストを生むため)。
+- 所要時間の記録 (LCF・MAINGCF・RUNF 共通): 所要時間はテストの合否に使わない (実行環境で大きく変わり、閾値は不安定なテストを生むため)。
   - fixture を index へ直接登録する内部ヘルパーで、`EPOCHREALTIME` により fixture の作成と対象のコードの実行の所要時間を測る。
   - 環境変数 `GCF_FIXTURE_TIMING` (出力先ファイルのパス) が設定されているときだけ、ケース ID と 2 つの所要時間を 1 行ずつ追記する。行の書式は `<ケース ID> fixture=<秒>.<マイクロ秒 6 桁> run=<秒>.<マイクロ秒 6 桁>` とし、3 つの欄をタブで区切る。未設定なら何もしない。
   - Windows から `runners/run-shellspec.sh` で実行すると、ShellSpec は WSL 上で動き、渡される環境変数は `SKIP_INTEGRATION_TESTS` だけである (`runners/libs/wsl.lib.sh`)。
@@ -184,7 +184,7 @@ Phase 1 の開始前に、全テストを 1 回実行して結果をベースラ
 
 - `scripts/_libs/get-changed-files.lib.sh` を作る (ロードガード、`GCF_MAX_FILES_BYTES`、LCF が出すエラーの文言 (R-DIF-002・R-DIF-003))
   - 各部分は、それを検証する T-GCF-LCF-* の RGR で入れる。ロードガードは T-GCF-LCF-20 で入れる
-  - `output.lib.sh` の読み込みと関数の存在確認、`main` だけが使うエラーの文言は、Phase 2 Commit 1 で入れる (LCF は使わず、検証するテストも MAINF にある)
+  - `output.lib.sh` の読み込みと関数の存在確認、`main` だけが使うエラーの文言は、Phase 2 Commit 1 で入れる (LCF は使わず、検証するテストも MAINGCF にある)
   - v2.3.1 で `_gcf_error` と共通の文言の定数を共有ライブラリ (`gha_error`、`GHA_*`)、バイト数の検査を `check_byte_limit` に置き換え、関数の存在確認を廃止した
 - LCF を追加する (R-DIF-001〜R-DIF-004)
 - T-GCF-LCF-*: 実 git fixture で次を検証する
@@ -205,14 +205,14 @@ Phase 1 の開始前に、全テストを 1 回実行して結果をベースラ
 - `get-changed-files.lib.sh` に、`output.lib.sh` の読み込みと関数の存在確認 (ガード変数の設定より前)、`main` が出すエラーの文言 (R-DIF-010〜R-DIF-013・R-DIF-016) の定数を追加する
   - v2.3.0 で関数の存在確認を廃止し、ガード変数の設定を判定の直後へ移した。v2.3.1 で共通の文言は `_libs/error.lib.sh` の `GHA_*` に移した
 - `count` と `PATTERN` の扱いを削除する (絞り込みと件数は filter-files の段が担う)
-- 旧 functional テスト (`T-gcf-*`) を削除し、同じファイルを T-GCF-MAINF-* で書き直す (R-DIF-031)
+- 旧 functional テスト (`T-gcf-*`) を削除し、同じファイルを T-GCF-MAINGCF-* で書き直す (R-DIF-031)
   - AC-009 (削除を含めない)、AC-010 (非 ASCII)、AC-015 (同じツリー・削除だけ) を検証する
   - `BEFORE_SHA`・`AFTER_SHA`・`GITHUB_OUTPUT` の空、書き込めない出力先 (ディレクトリ)、git の失敗、バイト数の超過で、エラーを 1 件出し、出力先に何も書かないことを検証する
   - 検査が複数当たる入力で、R-DIF-010〜R-DIF-013 の順のとおり最初の 1 件だけが報告されることを確かめる。例: `BEFORE_SHA` と `GITHUB_OUTPUT` がともに空なら `BEFORE_SHA` のエラーだけが出る
   - `write_multiline_output` を差し替えて書き込みを失敗させ、R-DIF-016 のエラー (値は出力先のパス) が出ることを検証する
   - 行全体が `EOF` のパスがある場合に区切り文字が `EOF_1` になることを検証する
-  - (v2.3.0 で削除) 継承されたロードガード変数の検出 (旧 T-GCF-MAINF-14) は、依存関数の確認の廃止に伴い行わない
-- `module.md` の「テスト対象の略語」に `MAINF` を追記する
+  - (v2.3.0 で削除) 継承されたロードガード変数の検出 (旧 T-GCF-MAINGCF-14) は、依存関数の確認の廃止に伴い行わない
+- `module.md` の「テスト対象の略語」に `MAINGCF` を追記する
 - この時点の action.yml は旧構成のままで、新しい `main` と合わない。Phase 3 で揃える (同じ PR の中の途中状態とする)。`test-get-changed-files` ジョブが通るのは Phase 4 の後とする
 
 ### Phase 3: Action Definition and Legacy Removal
@@ -291,7 +291,7 @@ PR 本文には、REQ-C-008 の 5 項目 (破壊的変更と移行方法) を記
 | 2026-10-30 | 2.2.5   | List R-ACT-001..003 and R-ACT-030..032 among the GACT checks of Phase 3 Commit 1, as tasks.md T-03 covers them                                                                                                                                          |
 | 2026-10-30 | 2.2.6   | RUNF no longer checks the INPUT_BEFORE_SHA override (DD-ACT-02); GACT checks the step env statically, as tasks.md T-04 states                                                                                                                           |
 | 2026-10-31 | 2.2.7   | Match the RUNF tests: the pull_request case compares files with the tasks.md T-04-01-02 expected list, and RUNF passes GITHUB_OUTPUT per step instead of exporting it                                                                                   |
-| 2026-10-31 | 2.3.0   | Set the load guard first and return 1 on a failed shared library load; drop the declare -F dependency check and its error (removes T-GCF-MAINF-14)                                                                                                      |
+| 2026-10-31 | 2.3.0   | Set the load guard first and return 1 on a failed shared library load; drop the declare -F dependency check and its error (removes T-GCF-MAINGCF-14)                                                                                                    |
 | 2026-10-31 | 2.3.1   | Use the shared gha_error, GHA_* wording constants and check_byte_limit instead of _gcf_error, the duplicated wording constants and the inline byte check                                                                                                |
 | 2026-10-31 | 2.3.2   | Assign the shared GHA_MAX_ENV_VALUE_BYTES of _libs/constants.lib.sh to GCF_MAX_FILES_BYTES; GACT compares the right-hand sides                                                                                                                          |
 | 2026-10-31 | 2.3.3   | Follow requirements v2.3.0 (REQ-C-006): scope includes the shared-library additions; drop the stale _gcf_error from Phase 1 Commit 1                                                                                                                    |
