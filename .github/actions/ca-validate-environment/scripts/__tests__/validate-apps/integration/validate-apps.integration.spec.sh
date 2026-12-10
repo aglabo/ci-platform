@@ -3,7 +3,7 @@
 # src: ./.github/actions/ca-validate-environment/scripts/__tests__/validate-apps.spec.sh
 # ShellSpec tests for validate_apps function
 
-Describe 'validate_apps()'
+Describe 'T-VEN-VAP: validate_apps()'
   # Get absolute path to script
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   SCRIPT_PATH="${SCRIPT_DIR}/validate-apps.sh"
@@ -65,14 +65,14 @@ Describe 'validate_apps()'
   }
 
   Context '2-field format (cmd|app_name) - success cases'
-    It 'validates single 2-field app successfully'
+    It '[Normal] T-VEN-VAP-01: validates single 2-field app successfully'
       When call validate_apps "git|Git"
       The status should be success
       The value "$(get_validated_apps)" should equal "Git"
       The stderr should include "Checking Git..."
     End
 
-    It 'validates multiple 2-field apps successfully'
+    It '[Normal] T-VEN-VAP-02: validates multiple 2-field apps successfully'
       When call validate_apps "git|Git" "bash|Bash"
       The status should be success
       The stderr should include "Checking"
@@ -80,7 +80,7 @@ Describe 'validate_apps()'
       The value "$(get_validated_app_at 1)" should equal "Bash"
     End
 
-    It 'stores app names in VALIDATED_APPS array'
+    It '[Normal] T-VEN-VAP-03: stores app names in VALIDATED_APPS array'
       When call validate_apps "curl|cURL" "git|Git"
       The status should be success
       The stderr should include "Checking"
@@ -88,7 +88,7 @@ Describe 'validate_apps()'
       The value "$(get_validated_app_at 1)" should equal "Git"
     End
 
-    It 'skips version check for 2-field apps (shows warning)'
+    It '[Normal] T-VEN-VAP-04: skips version check for 2-field apps (shows warning)'
       When call validate_apps "git|Git"
       The status should be success
       The stderr should include "::warning::"
@@ -97,14 +97,14 @@ Describe 'validate_apps()'
   End
 
   Context '4-field format (cmd|app_name|version_extractor|min_version) - success cases'
-    It 'validates single 4-field app successfully'
+    It '[Normal] T-VEN-VAP-05: validates single 4-field app successfully'
       When call validate_apps "git|Git|field:3|2.0"
       The status should be success
       The stderr should include "Checking"
       The value "$(get_validated_apps)" should equal "Git"
     End
 
-    It 'validates multiple 4-field apps successfully'
+    It '[Normal] T-VEN-VAP-06: validates multiple 4-field apps successfully'
       When call validate_apps "git|Git|field:3|2.0" "bash|Bash|regex:version ([0-9.]+)|4.0"
       The status should be success
       The stderr should include "Checking"
@@ -112,7 +112,7 @@ Describe 'validate_apps()'
       The value "$(get_validated_app_at 1)" should equal "Bash"
     End
 
-    It 'performs version check against minimum requirement'
+    It '[Normal] T-VEN-VAP-07: performs version check against minimum requirement'
       When call validate_apps "git|Git|field:3|2.0"
       The status should be success
       The stderr should include "✓"
@@ -121,7 +121,7 @@ Describe 'validate_apps()'
   End
 
   Context 'mixed formats'
-    It 'validates mix of 2-field and 4-field apps'
+    It '[Normal] T-VEN-VAP-08: validates mix of 2-field and 4-field apps'
       When call validate_apps "curl|cURL" "git|Git|field:3|2.0"
       The status should be success
       The stderr should include "Checking"
@@ -129,14 +129,14 @@ Describe 'validate_apps()'
       The value "$(get_validated_app_at 1)" should equal "Git"
     End
 
-    It 'handles empty version_extractor (auto semver detection)'
+    It '[Normal] T-VEN-VAP-09: handles empty version_extractor (auto semver detection)'
       When call validate_apps "git|Git||2.0"
       The status should be success
       The stderr should include "Checking"
       The value "$(get_validated_apps)" should equal "Git"
     End
 
-    It 'handles empty min_version (skip version check with warning)'
+    It '[Normal] T-VEN-VAP-10: handles empty min_version (skip version check with warning)'
       When call validate_apps "git|Git|field:3|"
       The status should be success
       The value "$(get_validated_apps)" should equal "Git"
@@ -149,7 +149,7 @@ Describe 'validate_apps()'
     # Mock gh authentication check to succeed
     check_gh_authentication() { return 0; }
 
-    It 'performs special validation for gh command'
+    It '[Normal] T-VEN-VAP-11: performs special validation for gh command'
       When call validate_apps "gh|GitHub CLI|regex:version ([0-9.]+)|2.0"
       The status should be success
       The value "$(get_validated_apps)" should include "GitHub CLI"
@@ -158,7 +158,7 @@ Describe 'validate_apps()'
   End
 
   Context 'empty input'
-    It 'handles empty app list gracefully'
+    It '[Edge] T-VEN-VAP-12: handles empty app list gracefully'
       When call validate_apps
       The status should be success
       The value "$(get_validated_count)" should equal "0"
@@ -166,21 +166,21 @@ Describe 'validate_apps()'
   End
 
   Context 'edge cases'
-    It 'handles app name with spaces'
+    It '[Edge] T-VEN-VAP-13: handles app name with spaces'
       When call validate_apps "git|Git CLI Tool"
       The status should be success
       The stderr should include "Checking"
       The value "$(get_validated_apps)" should equal "Git CLI Tool"
     End
 
-    It 'handles version extractor with regex special chars'
+    It '[Edge] T-VEN-VAP-14: handles version extractor with regex special chars'
       When call validate_apps "git|Git|regex:version ([0-9.]+)|2.0"
       The status should be success
       The stderr should include "Checking"
       The value "$(get_validated_apps)" should equal "Git"
     End
 
-    It 'handles multiple consecutive validations'
+    It '[Edge] T-VEN-VAP-15: handles multiple consecutive validations'
       When call validate_apps "git|Git" "curl|cURL" "bash|Bash"
       The status should be success
       The stderr should include "Checking"
@@ -191,7 +191,7 @@ Describe 'validate_apps()'
   End
 
   Context 'error cases - invalid format'
-    It 'rejects 3-field format (cmd|app_name|extractor)'
+    It '[Error] T-VEN-VAP-16: rejects 3-field format (cmd|app_name|extractor)'
       # 3-field format is ambiguous - missing min_version
       When call validate_apps "git|Git|field:3"
       The status should be failure
@@ -200,21 +200,21 @@ Describe 'validate_apps()'
       The stderr should include "expected 2 or 4"
     End
 
-    It 'rejects 1-field format (cmd only)'
+    It '[Error] T-VEN-VAP-17: rejects 1-field format (cmd only)'
       When call validate_apps "git"
       The status should be failure
       The stderr should include "::error::"
       The stderr should include "Invalid app definition format"
     End
 
-    It 'rejects 5-field format (too many fields)'
+    It '[Error] T-VEN-VAP-18: rejects 5-field format (too many fields)'
       When call validate_apps "git|Git|field:3|2.0|extra"
       The status should be failure
       The stderr should include "::error::"
       The stderr should include "Invalid app definition format"
     End
 
-    It 'continues to next app after format error (fail-fast disabled)'
+    It '[Error] T-VEN-VAP-19: continues to next app after format error (fail-fast disabled)'
       # First app has invalid format, second is valid
       When call validate_apps "git|Git|field:3" "bash|Bash"
       The status should be failure
@@ -225,14 +225,14 @@ Describe 'validate_apps()'
   End
 
   Context 'error cases - missing command'
-    It 'rejects non-existent command'
+    It '[Error] T-VEN-VAP-20: rejects non-existent command'
       When call validate_apps "nonexistent_cmd_12345|Test App"
       The status should be failure
       The stderr should include "::error::"
       The stderr should include "is not installed"
     End
 
-    It 'rejects empty command name'
+    It '[Error] T-VEN-VAP-21: rejects empty command name'
       When call validate_apps "|Empty Command"
       The status should be failure
       The stderr should include "::error::"
@@ -240,7 +240,7 @@ Describe 'validate_apps()'
   End
 
   Context 'error cases - version check failures'
-    It 'fails when version is below minimum requirement'
+    It '[Error] T-VEN-VAP-22: fails when version is below minimum requirement'
       # Git version is 2.53.x, require impossibly high version
       When call validate_apps "git|Git|field:3|999.0"
       The status should be failure
@@ -248,7 +248,7 @@ Describe 'validate_apps()'
       The stderr should include "version"
     End
 
-    It 'fails with invalid version extractor'
+    It '[Error] T-VEN-VAP-23: fails with invalid version extractor'
       # Invalid extractor format should cause error
       When call validate_apps "git|Git|invalid_format|2.0"
       The status should be failure
@@ -257,14 +257,14 @@ Describe 'validate_apps()'
   End
 
   Context 'edge cases - special characters'
-    It 'handles pipe character in app name (escaped)'
+    It '[Edge] T-VEN-VAP-24: handles pipe character in app name (escaped)'
       # This should fail format validation
       When call validate_apps "git|Git | Tool"
       The status should be failure
       The stderr should include "::error::"
     End
 
-    It 'handles empty app name'
+    It '[Edge] T-VEN-VAP-25: handles empty app name'
       When call validate_apps "git|"
       The status should be success
       The stderr should include "Checking"
@@ -276,7 +276,7 @@ Describe 'validate_apps()'
     # Mock gh authentication to fail
     check_gh_authentication() { return 1; }
 
-    It 'fails when gh authentication check fails'
+    It '[Edge] T-VEN-VAP-26: fails when gh authentication check fails'
       When call validate_apps "gh|GitHub CLI|regex:version ([0-9.]+)|2.0"
       The status should be failure
       The stderr should include "::error::"

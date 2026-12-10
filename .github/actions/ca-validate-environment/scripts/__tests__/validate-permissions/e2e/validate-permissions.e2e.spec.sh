@@ -20,7 +20,7 @@ Describe 'validate-permissions.sh - User-Facing Success Scenarios (E2E)'
   # Main Orchestrator Success Path Tests
   # ============================================================================
 
-  Describe 'validate_permissions()'
+  Describe 'T-VEN-VPME: validate_permissions()'
     BeforeEach 'setup_orchestrator_test'
     AfterEach 'cleanup_orchestrator_test'
 
@@ -42,7 +42,7 @@ Describe 'validate-permissions.sh - User-Facing Success Scenarios (E2E)'
     }
 
     Context 'ACTIONS_TYPE=pr with valid permissions'
-      It 'validates successfully'
+      It '[Normal] T-VEN-VPME-01: validates successfully'
         export ACTIONS_TYPE="pr"
         When run validate_permissions
         The status should be success
@@ -53,7 +53,7 @@ Describe 'validate-permissions.sh - User-Facing Success Scenarios (E2E)'
     End
 
     Context 'ACTIONS_TYPE=commit with valid permissions'
-      It 'validates successfully'
+      It '[Normal] T-VEN-VPME-02: validates successfully'
         export ACTIONS_TYPE="commit"
         When run validate_permissions
         The status should be success
@@ -63,7 +63,7 @@ Describe 'validate-permissions.sh - User-Facing Success Scenarios (E2E)'
     End
 
     Context 'ACTIONS_TYPE=read'
-      It 'validates successfully without API call'
+      It '[Normal] T-VEN-VPME-03: validates successfully without API call'
         export ACTIONS_TYPE="read"
         When run validate_permissions
         The status should be success
@@ -73,7 +73,7 @@ Describe 'validate-permissions.sh - User-Facing Success Scenarios (E2E)'
     End
 
     Context 'ACTIONS_TYPE unknown value'
-      It 'fails with error for invalid type'
+      It '[Error] T-VEN-VPME-04: fails with error for invalid type'
         export ACTIONS_TYPE="unknown"
         When run validate_permissions
         The status should be failure

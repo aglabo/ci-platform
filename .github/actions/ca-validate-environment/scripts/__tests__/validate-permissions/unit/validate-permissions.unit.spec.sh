@@ -20,7 +20,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # Helper Functions Tests
   # ============================================================================
 
-  Describe 'check_env_var()'
+  Describe 'T-VEN-CEVPM: check_env_var()'
     Context 'existence check only'
       BeforeEach 'setup_test_var'
       AfterEach 'cleanup_test_var'
@@ -33,7 +33,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         unset TEST_VAR
       }
 
-      It 'returns success when variable exists'
+      It '[Normal] T-VEN-CEVPM-01: returns success when variable exists'
         When call check_env_var "TEST_VAR"
         The status should be success
       End
@@ -47,7 +47,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         unset TEST_VAR
       }
 
-      It 'returns failure when variable not set'
+      It '[Error] T-VEN-CEVPM-02: returns failure when variable not set'
         When call check_env_var "TEST_VAR"
         The status should be failure
       End
@@ -65,12 +65,12 @@ Describe 'validate-permissions.sh - Permissions Validation'
         unset TEST_VAR
       }
 
-      It 'returns success when value matches'
+      It '[Normal] T-VEN-CEVPM-03: returns success when value matches'
         When call check_env_var "TEST_VAR" "expected_value"
         The status should be success
       End
 
-      It 'returns failure when value does not match'
+      It '[Error] T-VEN-CEVPM-04: returns failure when value does not match'
         When call check_env_var "TEST_VAR" "wrong_value"
         The status should be failure
       End
@@ -83,13 +83,13 @@ Describe 'validate-permissions.sh - Permissions Validation'
         unset TEST_VAR
       }
 
-      It 'returns success when variable has whitespace-only value'
+      It '[Edge] T-VEN-CEVPM-05: returns success when variable has whitespace-only value'
         export TEST_VAR="   "
         When call check_env_var "TEST_VAR"
         The status should be success
       End
 
-      It 'returns failure when variable is set to empty string'
+      It '[Edge] T-VEN-CEVPM-06: returns failure when variable is set to empty string'
         export TEST_VAR=""
         When call check_env_var "TEST_VAR"
         The status should be failure
@@ -101,14 +101,14 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # Command Availability Tests
   # ============================================================================
 
-  Describe 'check_curl()'
+  Describe 'T-VEN-CCU: check_curl()'
     Context 'when curl is available'
-      It 'returns success'
+      It '[Normal] T-VEN-CCU-01: returns success'
         When call check_curl
         The status should be success
       End
 
-      It 'outputs nothing to stderr'
+      It '[Normal] T-VEN-CCU-02: outputs nothing to stderr'
         When call check_curl
         The stderr should be blank
       End
@@ -128,12 +128,12 @@ Describe 'validate-permissions.sh - Permissions Validation'
       BeforeEach 'setup_no_curl'
       AfterEach 'teardown_no_curl'
 
-      It 'returns failure'
+      It '[Error] T-VEN-CCU-03: returns failure'
         When call check_curl
         The status should be failure
       End
 
-      It 'outputs nothing to stderr'
+      It '[Error] T-VEN-CCU-04: outputs nothing to stderr'
         When call check_curl
         The status should be failure
         The stderr should be blank
@@ -145,7 +145,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # Token Check Tests
   # ============================================================================
 
-  Describe 'check_github_token()'
+  Describe 'T-VEN-CGT: check_github_token()'
     BeforeEach 'cleanup_check_github_token'
     AfterEach 'cleanup_check_github_token'
 
@@ -154,7 +154,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     }
 
     Context 'token is set'
-      It 'returns success and outputs progress'
+      It '[Normal] T-VEN-CGT-01: returns success and outputs progress'
         export GITHUB_TOKEN="ghp_test_token"
         When call check_github_token
         The status should be success
@@ -163,7 +163,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'token is not set'
-      It 'returns failure with error message'
+      It '[Error] T-VEN-CGT-02: returns failure with error message'
         When call check_github_token
         The status should be failure
         The output should include "Checking GITHUB_TOKEN"
@@ -172,7 +172,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'token is empty string'
-      It 'returns failure'
+      It '[Edge] T-VEN-CGT-03: returns failure'
         export GITHUB_TOKEN=""
         When call check_github_token
         The status should be failure
@@ -182,7 +182,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'token is whitespace-only'
-      It 'returns success (non-empty check passes)'
+      It '[Edge] T-VEN-CGT-04: returns success (non-empty check passes)'
         export GITHUB_TOKEN="   "
         When call check_github_token
         The status should be success
@@ -191,7 +191,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'classic PAT token via github-token input (ghp_ prefix)'
-      It 'returns success'
+      It '[Normal] T-VEN-CGT-05: returns success'
         export GITHUB_TOKEN="ghp_xxxxxxxxxxxxxxxxxxxx"
         When call check_github_token
         The status should be success
@@ -200,7 +200,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'fine-grained PAT token via github-token input (github_pat_ prefix)'
-      It 'returns success'
+      It '[Normal] T-VEN-CGT-06: returns success'
         export GITHUB_TOKEN="github_pat_xxxxxxxxxxxxxxxxxxxx"
         When call check_github_token
         The status should be success
@@ -213,7 +213,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # Base Branch Resolution Tests
   # ============================================================================
 
-  Describe 'determine_base_branch()'
+  Describe 'T-VEN-DBB: determine_base_branch()'
     BeforeEach 'cleanup_base_branch_vars'
     AfterEach 'cleanup_base_branch_vars'
 
@@ -222,7 +222,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     }
 
     Context 'GITHUB_BASE_REF is set'
-      It 'returns GITHUB_BASE_REF'
+      It '[Normal] T-VEN-DBB-01: returns GITHUB_BASE_REF'
         export GITHUB_BASE_REF="main"
         export GITHUB_REF_NAME="feature-branch"
         When call determine_base_branch
@@ -232,7 +232,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'GITHUB_BASE_REF not set, GITHUB_REF_NAME is set'
-      It 'returns GITHUB_REF_NAME as fallback'
+      It '[Normal] T-VEN-DBB-02: returns GITHUB_REF_NAME as fallback'
         export GITHUB_REF_NAME="develop"
         When call determine_base_branch
         The output should eq "develop"
@@ -241,7 +241,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'neither GITHUB_BASE_REF nor GITHUB_REF_NAME is set'
-      It 'returns failure'
+      It '[Error] T-VEN-DBB-03: returns failure'
         When call determine_base_branch
         The status should be failure
         The stderr should be blank
@@ -253,7 +253,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # OIDC Permissions Tests (for reusability, not used by this action)
   # ============================================================================
 
-  Describe 'validate_id_token_permissions()'
+  Describe 'T-VEN-VIT: validate_id_token_permissions()'
     BeforeEach 'cleanup_oidc_vars'
     AfterEach 'cleanup_oidc_vars'
 
@@ -263,7 +263,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     }
 
     Context 'valid OIDC permissions'
-      It 'returns SUCCESS status when both OIDC variables are set'
+      It '[Normal] T-VEN-VIT-01: returns SUCCESS status when both OIDC variables are set'
         export ACTIONS_ID_TOKEN_REQUEST_URL="https://vstoken.actions.githubusercontent.com/test"
         export ACTIONS_ID_TOKEN_REQUEST_TOKEN="test_token_value"
         When call validate_id_token_permissions
@@ -273,27 +273,27 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'invalid OIDC permissions'
-      It 'returns ERROR status when REQUEST_URL is not set'
+      It '[Error] T-VEN-VIT-02: returns ERROR status when REQUEST_URL is not set'
         When call validate_id_token_permissions
         The status should be failure
         The output should eq "ERROR:ACTIONS_ID_TOKEN_REQUEST_URL not set"
       End
 
-      It 'returns ERROR status when REQUEST_TOKEN is not set'
+      It '[Error] T-VEN-VIT-03: returns ERROR status when REQUEST_TOKEN is not set'
         export ACTIONS_ID_TOKEN_REQUEST_URL="https://vstoken.actions.githubusercontent.com/test"
         When call validate_id_token_permissions
         The status should be failure
         The output should eq "ERROR:ACTIONS_ID_TOKEN_REQUEST_TOKEN not set"
       End
 
-      It 'returns ERROR status when REQUEST_URL is empty'
+      It '[Error] T-VEN-VIT-04: returns ERROR status when REQUEST_URL is empty'
         export ACTIONS_ID_TOKEN_REQUEST_URL=""
         When call validate_id_token_permissions
         The status should be failure
         The output should eq "ERROR:ACTIONS_ID_TOKEN_REQUEST_URL not set"
       End
 
-      It 'returns ERROR status when REQUEST_TOKEN is empty'
+      It '[Error] T-VEN-VIT-05: returns ERROR status when REQUEST_TOKEN is empty'
         export ACTIONS_ID_TOKEN_REQUEST_URL="https://vstoken.actions.githubusercontent.com/test"
         export ACTIONS_ID_TOKEN_REQUEST_TOKEN=""
         When call validate_id_token_permissions
@@ -307,7 +307,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # GitHub API POST Tests
   # ============================================================================
 
-  Describe 'github_api_post()'
+  Describe 'T-VEN-GAP: github_api_post()'
     BeforeEach 'setup_api_post_tests'
     AfterEach 'cleanup_api_post_tests'
 
@@ -328,7 +328,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f curl
       }
 
-      It 'outputs HTTP 422 status code'
+      It '[Normal] T-VEN-GAP-01: outputs HTTP 422 status code'
         When call github_api_post "/repos/owner/repo/git/refs" '{"ref":"refs/heads/test","sha":"0000"}'
         The output should eq "422"
         The status should be success
@@ -343,7 +343,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f curl
       }
 
-      It 'outputs HTTP 403 status code'
+      It '[Error] T-VEN-GAP-02: outputs HTTP 403 status code'
         When call github_api_post "/repos/owner/repo/git/refs" '{"ref":"refs/heads/test","sha":"0000"}'
         The output should eq "403"
         The status should be success
@@ -358,7 +358,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f curl
       }
 
-      It 'outputs HTTP 401 status code'
+      It '[Error] T-VEN-GAP-03: outputs HTTP 401 status code'
         When call github_api_post "/repos/owner/repo/git/refs" '{"ref":"refs/heads/test","sha":"0000"}'
         The output should eq "401"
         The status should be success
@@ -370,7 +370,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
   # Permission Probe Tests
   # ============================================================================
 
-  Describe 'probe_github_write_permission()'
+  Describe 'T-VEN-PGW: probe_github_write_permission()'
     BeforeEach 'setup_probe_tests'
     AfterEach 'cleanup_probe_tests'
 
@@ -392,7 +392,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGW-01: returns success'
         When call probe_github_write_permission "commit"
         The status should be success
       End
@@ -406,7 +406,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGW-02: returns success'
         When call probe_github_write_permission "commit"
         The status should be success
       End
@@ -420,7 +420,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-PGW-03: returns failure'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Permission denied (403)"
@@ -435,7 +435,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-PGW-04: returns success'
         When call probe_github_write_permission "pr"
         The status should be success
       End
@@ -449,7 +449,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-PGW-05: returns failure'
         When call probe_github_write_permission "pr"
         The status should be failure
         The stderr should include "Permission denied (403)"
@@ -463,7 +463,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         unset GITHUB_BASE_REF GITHUB_REF_NAME
       }
 
-      It 'returns failure with descriptive error'
+      It '[Error] T-VEN-PGW-06: returns failure with descriptive error'
         When call probe_github_write_permission "pr"
         The status should be failure
         The stderr should include "GITHUB_BASE_REF"
@@ -478,7 +478,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns failure with authentication error'
+      It '[Error] T-VEN-PGW-07: returns failure with authentication error'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Authentication failed"
@@ -493,7 +493,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
         export -f github_api_post
       }
 
-      It 'returns failure with error message'
+      It '[Error] T-VEN-PGW-08: returns failure with error message'
         When call probe_github_write_permission "commit"
         The status should be failure
         The stderr should include "Unexpected HTTP response"
@@ -501,7 +501,7 @@ Describe 'validate-permissions.sh - Permissions Validation'
     End
 
     Context 'unknown operation'
-      It 'returns failure with unknown operation error'
+      It '[Error] T-VEN-PGW-09: returns failure with unknown operation error'
         When call probe_github_write_permission "unknown"
         The status should be failure
         The stderr should include "Unknown operation"

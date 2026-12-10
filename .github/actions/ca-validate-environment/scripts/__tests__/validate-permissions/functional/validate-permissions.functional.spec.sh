@@ -10,7 +10,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034,SC2329
 
-Describe 'validate-permissions.sh - validate_permissions() Functional'
+Describe 'T-VEN-VPM: validate-permissions.sh - validate_permissions() Functional'
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   SCRIPT_PATH="${SCRIPT_DIR}/validate-permissions.sh"
 
@@ -34,25 +34,25 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
   # ============================================================================
 
   Describe 'invalid actions-type argument'
-    It 'returns failure for unknown type'
+    It '[Error] T-VEN-VPM-01: returns failure for unknown type'
       When call validate_permissions "invalid"
       The status should be failure
       The stderr should include "Invalid actions-type"
     End
 
-    It 'outputs ::error:: to stderr for unknown type'
+    It '[Error] T-VEN-VPM-02: outputs ::error:: to stderr for unknown type'
       When call validate_permissions "invalid"
       The status should be failure
       The stderr should include "Invalid actions-type"
     End
 
-    It 'returns failure for "write" type'
+    It '[Error] T-VEN-VPM-03: returns failure for "write" type'
       When call validate_permissions "write"
       The status should be failure
       The stderr should include "Invalid actions-type"
     End
 
-    It 'returns failure for "admin" type'
+    It '[Error] T-VEN-VPM-04: returns failure for "admin" type'
       When call validate_permissions "admin"
       The status should be failure
       The stderr should include "Invalid actions-type"
@@ -64,18 +64,18 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
   # ============================================================================
 
   Describe '"read" argument'
-    It 'returns success'
+    It '[Normal] T-VEN-VPM-05: returns success'
       When call validate_permissions "read"
       The status should be success
       The output should include "=== Validating GitHub Permissions ==="
     End
 
-    It 'outputs contents: read message'
+    It '[Normal] T-VEN-VPM-06: outputs contents: read message'
       When call validate_permissions "read"
       The output should include "contents: read is a required permission"
     End
 
-    It 'does not call probe_github_write_permission'
+    It '[Normal] T-VEN-VPM-07: does not call probe_github_write_permission'
       mock_called=0
       probe_github_write_permission() { mock_called=1; return 0; }
       export -f probe_github_write_permission
@@ -98,13 +98,13 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
         export -f probe_github_write_permission
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-VPM-08: returns success'
         When call validate_permissions "commit"
         The status should be success
         The output should include "=== Validating GitHub Permissions ==="
       End
 
-      It 'outputs commit validated message'
+      It '[Normal] T-VEN-VPM-09: outputs commit validated message'
         When call validate_permissions "commit"
         The output should include "Commit operations permissions validated"
       End
@@ -118,14 +118,14 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
         export -f probe_github_write_permission
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-VPM-10: returns failure'
         When call validate_permissions "commit"
         The status should be failure
         The output should include "Checking GITHUB_TOKEN"
         The stderr should include "contents: write permission not granted"
       End
 
-      It 'outputs ::error:: to stderr'
+      It '[Error] T-VEN-VPM-11: outputs ::error:: to stderr'
         When call validate_permissions "commit"
         The status should be failure
         The stderr should include "contents: write permission not granted"
@@ -147,13 +147,13 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
         export -f probe_github_write_permission
       }
 
-      It 'returns success'
+      It '[Normal] T-VEN-VPM-12: returns success'
         When call validate_permissions "pr"
         The status should be success
         The output should include "=== Validating GitHub Permissions ==="
       End
 
-      It 'outputs PR validated message'
+      It '[Normal] T-VEN-VPM-13: outputs PR validated message'
         When call validate_permissions "pr"
         The output should include "PR operations permissions validated"
       End
@@ -167,14 +167,14 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
         export -f probe_github_write_permission
       }
 
-      It 'returns failure'
+      It '[Error] T-VEN-VPM-14: returns failure'
         When call validate_permissions "pr"
         The status should be failure
         The output should include "Checking GITHUB_TOKEN"
         The stderr should include "pull-requests: write permission not granted"
       End
 
-      It 'outputs ::error:: to stderr'
+      It '[Error] T-VEN-VPM-15: outputs ::error:: to stderr'
         When call validate_permissions "pr"
         The status should be failure
         The stderr should include "pull-requests: write permission not granted"
@@ -194,28 +194,28 @@ Describe 'validate-permissions.sh - validate_permissions() Functional'
       unset GITHUB_TOKEN
     }
 
-    It 'returns failure for "read" type'
+    It '[Error] T-VEN-VPM-16: returns failure for "read" type'
       When call validate_permissions "read"
       The status should be failure
       The output should include "Checking GITHUB_TOKEN"
       The stderr should include "GITHUB_TOKEN"
     End
 
-    It 'returns failure for "commit" type'
+    It '[Error] T-VEN-VPM-17: returns failure for "commit" type'
       When call validate_permissions "commit"
       The status should be failure
       The output should include "Checking GITHUB_TOKEN"
       The stderr should include "GITHUB_TOKEN"
     End
 
-    It 'returns failure for "pr" type'
+    It '[Error] T-VEN-VPM-18: returns failure for "pr" type'
       When call validate_permissions "pr"
       The status should be failure
       The output should include "Checking GITHUB_TOKEN"
       The stderr should include "GITHUB_TOKEN"
     End
 
-    It 'outputs ::error:: to stderr'
+    It '[Error] T-VEN-VPM-19: outputs ::error:: to stderr'
       When call validate_permissions "read"
       The status should be failure
       The stderr should include "GITHUB_TOKEN"

@@ -20,7 +20,7 @@ Describe 'validate-permissions.sh - Orchestrator Error Flows (Integration)'
   # Main Orchestrator Error Path Tests
   # ============================================================================
 
-  Describe 'validate_permissions()'
+  Describe 'T-VEN-VPMI: validate_permissions()'
     BeforeEach 'setup_orchestrator_test'
     AfterEach 'cleanup_orchestrator_test'
 
@@ -42,7 +42,7 @@ Describe 'validate-permissions.sh - Orchestrator Error Flows (Integration)'
     }
 
     Context 'GITHUB_TOKEN not set'
-      It 'fails with error in GITHUB_OUTPUT'
+      It '[Error] T-VEN-VPMI-01: fails with error in GITHUB_OUTPUT'
         unset GITHUB_TOKEN
         When run validate_permissions
         The status should be failure
@@ -61,7 +61,7 @@ Describe 'validate-permissions.sh - Orchestrator Error Flows (Integration)'
         export -f github_api_post
       }
 
-      It 'fails with error about missing permissions'
+      It '[Error] T-VEN-VPMI-02: fails with error about missing permissions'
         export ACTIONS_TYPE="pr"
         When run validate_permissions
         The status should be failure
@@ -80,7 +80,7 @@ Describe 'validate-permissions.sh - Orchestrator Error Flows (Integration)'
         export -f github_api_post
       }
 
-      It 'fails with error about missing permissions'
+      It '[Error] T-VEN-VPMI-03: fails with error about missing permissions'
         export ACTIONS_TYPE="commit"
         When run validate_permissions
         The status should be failure
