@@ -60,7 +60,7 @@ Describe 'validation.lib.sh'
   #            including non-ASCII digits under a UTF-8 locale (C-locale matching);
   #            values above <max> are rejected without any output;
   #            values with more digits than <max> are rejected before 64-bit overflow can occur.
-  Describe 'validate_positive_int'
+  Describe 'T-RS-VPI: validate_positive_int'
     # 正常系: positive integers within 1..<max>
     Context 'When: 正常系'
       It '[Normal] T-RS-VPI-01: "1" (max 1000) -> 終了コード 0'

@@ -95,7 +95,7 @@ Describe 'validation.lib.sh'
   # Scenarios: sourcing the library sets the guard and defines the validation functions;
   #            the guard does not change the error output of existing validation functions;
 #            a preset guard makes the source return early without defining functions.
-  Describe 'load guard'
+  Describe 'T-RS-VLG: load guard'
     # 正常系: the library is sourced with the guard variable unset
     Context 'When: 正常系'
       It '[Normal] T-RS-VLG-01: 未設定で source すると VALIDATION_LIB_LOADED=1 になり validate_symbol が定義される'

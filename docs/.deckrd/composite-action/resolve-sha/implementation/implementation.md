@@ -32,12 +32,12 @@ created: "2026-10-25"
 
 - 各コミットの中で BDD の RGR サイクルを回す。テストが FAIL することを確認してから実装し、PASS を確認してからコミットする。
 - テストとその実装は同じコミットに含める。
-- テスト ID は `T-RS-<略語>-NN` とする (functional は `T-RS-MAINF-NN`)。ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
+- テスト ID は `T-RS-<略語>-NN` とする (functional は `T-RS-MAINRS-NN`)。ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
 - テストの実行は `runners/run-shellspec.sh` 経由で行う。
 - 各コミットで、シェルスクリプトを `pnpm run format:dprint` で整形し、`pnpm lint:sh` を通す。
 - テストを追加したコミットでは、テスト ID の機械検査 B / D (付与網羅性・重複・scope 整合性、略語表との一致) を実行する。検査 A / C は Phase 5 で実行する。
 - 内部シンボルは先頭アンダースコアで区別し、ライブラリ内でグローバルな `SCRIPT_DIR` を上書きしない。
-- MAIN は環境変数を `${VAR:-}` の形で読み、未設定を空文字として扱う。IC のように想定内で 0 以外を返す関数は、`if` の条件として呼び、`set -e` で中断させない。
+- MAINRS は環境変数を `${VAR:-}` の形で読み、未設定を空文字として扱う。IC のように想定内で 0 以外を返す関数は、`if` の条件として呼び、`set -e` で中断させない。
 
 ### 1.2 Reference
 
@@ -57,22 +57,22 @@ created: "2026-10-25"
 
 **実装単位と配置:**
 
-| 単位                             | 略語 | 配置                                               |
-| -------------------------------- | ---- | -------------------------------------------------- |
-| validation.lib.sh のロードガード | VLG  | `.github/actions/_libs/validation.lib.sh`          |
-| 正整数の検証                     | VPI  | `.github/actions/_libs/validation.lib.sh`          |
-| key=value の出力                 | WO   | `.github/actions/_libs/output.lib.sh`              |
-| エラー出力の補助                 | RE   | `_ca-resolve-sha/scripts/_libs/resolve-sha.lib.sh` |
-| commit-count の正規化            | NCC  | 同上                                               |
-| オーバーライドの判定             | VOV  | 同上                                               |
-| partial clone の判定             | IPC  | 同上                                               |
-| コミット存在の確認               | IC   | 同上                                               |
-| コミットの検証                   | VC   | 同上                                               |
-| HEAD~N の解決                    | RHN  | 同上                                               |
-| SHA の解決                       | RSH  | 同上                                               |
-| 出力の書き出し                   | EO   | 同上                                               |
-| 入口                             | MAIN | `_ca-resolve-sha/scripts/resolve-sha.sh`           |
-| Action 定義                      | ACT  | `_ca-resolve-sha/action.yml`                       |
+| 単位                             | 略語   | 配置                                               |
+| -------------------------------- | ------ | -------------------------------------------------- |
+| validation.lib.sh のロードガード | VLG    | `.github/actions/_libs/validation.lib.sh`          |
+| 正整数の検証                     | VPI    | `.github/actions/_libs/validation.lib.sh`          |
+| key=value の出力                 | WO     | `.github/actions/_libs/output.lib.sh`              |
+| エラー出力の補助                 | RE     | `_ca-resolve-sha/scripts/_libs/resolve-sha.lib.sh` |
+| commit-count の正規化            | NCC    | 同上                                               |
+| オーバーライドの判定             | VOV    | 同上                                               |
+| partial clone の判定             | IPC    | 同上                                               |
+| コミット存在の確認               | IC     | 同上                                               |
+| コミットの検証                   | VC     | 同上                                               |
+| HEAD~N の解決                    | RHN    | 同上                                               |
+| SHA の解決                       | RSH    | 同上                                               |
+| 出力の書き出し                   | EO     | 同上                                               |
+| 入口                             | MAINRS | `_ca-resolve-sha/scripts/resolve-sha.sh`           |
+| Action 定義                      | ACTRS  | `_ca-resolve-sha/action.yml`                       |
 
 関数のシグネチャは specifications-index.md §3.5 の impl-note に従う。
 
@@ -81,13 +81,13 @@ created: "2026-10-25"
 - VPI と WO は共有ライブラリの関数であり、エラーを出さずに終了コードだけを返す。エラーは呼び出し側 (NCC、EO) がモジュール専用の RE で出す。既存のエラー形式は spec の形式と異なり、既存関数は変更できないため (DR-26)。
 - VLG・VPI・WO のテストは、`_libs/__tests__/unit/` に新しいテストファイル (`*.spec.sh`) として置き、RS モジュールの `owns` にファイル単位で含める。
   旧形式の ID を使う既存のテストファイルには追加しない (DR-26)。
-- WO は `write_output <file> <key> <value>` とし、出力先を引数で受け取る。`$GITHUB_OUTPUT` を読むのは MAIN だけとし、EO 経由で WO へ渡す (DR-26)。
+- WO は `write_output <file> <key> <value>` とし、出力先を引数で受け取る。`$GITHUB_OUTPUT` を読むのは MAINRS だけとし、EO 経由で WO へ渡す (DR-26)。
   - 既存の `write_status` と異なり、出力先が空の場合に `/dev/null` へ黙って書かない。
 - 出力の事前検査 (R-OUT-003 から R-OUT-006) は EO が正とする。WO は自身の安全のため、次の 2 つだけを終了コードで返す (DR-26)。
   - 終了コード 1: 不正な引数 (出力先が空、値に CR / LF を含む)
   - 終了コード 2: 書き込みの失敗
   - EO は WO の終了コード 2 を R-OUT-008 に対応付ける。終了コード 1 は事前検査の後には起きない想定であり、起きた場合も R-OUT-008 と同じく直ちに止まる。
-- action.yml は、CI ジョブを追加せず、actionlint / ghalint と ShellSpec の静的検査 (ACT) で確かめる。ランナー上での実行検証は #134 で行う (DR-27)。
+- action.yml は、CI ジョブを追加せず、actionlint / ghalint と ShellSpec の静的検査 (ACTRS) で確かめる。ランナー上での実行検証は #134 で行う (DR-27)。
 - `module.md` は `workspaces/module/module.md` に置いたまま、`owns` と略語表を記入する。
 - テストは本物の git リポジトリを作るフィクスチャで行う (REQ-NF-001)。
   - フィクスチャは `_ca-resolve-sha/scripts/__tests__/helpers/git-fixture.sh` に置く。
@@ -125,7 +125,7 @@ specifications-index.md §3.5 の impl-note を補う。tasks.md はこの記述
   - `_libs/__tests__/unit/validation-load-guard.unit.spec.sh`
   - `_libs/__tests__/unit/validate-positive-int.unit.spec.sh`
   - `_libs/__tests__/unit/write-output.unit.spec.sh`
-- 略語表に VLG、VPI、WO、RE、NCC、VOV、IPC、IC、VC、RHN、RSH、EO、MAIN、ACT を記入する
+- 略語表に VLG、VPI、WO、RE、NCC、VOV、IPC、IC、VC、RHN、RSH、EO、MAINRS、ACTRS を記入する
 
 ### Phase 1: Shared Library Additions
 
@@ -218,11 +218,11 @@ specifications-index.md §3.5 の impl-note を補う。tasks.md はこの記述
 
 #### Commit 2: feat(ca/resolve-sha): add resolve-sha.sh entry point
 
-- MAIN (`scripts/resolve-sha.sh`) を追加する。環境変数 (`$GITHUB_OUTPUT` を含む) を読む唯一の箇所とし、NCC → VOV → RSH → EO の順に呼ぶ
+- MAINRS (`scripts/resolve-sha.sh`) を追加する。環境変数 (`$GITHUB_OUTPUT` を含む) を読む唯一の箇所とし、NCC → VOV → RSH → EO の順に呼ぶ
 - `set -euo pipefail`、ライブラリの読み込み、`(return 0)` ガード (`if ! (return 0 2> /dev/null)`) は、
   `ca-get-changed-files/scripts/get-changed-files.sh` の書き方に合わせる
-- T-RS-MAINF-* (functional): specifications-index.md §4 の評価順序、AC-022 の組み合わせ、成功時の 3 出力
-- T-RS-MAINF-*: partial clone のフィクスチャで、`git fetch` の子プロセスが起動されないことを確かめる (AC-018。`GIT_TRACE` の出力で確認する)
+- T-RS-MAINRS-* (functional): specifications-index.md §4 の評価順序、AC-022 の組み合わせ、成功時の 3 出力
+- T-RS-MAINRS-*: partial clone のフィクスチャで、`git fetch` の子プロセスが起動されないことを確かめる (AC-018。`GIT_TRACE` の出力で確認する)
 
 ### Phase 5: Action Definition
 
@@ -230,7 +230,7 @@ specifications-index.md §3.5 の impl-note を補う。tasks.md はこの記述
 
 - `_ca-resolve-sha/action.yml` を作成する。inputs は既定値を明示し、outputs は kebab-case とする
 - REQ-C-006 の環境変数を step の `env` で対応付ける。`run` 内に `${{ }}` を書かない
-- T-RS-ACT-*: action.yml を grep で静的に検査する (外部ツールは増やさない、DR-27)
+- T-RS-ACTRS-*: action.yml を grep で静的に検査する (外部ツールは増やさない、DR-27)
   - REQ-C-006 の 10 個の環境変数が step の `env` にそろっている
   - `run` 内に `${{ }}` が無い
   - outputs が `before-sha` / `after-sha` / `resolution` の 3 つである

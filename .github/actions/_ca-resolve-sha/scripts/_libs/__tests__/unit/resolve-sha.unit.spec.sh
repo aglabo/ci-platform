@@ -990,7 +990,7 @@ Describe 'resolve-sha.lib.sh'
   #            a value carrying LF cannot inject a workflow command line;
   #            "%", CR and LF in the value become "%25", "%0D" and "%0A",
   #            with "%" encoded first.
-  Describe 'rs_error'
+  Describe 'T-RS-RE: rs_error'
     # 正常系: the normal form (value passed) and the empty form (value omitted)
     Context 'When: 正常系'
       It '[Normal] T-RS-RE-01: 通常の形式で stderr に 1 行出す'
@@ -1067,7 +1067,7 @@ Describe 'resolve-sha.lib.sh'
   #            rejected with a "::error::commit-count:" line and nothing on stdout;
   #            a whitespace-only value is not trimmed nor defaulted and is rejected;
   #            a 20-digit value cannot overflow past the upper bound.
-  Describe 'normalize_commit_count'
+  Describe 'T-RS-NCC: normalize_commit_count'
     # 正常系: values that are confirmed and printed on stdout
     Context 'When: 正常系'
       It '[Normal] T-RS-NCC-01: 空文字列は既定値 1 にする'
@@ -1150,7 +1150,7 @@ Describe 'resolve-sha.lib.sh'
   #            non-hex character are rejected; when both inputs are malformed only
   #            before-sha is reported (one stderr line); a non-ASCII character is
   #            rejected even under a UTF-8 locale (C-locale matching).
-  Describe 'validate_override'
+  Describe 'T-RS-VOV: validate_override'
     # 正常系: input pairs that are accepted
     Context 'When: 正常系'
       It '[Normal] T-RS-VOV-01: 両方が空なら none'
@@ -1302,7 +1302,7 @@ Describe 'resolve-sha.lib.sh'
   # The decision is by value: a partialclonefilter on a remote alone is a partial
   # clone; remote.<name>.promisor=false and extensions.partialClone set only in
   # the global config are not; a non-boolean promisor value is a read failure (2).
-  Describe 'is_partial_clone'
+  Describe 'T-RS-IPC: is_partial_clone'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -1429,7 +1429,7 @@ Describe 'resolve-sha.lib.sh'
   # a non-commit object (the empty tree, RS_EMPTY_TREE_SHA), the 40-digit
   # zero OID and an existing tree object (HEAD^{tree}) are not commits (non-zero);
   # a working directory that is not a git repository rejects (non-zero) silently.
-  Describe 'is_commit'
+  Describe 'T-RS-IC: is_commit'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -1503,7 +1503,7 @@ Describe 'resolve-sha.lib.sh'
   # valid-format OID absent from the repository as "commit not found" with
   # <field> as the target; the empty tree SHA (RS_EMPTY_TREE_SHA) is not exempt
   # on either side, and every error leaves stdout empty.
-  Describe 'verify_commit'
+  Describe 'T-RS-VC: verify_commit'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -1588,7 +1588,7 @@ Describe 'resolve-sha.lib.sh'
   # With git mocked (異常系 cases T-RS-RHN-15 / T-RS-RHN-16): a first-parent
   # count greater than N while HEAD~N does not resolve, and a non-numeric count,
   # are both reported as HEAD~N errors.
-  Describe 'resolve_head_n'
+  Describe 'T-RS-RHN: resolve_head_n'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -1782,7 +1782,7 @@ Describe 'resolve-sha.lib.sh'
   # any other event, or a push with a 40-digit zero before, whose history is
   # shorter than N resolves with the empty tree as before (empty-tree, passed
   # through from resolve_head_n).
-  Describe 'resolve_sha'
+  Describe 'T-RS-RSH: resolve_sha'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -2112,7 +2112,7 @@ Describe 'resolve-sha.lib.sh'
   # case-sensitive, so an upper-case EVENT is rejected and nothing is written;
   # a resolution with a trailing LF is rejected before the first write, so
   # nothing is written; a successful call writes nothing to stderr.
-  Describe 'emit_outputs'
+  Describe 'T-RS-EO: emit_outputs'
     BeforeEach '_eo_setup'
     AfterEach 'gf_cleanup'
 
@@ -2304,7 +2304,7 @@ Describe 'resolve-sha.lib.sh'
   #            with empty stderr; a missing shared library (validation.lib.sh)
   #            makes the source fail; a preset guard makes the source return 0
   #            early without defining the library's functions.
-  Describe 'load guard'
+  Describe 'T-RS-RLG: load guard'
     # 正常系: the first source in a fresh process sets the guard and defines the functions
     Context 'When: 正常系'
       It '[Normal] T-RS-RLG-01: 1 回目の読み込みでガード変数が設定される'
@@ -2354,7 +2354,7 @@ End
 # with a throwaway repository as the cwd (_gfg_in_host), so a missing guard
 # acts on that repository only.
 # Assigned test IDs: T-RS-GF-01 .. T-RS-GF-11
-Describe 'git-fixture.sh'
+Describe 'T-RS-GF: git-fixture.sh'
   BeforeEach '_gfg_setup'
   AfterEach 'gf_cleanup'
 
@@ -2462,7 +2462,7 @@ Describe 'git-fixture.sh'
   # gf_probe_setup_leak: run a BeforeEach hook with its fixture step after
   # gf_setup forced to fail, and report whether the hook leaves its temporary
   # root behind. (A hook that cleans up is covered by T-RS-GF-05, T-RS-EO-19
-  # and T-RS-MAINF-24.)
+  # and T-RS-MAINRS-24.)
   # Scenarios: a hook that does not clean up is reported as leaked; a hook
   # that never creates a root is reported as unknown.
   Describe 'gf_probe_setup_leak'

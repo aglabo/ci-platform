@@ -28,25 +28,25 @@ Include "${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-resolve-sha/scripts/__tes
 # --- 内部ヘルパー ---
 # 定数
 
-# Tag ref pushed in T-RS-MAINF-10 / T-RS-MAINF-14 (a push that is not a branch push)
+# Tag ref pushed in T-RS-MAINRS-10 / T-RS-MAINRS-14 (a push that is not a branch push)
 _MAINF_TAG_REF="refs/tags/v1.0.0"
 
-# commit-count carrying an LF and a workflow command, used in T-RS-MAINF-15 (error stays 1 line)
+# commit-count carrying an LF and a workflow command, used in T-RS-MAINRS-15 (error stays 1 line)
 _MAINF_LF_COUNT=$'1\n::add-mask::x'
 
-# git's empty tree OID, expected as before_sha in T-RS-MAINF-16 (history shorter than commit-count)
+# git's empty tree OID, expected as before_sha in T-RS-MAINRS-16 (history shorter than commit-count)
 _MAINF_EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
-# Return code of _mainf_run_traced when the fixture builder fails (T-RS-MAINF-18 / T-RS-MAINF-19)
+# Return code of _mainf_run_traced when the fixture builder fails (T-RS-MAINRS-18 / T-RS-MAINRS-19)
 _MAINF_SETUP_FAILED=98
 
-# Host-like global git config that marks a remote as a promisor, used in T-RS-MAINF-20
+# Host-like global git config that marks a remote as a promisor, used in T-RS-MAINRS-20
 # (would make is_partial_clone report a partial clone if it reached the script)
 _MAINF_POLLUTED_GITCONFIG=$'[remote "upstream"]\n\tpromisor = true\n'
 
 # Regular file placed at the fixture repository path (main) inside the temporary
 # root _mainf_setup creates (by gf_probe_setup_leak), so its fixture build fails;
-# used in T-RS-MAINF-24
+# used in T-RS-MAINRS-24
 _MAINF_BLOCKER="main"
 
 # 関数
@@ -126,7 +126,7 @@ _mainf_build_partial_missing() {
 }
 
 ##
-# Fixture builder for T-RS-MAINF-18: a pull_request whose base is the
+# Fixture builder for T-RS-MAINRS-18: a pull_request whose base is the
 # origin-only commit (see _mainf_build_partial_missing) and whose head is the
 # clone's HEAD.
 # Exports: GITHUB_EVENT_NAME=pull_request, GITHUB_BASE_SHA, GITHUB_HEAD_SHA.
@@ -139,7 +139,7 @@ _mainf_build_partial_pr() {
 }
 
 ##
-# Fixture builder for T-RS-MAINF-19: a before-sha / after-sha override whose
+# Fixture builder for T-RS-MAINRS-19: a before-sha / after-sha override whose
 # before is the origin-only commit (see _mainf_build_partial_missing) and whose
 # after is the clone's HEAD.
 # Exports: GITHUB_EVENT_NAME=workflow_dispatch, INPUT_BEFORE_SHA, INPUT_AFTER_SHA.
@@ -170,7 +170,7 @@ _mainf_run_traced() {
 # Simulate a developer's polluted global git config without touching the real
 # one: write _MAINF_POLLUTED_GITCONFIG to a file under GF_TMP_ROOT and export
 # GIT_CONFIG_GLOBAL pointing at it. Must run after gf_setup (BeforeEach), which
-# unsets exported GIT_* variables. Used in T-RS-MAINF-20.
+# unsets exported GIT_* variables. Used in T-RS-MAINRS-20.
 # Requires: _mainf_setup has been called (BeforeEach).
 # Exports: GIT_CONFIG_GLOBAL — the polluted config file path.
 # @return 0 on success, 1 when the file cannot be written
@@ -187,7 +187,7 @@ _mainf_pollute_global_config() {
 # (.github/actions/_ca-resolve-sha/scripts and .github/actions/_libs), so the
 # script can run with a scripts directory that is inside a git repository.
 # The copies are untracked files; they do not change HEAD or its history.
-# Used in T-RS-MAINF-21.
+# Used in T-RS-MAINRS-21.
 # Requires: _mainf_setup has been called (BeforeEach).
 # Sets: _MAINF_COPY_DIR — the copied scripts directory.
 # @return 0 on success, 1 when any copy step fails
@@ -207,7 +207,7 @@ _mainf_install_action_copy() {
 # Run resolve-sha.sh as `bash resolve-sha.sh` (a path without a slash) with the
 # copied scripts directory (_mainf_install_action_copy) as the working
 # directory, which is inside the fixture repository. Same git config isolation
-# as _mainf_run (gf_run_in). Used in T-RS-MAINF-21.
+# as _mainf_run (gf_run_in). Used in T-RS-MAINRS-21.
 # Requires: _mainf_install_action_copy has been called.
 # @stdout / @stderr the script's output
 # @return the script's exit code, 99 when cd fails
@@ -219,7 +219,7 @@ _mainf_run_no_slash() {
 # Run resolve-sha.sh as `bash resolve-sha.sh` with the fixture repository as the
 # working directory, so bash finds the script through PATH (the scripts
 # directory is prepended). Same git config isolation as _mainf_run (gf_run_in).
-# Used in T-RS-MAINF-22.
+# Used in T-RS-MAINRS-22.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr the script's output
 # @return the script's exit code, 1 when dirname fails, 99 when cd fails
@@ -235,7 +235,7 @@ _mainf_run_via_path() {
 # repository, then return; main must not run, so nothing is written to the
 # output file. Same git config isolation as _mainf_run (gf_run_in, whose
 # subshell also keeps the sourced definitions out of the spec shell).
-# Used in T-RS-MAINF-23.
+# Used in T-RS-MAINRS-23.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout / @stderr anything printed while sourcing
 # @return 0 when sourcing succeeds, non-zero otherwise
@@ -249,7 +249,7 @@ _mainf_source() {
 ##
 # resolve-sha.sh: entry point of the _ca-resolve-sha composite action; reads the
 # environment and writes before_sha / after_sha / resolution to GITHUB_OUTPUT.
-# Assigned test IDs: T-RS-MAINF-01 .. T-RS-MAINF-24
+# Assigned test IDs: T-RS-MAINRS-01 .. T-RS-MAINRS-24
 Describe 'resolve-sha.sh'
   BeforeEach '_mainf_setup'
   AfterEach 'gf_cleanup'
@@ -287,10 +287,10 @@ Describe 'resolve-sha.sh'
   #            as `bash resolve-sha.sh` from its own directory (no slash)
   #            and when bash finds it through PATH; sourcing it does not
   #            run main.
-  Describe 'main'
+  Describe 'T-RS-MAINRS: main'
     # Cases where the range is resolved and written to the output file
     Context 'When: 正常系'
-      It '[Normal] T-RS-MAINF-01: workflow_dispatch で commit-count 未設定なら HEAD~1'
+      It '[Normal] T-RS-MAINRS-01: workflow_dispatch で commit-count 未設定なら HEAD~1'
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_run
         The status should equal 0
@@ -299,7 +299,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=fallback-head-n"
       End
 
-      It '[Normal] T-RS-MAINF-02: push の通常解決'
+      It '[Normal] T-RS-MAINRS-02: push の通常解決'
         export GITHUB_EVENT_NAME=push
         GITHUB_BEFORE_SHA=$(_mainf_rev HEAD~2)
         GITHUB_AFTER_SHA=$(_mainf_rev HEAD)
@@ -311,7 +311,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=event"
       End
 
-      It '[Normal] T-RS-MAINF-03: pull_request'
+      It '[Normal] T-RS-MAINRS-03: pull_request'
         export GITHUB_EVENT_NAME=pull_request
         GITHUB_BASE_SHA=$(_mainf_rev HEAD~3)
         GITHUB_HEAD_SHA=$(_mainf_rev HEAD)
@@ -323,7 +323,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=event"
       End
 
-      It '[Normal] T-RS-MAINF-04: オーバーライド'
+      It '[Normal] T-RS-MAINRS-04: オーバーライド'
         export GITHUB_EVENT_NAME=workflow_dispatch
         INPUT_BEFORE_SHA=$(_mainf_rev HEAD~2)
         INPUT_AFTER_SHA=$(_mainf_rev HEAD)
@@ -335,7 +335,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=override"
       End
 
-      It '[Normal] T-RS-MAINF-20: 開発者のグローバル git 設定に promisor があっても解決する'
+      It '[Normal] T-RS-MAINRS-20: 開発者のグローバル git 設定に promisor があっても解決する'
         _mainf_pollute_global_config || return 1
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_run
@@ -349,7 +349,7 @@ Describe 'resolve-sha.sh'
 
     # Cases where a stage rejects the input and nothing is written to the output file
     Context 'When: 異常系'
-      It '[Error] T-RS-MAINF-05: 不正な commit-count'
+      It '[Error] T-RS-MAINRS-05: 不正な commit-count'
         export GITHUB_EVENT_NAME=push
         export INPUT_COMMIT_COUNT=0
         When call _mainf_run
@@ -358,7 +358,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-06: 3 つの不正が同時にあれば commit-count のエラーだけを出す'
+      It '[Error] T-RS-MAINRS-06: 3 つの不正が同時にあれば commit-count のエラーだけを出す'
         export GITHUB_EVENT_NAME=""
         export INPUT_COMMIT_COUNT=0
         INPUT_BEFORE_SHA=$(_mainf_rev HEAD~1)
@@ -370,7 +370,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-07: イベント名が空'
+      It '[Error] T-RS-MAINRS-07: イベント名が空'
         export GITHUB_EVENT_NAME=""
         When call _mainf_run
         The status should be failure
@@ -378,7 +378,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-08: イベント名が未設定'
+      It '[Error] T-RS-MAINRS-08: イベント名が未設定'
         unset GITHUB_EVENT_NAME
         When call _mainf_run
         The status should be failure
@@ -386,7 +386,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-09: partial clone ではエラーにし、git fetch を起動しない'
+      It '[Error] T-RS-MAINRS-09: partial clone ではエラーにし、git fetch を起動しない'
         _mainf_origin="$(gf_linear_repo origin 5)" || return 1
         _MAINF_REPO="$(gf_partial_clone "$_mainf_origin" partial)" || return 1
         export GITHUB_EVENT_NAME=workflow_dispatch
@@ -399,7 +399,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-10: タグの push'
+      It '[Error] T-RS-MAINRS-10: タグの push'
         export GITHUB_EVENT_NAME=push
         export GITHUB_REF="$_MAINF_TAG_REF"
         When call _mainf_run
@@ -408,7 +408,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-11: GITHUB_OUTPUT が未設定'
+      It '[Error] T-RS-MAINRS-11: GITHUB_OUTPUT が未設定'
         export GITHUB_EVENT_NAME=workflow_dispatch
         unset GITHUB_OUTPUT
         When call _mainf_run
@@ -416,7 +416,7 @@ Describe 'resolve-sha.sh'
         The stderr should equal "::error::GITHUB_OUTPUT: value must not be empty"
       End
 
-      It '[Error] T-RS-MAINF-12: GITHUB_OUTPUT が書き込めない'
+      It '[Error] T-RS-MAINRS-12: GITHUB_OUTPUT が書き込めない'
         export GITHUB_EVENT_NAME=workflow_dispatch
         export GITHUB_OUTPUT="${GF_TMP_ROOT}/out-dir"
         mkdir "$GITHUB_OUTPUT"
@@ -425,7 +425,7 @@ Describe 'resolve-sha.sh'
         The stderr should equal "::error::GITHUB_OUTPUT: is not a writable file (got: '${GITHUB_OUTPUT}')"
       End
 
-      It '[Error] T-RS-MAINF-18: partial clone で base がローカルに無い pull_request でも git fetch を起動しない'
+      It '[Error] T-RS-MAINRS-18: partial clone で base がローカルに無い pull_request でも git fetch を起動しない'
         When call _mainf_run_traced _mainf_build_partial_pr
         The status should equal 1
         The stderr should equal "::error::repository: partial clone is not supported (got: '${_MAINF_REPO}')"
@@ -434,7 +434,7 @@ Describe 'resolve-sha.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-RS-MAINF-19: partial clone で before-sha がローカルに無いオーバーライドでも git fetch を起動しない'
+      It '[Error] T-RS-MAINRS-19: partial clone で before-sha がローカルに無いオーバーライドでも git fetch を起動しない'
         When call _mainf_run_traced _mainf_build_partial_override
         The status should equal 1
         The stderr should equal "::error::repository: partial clone is not supported (got: '${_MAINF_REPO}')"
@@ -446,7 +446,7 @@ Describe 'resolve-sha.sh'
 
     # Boundary cases where a valid input does not mask another stage's error
     Context 'When: エッジケース'
-      It '[Edge] T-RS-MAINF-13: 有効なオーバーライドでもイベント名が空ならエラー'
+      It '[Edge] T-RS-MAINRS-13: 有効なオーバーライドでもイベント名が空ならエラー'
         export GITHUB_EVENT_NAME=""
         INPUT_BEFORE_SHA=$(_mainf_rev HEAD~1)
         INPUT_AFTER_SHA=$(_mainf_rev HEAD)
@@ -456,7 +456,7 @@ Describe 'resolve-sha.sh'
         The stderr should start with "::error::GITHUB_EVENT_NAME:"
       End
 
-      It '[Edge] T-RS-MAINF-14: 有効なオーバーライドならタグの push でも解決する'
+      It '[Edge] T-RS-MAINRS-14: 有効なオーバーライドならタグの push でも解決する'
         export GITHUB_EVENT_NAME=push
         export GITHUB_REF="$_MAINF_TAG_REF"
         INPUT_BEFORE_SHA=$(_mainf_rev HEAD~1)
@@ -469,7 +469,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=override"
       End
 
-      It '[Edge] T-RS-MAINF-15: commit-count に LF が含まれてもエラーは 1 行'
+      It '[Edge] T-RS-MAINRS-15: commit-count に LF が含まれてもエラーは 1 行'
         export GITHUB_EVENT_NAME=workflow_dispatch
         export INPUT_COMMIT_COUNT="$_MAINF_LF_COUNT"
         When call _mainf_run
@@ -478,7 +478,7 @@ Describe 'resolve-sha.sh'
         The stderr should include "%0A"
       End
 
-      It '[Edge] T-RS-MAINF-16: 履歴不足では empty-tree で成功する'
+      It '[Edge] T-RS-MAINRS-16: 履歴不足では empty-tree で成功する'
         _MAINF_REPO=$(gf_linear_repo short 2)
         export GITHUB_EVENT_NAME=workflow_dispatch
         export INPUT_COMMIT_COUNT=1000
@@ -488,7 +488,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=empty-tree"
       End
 
-      It '[Edge] T-RS-MAINF-17: 既存の出力ファイルの内容を残す'
+      It '[Edge] T-RS-MAINRS-17: 既存の出力ファイルの内容を残す'
         printf 'existing=1\n' >"$_MAINF_OUTPUT"
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_run
@@ -496,7 +496,7 @@ Describe 'resolve-sha.sh'
         The line 1 of contents of file "$_MAINF_OUTPUT" should equal "existing=1"
       End
 
-      It '[Edge] T-RS-MAINF-21: scripts ディレクトリで bash resolve-sha.sh (スラッシュなし) でも解決する'
+      It '[Edge] T-RS-MAINRS-21: scripts ディレクトリで bash resolve-sha.sh (スラッシュなし) でも解決する'
         _mainf_install_action_copy || return 1
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_run_no_slash
@@ -507,7 +507,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=fallback-head-n"
       End
 
-      It '[Edge] T-RS-MAINF-22: PATH 経由で見つけた resolve-sha.sh でも main を実行する'
+      It '[Edge] T-RS-MAINRS-22: PATH 経由で見つけた resolve-sha.sh でも main を実行する'
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_run_via_path
         The status should equal 0
@@ -517,7 +517,7 @@ Describe 'resolve-sha.sh'
         The contents of file "$_MAINF_OUTPUT" should include "resolution=fallback-head-n"
       End
 
-      It '[Edge] T-RS-MAINF-23: source しただけでは main を実行しない'
+      It '[Edge] T-RS-MAINRS-23: source しただけでは main を実行しない'
         export GITHUB_EVENT_NAME=workflow_dispatch
         When call _mainf_source
         The status should equal 0
@@ -536,7 +536,7 @@ Describe 'resolve-sha.sh'
   Describe '_mainf_setup'
     # 異常系: the fixture build fails after gf_setup
     Context 'When: 異常系'
-      It '[Error] T-RS-MAINF-24: フィクスチャ作成に失敗すると、作った一時ルートを削除して失敗する'
+      It '[Error] T-RS-MAINRS-24: フィクスチャ作成に失敗すると、作った一時ルートを削除して失敗する'
         When call gf_probe_setup_leak _mainf_setup file "$_MAINF_BLOCKER"
         The status should equal 0
         The output should equal "rc=1 leaked=no"

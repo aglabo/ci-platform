@@ -337,7 +337,7 @@ created: "2026-10-25"
   このため、`_tests_ca_composite-actions.yml` に本 Action を実行するジョブを追加しない。
   一方、action.yml で環境変数の対応付けが欠けると、入力は空として届き、既定値で静かに解決される (spec index §5)。この欠落は、スクリプトの単体テストでは検出できない (impl explore review)。
 - Decision:
-  - action.yml は、actionlint / ghalint に加え、ShellSpec の静的検査 (T-RS-ACT-*) で確かめる。検査は grep で行い、外部ツールを増やさない。
+  - action.yml は、actionlint / ghalint に加え、ShellSpec の静的検査 (T-RS-ACTRS-*) で確かめる。検査は grep で行い、外部ツールを増やさない。
   - 静的検査では、次の 3 点を確かめる。
     - REQ-C-006 の 10 個の環境変数が step の `env` にそろっている
     - `run` 内に `${{ }}` が無い

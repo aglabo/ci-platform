@@ -48,7 +48,7 @@ created: "2026-10-25"
 | output-emission     | 検査を終えた 3 値を、Action の出力として書き出す | REQ-F-010    |
 
 <!-- impl-note: original units "entry" and "output-mapping"
-  - entry = main (MAIN、scripts/resolve-sha.sh)。環境変数を読む唯一の箇所とし、NCC → VOV → RSH → EO の順に呼ぶ。
+  - entry = main (MAINRS、scripts/resolve-sha.sh)。環境変数を読む唯一の箇所とし、NCC → VOV → RSH → EO の順に呼ぶ。
     「if ! out=$(...); then exit 1; fi」の後に read で 3 値へ分解し、EO へ渡す。
   - output-emission = emit_outputs (EO、resolve-sha.lib.sh)。書き込みは _libs/output.lib.sh の write_output (WO) を使う。
     EO は事前検査 (R-OUT-003 から R-OUT-006) を終えてから WO を 3 回呼び、WO の失敗で直ちに停止する。
