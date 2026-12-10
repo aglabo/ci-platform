@@ -229,8 +229,8 @@ integration / e2e は持たない。ワークフロー全体は、`_tests_ru_reu
 | REQ-F-002  | AC-004, AC-005                         | F    |
 | REQ-F-003  | AC-006, AC-007                         | F    |
 | REQ-F-004  | AC-008, AC-009, AC-010, AC-011, AC-012 | F    |
-| REQ-NF-001 | (T-RSL-ACT-05, T-RSL-ACT-09)           | NF   |
-| REQ-NF-002 | (T-RSL-ACT-07)                         | NF   |
+| REQ-NF-001 | (T-RSL-ACTRSL-05, T-RSL-ACTRSL-09)     | NF   |
+| REQ-NF-002 | (T-RSL-ACTRSL-07)                      | NF   |
 | REQ-NF-003 | (T-RSL-VER-19)                         | NF   |
 
 ## 11. Change History
