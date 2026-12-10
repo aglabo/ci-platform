@@ -40,12 +40,12 @@ created: "2026-11-19"
 
 ### 1.3 Design Decisions
 
-| 単位                  | 略語 | 配置                                                                     |
-| --------------------- | ---- | ------------------------------------------------------------------------ |
-| 設定ファイルの解決    | RC   | `.github/actions/_ca-resolve-config/scripts/_libs/resolve-config.lib.sh` |
-| エントリポイント      | -    | `.github/actions/_ca-resolve-config/scripts/resolve-config.sh`           |
-| action.yml の静的検査 | ACT  | `.github/actions/_ca-resolve-config/action.yml`                          |
-| パス検査 (共有)       | -    | `.github/actions/_libs/path.lib.sh` (`validate_path`)                    |
+| 単位                  | 略語  | 配置                                                                     |
+| --------------------- | ----- | ------------------------------------------------------------------------ |
+| 設定ファイルの解決    | RC    | `.github/actions/_ca-resolve-config/scripts/_libs/resolve-config.lib.sh` |
+| エントリポイント      | -     | `.github/actions/_ca-resolve-config/scripts/resolve-config.sh`           |
+| action.yml の静的検査 | ACTRC | `.github/actions/_ca-resolve-config/action.yml`                          |
+| パス検査 (共有)       | -     | `.github/actions/_libs/path.lib.sh` (`validate_path`)                    |
 
 **関数ごとの実装上の詳細:**
 
@@ -70,8 +70,8 @@ created: "2026-11-19"
   - `run: bash "${GITHUB_ACTION_PATH}/scripts/resolve-config.sh"`
 - テストを追加する
   - `scripts/_libs/__tests__/unit/resolve-config.unit.spec.sh` (RC)
-  - `scripts/__tests__/unit/action.unit.spec.sh` (ACT)
-  - `scripts/__tests__/functional/resolve-config.functional.spec.sh` (01〜05)
+  - `scripts/__tests__/unit/action.unit.spec.sh` (ACTRC)
+  - `scripts/__tests__/functional/resolve-config.functional.spec.sh` (MAINRC)
 
 ### Phase 1: ワークフローと CI
 
@@ -94,12 +94,12 @@ created: "2026-11-19"
 
 - `.github/actions/_libs/path.lib.sh` を新規作成する
 - `validate_path <target> <value> <root>` を実装する (specifications.md R-VAL-001..006)
-- テストは `_libs/__tests__/unit/path.unit.spec.sh` (`test_scope: PA`、本モジュールの所有ではない)
+- テストは `_libs/__tests__/unit/path.unit.spec.sh` (本モジュールが所有し、`test_scope: RC`・略語 `VP` で書く)
 
 #### Commit 4: refactor(_ca-resolve-config): delegate path checks to validate_path (#216)
 
 - `resolve-config.lib.sh` の独自のパス検査を `validate_path` の呼び出しに置き換える
-- symlink 経由の脱出を扱うケース (T-RC-RC-0208〜0212、0306〜0308) は、`validate_path` の realpath 検査で成り立つ
+- symlink 経由の脱出を扱うケース (T-RC-RC-15〜19、26〜28) は、`validate_path` の realpath 検査で成り立つ
 
 ## 3. Change History
 
