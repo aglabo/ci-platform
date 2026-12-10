@@ -1,0 +1,43 @@
+# src: ./.github/actions/_ca-checkout-info/action.yml
+# @(#) : Composite (internal): derive repo name, directory name and SHA for checkout
+# @version : 0.9.3
+#
+# Copyright (c) 2026- aglabo <https://github.com/aglabo>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+name: "_ca-checkout-info"
+description: |
+  Internal action: derive the checkout information of a repository.
+  Returns the repository name, the checkout directory name and the SHA.
+
+inputs:
+  repo:
+    description: "Repository in owner/repo form."
+    required: true
+  path:
+    description: "Checkout path (relative path of the checkout directory)."
+    required: true
+
+outputs:
+  repo-name:
+    description: "Repository name (the part after owner/)"
+    value: ${{ steps.checkout-info.outputs.repo_name }}
+  dir-name:
+    description: "Checkout directory name derived from path"
+    value: ${{ steps.checkout-info.outputs.dir_name }}
+  sha:
+    description: "Commit SHA of the checkout"
+    value: ${{ steps.checkout-info.outputs.sha }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve checkout info
+      id: checkout-info
+      shell: bash
+      env:
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_PATH: ${{ inputs.path }}
+      run: bash "${GITHUB_ACTION_PATH}/scripts/checkout-info.sh"

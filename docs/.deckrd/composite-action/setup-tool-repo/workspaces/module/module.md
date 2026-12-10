@@ -14,10 +14,14 @@ Node.js ベースのツール管理リポジトリを指定ディレクトリに
 
 ## テスト対象の略語
 
-| 略語    | 対象                                                      |
-| ------- | --------------------------------------------------------- |
-| `VIN`   | `validate_inputs`                                         |
-| `CEX`   | `check_existing`                                          |
-| `VRS`   | `validate_repo_structure`                                 |
-| `VAPSR` | `verify_and_add_path`                                     |
-| `INTSR` | ライブラリ連携 (`validate_inputs` から順に呼ぶ統合テスト) |
+| 略語    | 対象                                                                  |
+| ------- | --------------------------------------------------------------------- |
+| `VIN`   | `validate_inputs`                                                     |
+| `CEX`   | `check_existing`                                                      |
+| `VRS`   | `validate_repo_structure`                                             |
+| `VAPSR` | `verify_and_add_path`                                                 |
+| `INTSR` | ライブラリ連携 (`validate_inputs` から順に呼ぶ統合テスト)             |
+| `ACTSR` | `action.yml` (静的検査)                                               |
+| `SKPSR` | `action.yml` の step の skip 条件 (静的検査)                          |
+| `COESR` | `action.yml` の step の continue-on-error (静的検査)                  |
+| `VAESR` | `action.yml` の verify-and-add-path step の env と呼び出し (静的検査) |
