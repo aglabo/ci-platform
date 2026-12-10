@@ -3,7 +3,7 @@
 # src: ./.github/actions/__tests__/e2e/validate-git-runner.e2e.spec.sh
 # @(#) : E2E tests for validate_git_runner() - end-user facing orchestrator
 
-Describe 'validate_git_runner() - E2E'
+Describe 'T-VEN-VGRE: validate_git_runner() - E2E'
   SCRIPT_DIR="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-validate-environment/scripts"
   Include "${SCRIPT_DIR}/validate-git-runner.sh"
 
@@ -37,7 +37,7 @@ Describe 'validate_git_runner() - E2E'
       export GITHUB_PATH="/tmp/path"
     }
 
-    It 'returns success with valid GitHub-hosted Linux environment'
+    It '[Normal] T-VEN-VGRE-01: returns success with valid GitHub-hosted Linux environment'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -50,7 +50,7 @@ Describe 'validate_git_runner() - E2E'
       The output should include "GitHub runner validation passed"
     End
 
-    It 'writes status=success to GITHUB_OUTPUT'
+    It '[Normal] T-VEN-VGRE-02: writes status=success to GITHUB_OUTPUT'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -72,7 +72,7 @@ Describe 'validate_git_runner() - E2E'
   # ============================================================================
 
   Describe 'failure cases'
-    It 'returns failure on non-Linux OS'
+    It '[Error] T-VEN-VGRE-03: returns failure on non-Linux OS'
       uname() {
         case "$1" in
           -s) echo "Darwin" ;;
@@ -86,7 +86,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'returns failure when not in GitHub Actions'
+    It '[Error] T-VEN-VGRE-04: returns failure when not in GitHub Actions'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -103,7 +103,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'returns failure with self-hosted runner'
+    It '[Error] T-VEN-VGRE-05: returns failure with self-hosted runner'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -121,7 +121,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'writes status=error to GITHUB_OUTPUT on failure'
+    It '[Error] T-VEN-VGRE-06: writes status=error to GITHUB_OUTPUT on failure'
       uname() {
         case "$1" in
           -s) echo "Darwin" ;;
@@ -138,7 +138,7 @@ Describe 'validate_git_runner() - E2E'
       The stderr should not be blank
     End
 
-    It 'returns failure when EXPECTED_ARCH is invalid'
+    It '[Error] T-VEN-VGRE-07: returns failure when EXPECTED_ARCH is invalid'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -157,7 +157,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'returns failure when architecture does not match expected'
+    It '[Error] T-VEN-VGRE-08: returns failure when architecture does not match expected'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -176,7 +176,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'returns failure when RUNNER_TEMP is unset'
+    It '[Error] T-VEN-VGRE-09: returns failure when RUNNER_TEMP is unset'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
@@ -193,7 +193,7 @@ Describe 'validate_git_runner() - E2E'
       The output should be present
     End
 
-    It 'returns failure when detected architecture is unsupported'
+    It '[Error] T-VEN-VGRE-10: returns failure when detected architecture is unsupported'
       uname() {
         case "$1" in
           -s) echo "Linux" ;;
