@@ -224,13 +224,13 @@ Step 1〜4 で失敗した場合、`$GITHUB_OUTPUT` には何も書かない。
 
 ## 6. Requirements Traceability
 
-| Requirement ID | Spec Rule                                             | Notes                                     |
-| -------------- | ----------------------------------------------------- | ----------------------------------------- |
-| REQ-F-003      | R-DIF-001, R-DIF-004, R-DIF-015                       | DD-DIF-01                                 |
-| REQ-F-006      | R-DIF-002, R-DIF-003, R-DIF-010〜R-DIF-016, R-DIF-033 | DD-DIF-02                                 |
-| REQ-F-008      | R-DIF-030〜R-DIF-032                                  |                                           |
-| REQ-NF-001     | R-DIF-031                                             | 実 git fixture (非 ASCII を含む) は MAINF |
-| REQ-F-007      | —                                                     | Covered in: `specifications-action.md`    |
+| Requirement ID | Spec Rule                                             | Notes                                       |
+| -------------- | ----------------------------------------------------- | ------------------------------------------- |
+| REQ-F-003      | R-DIF-001, R-DIF-004, R-DIF-015                       | DD-DIF-01                                   |
+| REQ-F-006      | R-DIF-002, R-DIF-003, R-DIF-010〜R-DIF-016, R-DIF-033 | DD-DIF-02                                   |
+| REQ-F-008      | R-DIF-030〜R-DIF-032                                  |                                             |
+| REQ-NF-001     | R-DIF-031                                             | 実 git fixture (非 ASCII を含む) は MAINGCF |
+| REQ-F-007      | —                                                     | Covered in: `specifications-action.md`      |
 
 ---
 

@@ -141,7 +141,7 @@ Describe 'error.lib.sh'
   #            a value carrying LF cannot inject a workflow command line;
   #            "%", CR and LF in the value become "%25", "%0D" and "%0A",
   #            with "%" encoded first; target and problem are printed as is.
-  Describe 'gha_error'
+  Describe 'T-GCF-GE: gha_error'
     # 正常系: the normal form (3 arguments) and the empty form (target only)
     Context 'When: 正常系'
       It '[Normal] T-GCF-GE-01: 通常の形式で stderr に 1 行出す'
@@ -228,7 +228,7 @@ Describe 'error.lib.sh'
   #            gha_error works together with the constants after the source;
   #            a preset guard makes the source return early without defining anything,
   #            while an empty guard loads the library as usual.
-  Describe 'load guard'
+  Describe 'T-GCF-ELG: load guard'
     # 正常系: the library is sourced with the guard variable unset
     Context 'When: 正常系'
       It '[Normal] T-GCF-ELG-01: 未設定で source すると ERROR_LIB_LOADED=1 になり gha_error が定義される'

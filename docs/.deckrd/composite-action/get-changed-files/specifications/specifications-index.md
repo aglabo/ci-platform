@@ -255,7 +255,7 @@ No reordering is permitted. 各 Step が非ゼロで終了した場合は、後�
   テスト ID は T-GCF-<略語>-NN とし、略語は綴り全体で 1 個とする (DD-IDX-03)。
 
   - LCF: list_changed_files (scripts/_libs/get-changed-files.lib.sh)
-  - MAINF: main の functional テスト (scripts/get-changed-files.sh、実 git fixture)
+  - MAINGCF: main の functional テスト (scripts/get-changed-files.sh、実 git fixture)
   - RUNF: 3 つのスクリプトを action.yml と同じ順に実行する functional テスト (AC-014、配置のコピー)
   - GACT: action.yml と配下の静的検査 (R-ACT-040〜R-ACT-046、R-DIF-032、R-DIF-033)
   - 環境変数を読むのは main のみとし、list_changed_files は引数だけを入力とする。
@@ -325,7 +325,7 @@ No reordering is permitted. 各 Step が非ゼロで終了した場合は、後�
 | REQ-F-006      | 3.2, 3.3, 3.4                  | 段ごとの規則は各分割ファイル              |
 | REQ-F-007      | —                              | Covered in: `specifications-action.md`    |
 | REQ-F-008      | —                              | Covered in: `specifications-diff.md`      |
-| REQ-NF-001     | 3.5, 6.1, R-IDX-001〜R-IDX-007 | LCF / MAINF / RUNF / GACT と CI ジョブ    |
+| REQ-NF-001     | 3.5, 6.1, R-IDX-001〜R-IDX-007 | LCF / MAINGCF / RUNF / GACT と CI ジョブ  |
 | REQ-NF-002     | 3.2                            | 互換性の例外は requirements の REQ-NF-002 |
 | REQ-C-003      | 2.2                            | description の検査は R-ACT-046            |
 | REQ-C-007      | R-IDX-001〜R-IDX-007           |                                           |
@@ -343,7 +343,7 @@ requirements の AC を確かめる手段を示す。略語は module.md の関�
 | AC-003, AC-004         | RUNF、CI ジョブ (R-IDX-003) |                                      |
 | AC-005                 | RUNF、CI ジョブ (R-IDX-005) |                                      |
 | AC-006〜AC-008         | RUNF                        | 照合規則は `_ca-filter-files` が担う |
-| AC-009, AC-010, AC-015 | MAINF                       | 実 git fixture                       |
+| AC-009, AC-010, AC-015 | MAINGCF                     | 実 git fixture                       |
 | AC-011                 | RUNF                        | 引用表記の行は絞り込みの段でエラー   |
 | AC-012                 | LCF (バイト数)、RUNF (行数) |                                      |
 | AC-013                 | RUNF                        | 1 コミットの fixture                 |

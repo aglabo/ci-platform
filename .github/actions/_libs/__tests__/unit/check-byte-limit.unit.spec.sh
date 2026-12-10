@@ -149,7 +149,7 @@ Describe 'validation.lib.sh'
   #            sourcing the library also loads gha_error from error.lib.sh;
   #            a value over the limit is reported with the given target and max;
   #            an empty value, multibyte text and the caller's LC_ALL are edge cases.
-  Describe 'check_byte_limit'
+  Describe 'T-GCF-CBL: check_byte_limit'
     # 正常系: values within the limit, and loading the library in a fresh shell
     Context 'When: 正常系'
       It '[Normal] T-GCF-CBL-01: 上限ちょうどを受け付ける'

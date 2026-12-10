@@ -21,7 +21,7 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 - 本 Action のスクリプトが出すエラー (R-DIF-002〜R-DIF-016) は、spec の「エラーの文言」が定める英語の文言まで含めて確かめる (DR-14)。値は §3.3 のエンコード後の形で比べる。
 - 内部 Action のスクリプトが出すエラー (RUNF) は、`::error::` の接頭辞と対象 (`commit-count`・`files`・`patterns`) だけを確かめる。文言は内部 Action の仕様に任せる。
 - 失敗系は `When call` / `When run` で、終了コードと stderr を確かめる。
-- 終了コード 0 を期待するタスク (LCF・MAINF・RUNF) では、stderr が空であることも確かめる。本 Action と内部 Action のスクリプトは、成功時に stderr へ何も出さない。各タスクの Expected には書かず、この規則で扱う。
+- 終了コード 0 を期待するタスク (LCF・MAINGCF・RUNF) では、stderr が空であることも確かめる。本 Action と内部 Action のスクリプトは、成功時に stderr へ何も出さない。各タスクの Expected には書かず、この規則で扱う。
 - 現在のタスクに、書き込み権限に依存するものは無い。書き込めない出力先はディレクトリで作るため、root でも成立する。書き込み権限に依存するタスクを追加する場合に限り、root では `Skip if` で飛ばす。
 - fixture・期待値ファイル・環境変数の隔離・所要時間の記録は、implementation.md §1.3「テスト」に従う。特殊文字・シンボリックリンク・大量のパスは index への直接の登録で作り、大量のパスと特殊文字のケースは期待値ファイルとの比較で検証する (DR-15)。
 - テストを追加したコミットで、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
@@ -47,7 +47,7 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 | Test Target                           | Scenarios | Cases | Status |
 | ------------------------------------- | --------- | ----- | ------ |
 | T-01: list_changed_files (LCF)        | 7         | 22    | done   |
-| T-02: get-changed-files.sh (MAINF)    | 6         | 21    | done   |
+| T-02: get-changed-files.sh (MAINGCF)  | 6         | 21    | done   |
 | T-03: action.yml static checks (GACT) | 4         | 23    | done   |
 | T-04: step chain of action.yml (RUNF) | 3         | 29    | done   |
 
@@ -215,7 +215,7 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 ## T-02: get-changed-files.sh
 
-対象: `scripts/get-changed-files.sh` の `main` を、環境変数を設定して実行する (MAINF、functional)。R-DIF-010〜R-DIF-016、AC-009、AC-010、AC-015。テストファイルは `scripts/__tests__/functional/get-changed-files.functional.spec.sh` (旧テストの内容を置き換える)。implementation.md Phase 2 Commit 1。同じコミットで `module.md` に `MAINF` を追記する。
+対象: `scripts/get-changed-files.sh` の `main` を、環境変数を設定して実行する (MAINGCF、functional)。R-DIF-010〜R-DIF-016、AC-009、AC-010、AC-015。テストファイルは `scripts/__tests__/functional/get-changed-files.functional.spec.sh` (旧テストの内容を置き換える)。implementation.md Phase 2 Commit 1。同じコミットで `module.md` に `MAINGCF` を追記する。
 
 特記の無い限り、`BEFORE_SHA`・`AFTER_SHA` は fixture のコミット、`GITHUB_OUTPUT` は空の一時ファイルとし、スクリプトが読むほかの環境変数とライブラリのロードガード変数 (`*_LIB_LOADED`) は unset する。「files 出力」は出力ファイルの `files` の値を指す。エラー系はすべて、終了コードが 0 以外で、出力ファイルが実行前の内容のまま (空の一時ファイルなら空) であることを確かめる。ただし T-02-04-03 (書き込みの失敗) はエラーだけを確かめる。書き出しの開始後の失敗では、出力が残り得るためである (spec index §3.2)。
 
@@ -225,25 +225,25 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-01-01**: 変更と追加のファイルを files に書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-01
+  - Test ID: T-GCF-MAINGCF-01
   - Scenario: Given `a.sh` を変更し `b.md` を追加したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0、files 出力は `$'a.sh\nb.md'` で、出力ファイルは `files<<EOF` ブロックだけを持つ (`count` は書かない) (R-DIF-015)
 
 - [x] **T-02-01-02**: 削除されたファイルは files に含めない
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-02
+  - Test ID: T-GCF-MAINGCF-02
   - Scenario: Given `old.sh` を削除し `new.sh` を追加したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `new.sh` だけである (AC-009)
 
 - [x] **T-02-01-03**: 非 ASCII 文字を含むパスをそのまま書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-03
+  - Test ID: T-GCF-MAINGCF-03
   - Scenario: Given `docs/日本語.md` を追加したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `docs/日本語.md` である (AC-010)
 
 - [x] **T-02-01-04**: 出力ファイルの既存の内容を残して追記する
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-04
+  - Test ID: T-GCF-MAINGCF-04
   - Scenario: Given 出力ファイルに `prev=1` の 1 行がある, When T-02-01-01 と同じ差分で実行する
   - Expected: Then 終了コードは 0 で、出力ファイルの 1 行目は `prev=1` のままで、その後に files のブロックがある
 
@@ -251,13 +251,13 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-02-01**: 同じツリーなら空の files を書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-05
+  - Test ID: T-GCF-MAINGCF-05
   - Scenario: Given `BEFORE_SHA` と `AFTER_SHA` が同じコミット, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は空文字列である (AC-015、R-DIF-015)
 
 - [x] **T-02-02-02**: 削除だけの差分は空の files を書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-06
+  - Test ID: T-GCF-MAINGCF-06
   - Scenario: Given `old.sh` だけを削除したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は空文字列である (AC-015)
 
@@ -267,25 +267,25 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-03-01**: BEFORE_SHA が空
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-07
+  - Test ID: T-GCF-MAINGCF-07
   - Scenario: Given `BEFORE_SHA=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::BEFORE_SHA: value must not be empty` の 1 行である (R-DIF-010)
 
 - [x] **T-02-03-02**: AFTER_SHA が空
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-08
+  - Test ID: T-GCF-MAINGCF-08
   - Scenario: Given `AFTER_SHA=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::AFTER_SHA: value must not be empty` の 1 行である (R-DIF-011)
 
 - [x] **T-02-03-03**: GITHUB_OUTPUT が空
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-09
+  - Test ID: T-GCF-MAINGCF-09
   - Scenario: Given `GITHUB_OUTPUT=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_OUTPUT: value must not be empty` の 1 行である (R-DIF-012)
 
 - [x] **T-02-03-04**: GITHUB_OUTPUT がディレクトリ
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-10
+  - Test ID: T-GCF-MAINGCF-10
   - Scenario: Given `GITHUB_OUTPUT` が既存のディレクトリ, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_OUTPUT: is not a writable file (got: '<path>')` の 1 行である (R-DIF-013)
 
@@ -293,19 +293,19 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-04-01**: git diff の失敗
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-11
+  - Test ID: T-GCF-MAINGCF-11
   - Scenario: Given `BEFORE_SHA` がリポジトリに無い 40 桁の SHA, When スクリプトを実行する
   - Expected: Then stderr の最後の行は `::error::files: failed to list changed files (got: '<before>..<after>')` で、出力ファイルは空である (R-DIF-014、R-DIF-002)
 
 - [x] **T-02-04-02**: 120001 バイトの一覧
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-12
+  - Test ID: T-GCF-MAINGCF-12
   - Scenario: Given 一覧が 120001 バイトになるパスを index へ直接登録したコミットの前後, When スクリプトを実行する
   - Expected: Then stderr は `::error::files: exceeds the limit of 120000 bytes (got: '120001')` の 1 行で、出力ファイルは空である (R-DIF-014、DR-13)
 
 - [x] **T-02-04-03**: files の書き込みの失敗
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-13
+  - Test ID: T-GCF-MAINGCF-13
   - Scenario: Given R-DIF-016 専用の内部ヘルパー (通常のケースの `bash` 実行のヘルパーとは分ける) がサブシェルの中でスクリプトを source し、`write_multiline_output` を 2 を返す関数に差し替える (`set -euo pipefail` を ShellSpec の実行シェルに残さない), When そのヘルパーで `main` を呼ぶ
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::files: failed to write (got: '<GITHUB_OUTPUT のパス>')` の 1 行である (R-DIF-016)
 
@@ -315,13 +315,13 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-05-01**: BEFORE_SHA と GITHUB_OUTPUT がともに空なら BEFORE_SHA だけを報告する
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-15
+  - Test ID: T-GCF-MAINGCF-15
   - Scenario: Given `BEFORE_SHA=""`、`GITHUB_OUTPUT=""`, When スクリプトを実行する
   - Expected: Then stderr は `::error::BEFORE_SHA: value must not be empty` の 1 行だけである (R-DIF-010〜R-DIF-012 の順)
 
 - [x] **T-02-05-02**: 出力先の検証は git diff より先に行う
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-16
+  - Test ID: T-GCF-MAINGCF-16
   - Scenario: Given `GITHUB_OUTPUT` がディレクトリで、`BEFORE_SHA` がリポジトリに無い SHA, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_OUTPUT: is not a writable file (got: '<path>')` の 1 行だけで、git の出力を含まない (R-DIF-013 → R-DIF-014 の順)
 
@@ -329,37 +329,37 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 - [x] **T-02-06-01**: GITHUB_OUTPUT が未設定
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-17
+  - Test ID: T-GCF-MAINGCF-17
   - Scenario: Given `GITHUB_OUTPUT` を unset した環境, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::GITHUB_OUTPUT: value must not be empty` の 1 行である (spec diff §5)
 
 - [x] **T-02-06-02**: 存在しない出力先は親ディレクトリが書ければ作って書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-18
+  - Test ID: T-GCF-MAINGCF-18
   - Scenario: Given `GITHUB_OUTPUT` が、書き込める一時ディレクトリの下の存在しないパス, When T-02-01-01 と同じ差分で実行する
   - Expected: Then 終了コードは 0 で、そのパスのファイルに files のブロックがある
 
 - [x] **T-02-06-03**: 行全体が EOF のパスがあれば区切り文字を EOF_1 にする
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-19
+  - Test ID: T-GCF-MAINGCF-19
   - Scenario: Given `EOF` という名前のファイルを追加したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、出力ファイルは `files<<EOF_1` で始まり、files 出力は `EOF` である (spec diff §5)
 
 - [x] **T-02-06-04**: 引用表記のパスはそのまま書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-20
+  - Test ID: T-GCF-MAINGCF-20
   - Scenario: Given `a"b.sh` を index へ直接登録したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `"a\"b.sh"` である (パスの検査は絞り込みの段が担う。R-DIF-004)
 
 - [x] **T-02-06-05**: 120000 バイトちょうどの一覧を書く
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-21
+  - Test ID: T-GCF-MAINGCF-21
   - Scenario: Given 一覧がちょうど 120000 バイトになるパスを index へ直接登録したコミットの前後, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は期待値ファイルと一致する
 
 - [x] **T-02-06-06**: 検証で失敗しても出力ファイルの既存の内容を変えない
   - Target: `get-changed-files.sh`
-  - Test ID: T-GCF-MAINF-22
+  - Test ID: T-GCF-MAINGCF-22
   - Scenario: Given 出力ファイルに `prev=1` の 1 行があり、`BEFORE_SHA=""`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外、stderr は `::error::BEFORE_SHA: value must not be empty` の 1 行で、出力ファイルは `prev=1` の 1 行のままである (spec diff「Step 1〜4 で失敗した場合、何も書かない」)
 
