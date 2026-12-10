@@ -31,7 +31,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
   - Phase 6 Commit 2 の CI ジョブ (`test-filter-files`) の追加
 - 旧 `write_multiline_output` (`ca-get-changed-files/scripts/_libs/filter.lib.sh`) は #134 で削除済みであり、新 WMO との読み込み順のテストは不要である。
 
-**関数ごとの実装上の詳細** (関数間の受け渡し形式、GTR の変換順、FF のサブシェル、EO のエラー対応、MAIN の呼び出し順) は、implementation.md §1.3 に従う。
+**関数ごとの実装上の詳細** (関数間の受け渡し形式、GTR の変換順、FF のサブシェル、EOFF のエラー対応、MAIN の呼び出し順) は、implementation.md §1.3 に従う。
 
 ---
 
@@ -45,14 +45,14 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 | T-04: check_line_endings (CLE)     | 3         | 9     | done        |
 | T-05: parse_filelist (PFL)         | 5         | 19    | done        |
 | T-06: parse_patterns (PPT)         | 3         | 12    | done        |
-| T-07: check_byte_limit (CBL)       | 3         | 8     | done        |
+| T-07: check_byte_limit (CBLFF)     | 3         | 8     | done        |
 | T-08: check_line_limit (CLL)       | 3         | 8     | done        |
 | T-09: check_patterns (CP)          | 3         | 14    | in progress |
 | T-10: glob_to_regex (GTR)          | 7         | 40    | done        |
 | T-11: filter_files (FF)            | 3         | 21    | in progress |
-| T-12: emit_outputs (EO)            | 4         | 13    | done        |
-| T-13: filter-files.sh (MAINF)      | 3         | 36    | done        |
-| T-14: action.yml (ACT)             | 3         | 7     | done        |
+| T-12: emit_outputs (EOFF)          | 4         | 13    | done        |
+| T-13: filter-files.sh (MAINFF)     | 3         | 36    | done        |
+| T-14: action.yml (ACTFF)           | 3         | 7     | done        |
 
 ---
 
@@ -798,7 +798,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## T-07: check_byte_limit
 
-対象: `check_byte_limit <target> <text> <max>` (CBL) と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES`。R-IN-016、R-IN-017、DD-IN-11、DR-16。テストファイルは `filter-files.unit.spec.sh` の CBL グループ。implementation.md Phase 3 Commit 4。
+対象: `check_byte_limit <target> <text> <max>` (CBLFF) と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES`。R-IN-016、R-IN-017、DD-IN-11、DR-16。テストファイルは `filter-files.unit.spec.sh` の CBLFF グループ。implementation.md Phase 3 Commit 4。
 
 ### [正常] Normal Cases
 
@@ -806,19 +806,19 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-01-01**: バイト数の上限の定数は 120000
   - Target: `FF_MAX_FILES_BYTES` / `FF_MAX_PATTERNS_BYTES`
-  - Test ID: T-FF-CBL-01
+  - Test ID: T-FF-CBLFF-01
   - Scenario: Given `filter-files.lib.sh` を source 済み, When 2 つの定数を参照する
   - Expected: Then どちらも `120000` で、readonly である
 
 - [x] **T-07-01-02**: 上限ちょうどを受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-02
+  - Test ID: T-FF-CBLFF-02
   - Scenario: Given text が ASCII 120000 バイト, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 で、stderr は空である
 
 - [x] **T-07-01-03**: 小さい値を受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-03
+  - Test ID: T-FF-CBLFF-03
   - Scenario: Given text が `a.sh`, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 である
 
@@ -828,13 +828,13 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-02-01**: files が 120001 バイトならエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-04
+  - Test ID: T-FF-CBLFF-04
   - Scenario: Given text が ASCII 120001 バイト, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::files: exceeds the limit of 120000 bytes (got: '120001')` である (R-IN-016)
 
 - [x] **T-07-02-02**: patterns が 120001 バイトならエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-05
+  - Test ID: T-FF-CBLFF-05
   - Scenario: Given text が ASCII 120001 バイト, When `check_byte_limit patterns "$text" "$FF_MAX_PATTERNS_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::patterns: exceeds the limit of 120000 bytes` で始まる (R-IN-017)
 
@@ -844,19 +844,19 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-03-01**: 日本語 40001 字 (120003 バイト) はエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-06
+  - Test ID: T-FF-CBLFF-06
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8` で、text が `あ` の 40001 回の繰り返し, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr に `(got: '120003')` が含まれる (DD-IN-11)
 
 - [x] **T-07-03-02**: 日本語 40000 字 (120000 バイト) は受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-07
+  - Test ID: T-FF-CBLFF-07
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8` で、text が `あ` の 40000 回の繰り返し, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 である
 
 - [x] **T-07-03-03**: 呼び出し元のロケールを変えない
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBL-08
+  - Test ID: T-FF-CBLFF-08
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8`, When `check_byte_limit files a.sh "$FF_MAX_FILES_BYTES"` を呼んだ後に `LC_ALL` を参照する
   - Expected: Then `LC_ALL` は `C.UTF-8` のままである
 
@@ -1442,7 +1442,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## T-12: emit_outputs
 
-対象: `emit_outputs <file> <kept>` (EO)。R-OUT-001〜R-OUT-006、DD-OUT-03、DR-09。テストファイルは `filter-files.unit.spec.sh` の EO グループ。implementation.md Phase 5 Commit 1。特記の無い限り、出力先は空の一時ファイル。
+対象: `emit_outputs <file> <kept>` (EOFF)。R-OUT-001〜R-OUT-006、DD-OUT-03、DR-09。テストファイルは `filter-files.unit.spec.sh` の EOFF グループ。implementation.md Phase 5 Commit 1。特記の無い限り、出力先は空の一時ファイル。
 
 ### [正常] Normal Cases
 
@@ -1450,19 +1450,19 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-12-01-01**: 保持行を files に、件数を count に書く
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-01
+  - Test ID: T-FF-EOFF-01
   - Scenario: Given kept が `$'a.sh\nb.sh'`, When `emit_outputs "$file" "$kept"` を呼ぶ
   - Expected: Then 出力先は `files<<EOF`、`a.sh`、`b.sh`、`EOF`、`count=2` の 5 行である (R-OUT-003、R-OUT-005)
 
 - [x] **T-12-01-02**: files を count より先に書く
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-02
+  - Test ID: T-FF-EOFF-02
   - Scenario: Given kept が `a.sh`, When `emit_outputs "$file" "$kept"` を呼ぶ
   - Expected: Then `files<<` の行は `count=` の行より前にある (DD-OUT-03)
 
 - [x] **T-12-01-03**: 成功時は 0 を返し、stdout に何も出さない
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-03
+  - Test ID: T-FF-EOFF-03
   - Scenario: Given kept が `a.sh`, When `emit_outputs "$file" "$kept"` を呼ぶ
   - Expected: Then 終了コードは 0 で、stdout・stderr は空である
 
@@ -1470,7 +1470,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-12-02-01**: 0 件なら files は空、count は 0
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-04
+  - Test ID: T-FF-EOFF-04
   - Scenario: Given kept が `""`, When `emit_outputs "$file" ""` を呼ぶ
   - Expected: Then 出力先は `files<<EOF`、`EOF`、`count=0` の 3 行である (R-OUT-004、AC-009)
 
@@ -1480,31 +1480,31 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-12-03-01**: 出力先が空ならエラー
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-05
+  - Test ID: T-FF-EOFF-05
   - Scenario: Given 出力先が `""`, When `emit_outputs "" a.sh` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::GITHUB_OUTPUT: value must not be empty` である (R-OUT-001)
 
 - [x] **T-12-03-02**: 出力先がディレクトリならエラー
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-06
+  - Test ID: T-FF-EOFF-06
   - Scenario: Given 出力先が既存のディレクトリ, When `emit_outputs "$dir" a.sh` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::GITHUB_OUTPUT: is not a writable file (got: '<dir>')` の 1 行で、ディレクトリ内に何も作られない (R-OUT-002)
 
 - [x] **T-12-03-03**: 親ディレクトリが無ければエラー
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-07
+  - Test ID: T-FF-EOFF-07
   - Scenario: Given 出力先が `$tmp/no-such-dir/out`, When `emit_outputs` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::GITHUB_OUTPUT: is not a writable file (got: '$tmp/no-such-dir/out')` の 1 行である (R-OUT-002)
 
 - [x] **T-12-03-04**: files の書き込みに失敗したら count を書かない
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-08
+  - Test ID: T-FF-EOFF-08
   - Scenario: Given `write_multiline_output` を 2 を返すスタブに差し替える, When `emit_outputs "$file" a.sh` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::files: failed to write (got: '<file>')` の 1 行で、出力先に `count=` は無い (R-OUT-006)
 
 - [x] **T-12-03-05**: count の書き込みに失敗したら files は残る
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-09
+  - Test ID: T-FF-EOFF-09
   - Scenario: Given `write_output` を 2 を返すスタブに差し替える, When `emit_outputs "$file" a.sh` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::count: failed to write (got: '<file>')` の 1 行で、出力先には `files<<EOF` が残る (R-OUT-006、DR-09)
 
@@ -1514,25 +1514,25 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-12-04-01**: 保持行に `EOF` があれば区切り文字を選び直す
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-10
+  - Test ID: T-FF-EOFF-10
   - Scenario: Given kept が `$'EOF\na.sh'`, When `emit_outputs "$file" "$kept"` を呼ぶ
   - Expected: Then 出力先の 1 行目は `files<<EOF_1` で、`count=2` がある (AC-008)
 
 - [x] **T-12-04-02**: count は先頭ゼロ・空白の無い 10 進整数
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-11
+  - Test ID: T-FF-EOFF-11
   - Scenario: Given kept が 1000 行, When `emit_outputs "$file" "$kept"` を呼ぶ
   - Expected: Then 出力先の最終行は `count=1000` である (R-OUT-005)
 
 - [x] **T-12-04-03**: 既存の内容を残して追記する
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-12
+  - Test ID: T-FF-EOFF-12
   - Scenario: Given 出力先が `existing=1` の 1 行を持つ, When `emit_outputs "$file" a.sh` を呼ぶ
   - Expected: Then 出力先の 1 行目は `existing=1` のままである
 
 - [x] **T-12-04-04**: 存在しない出力先は書き出しで作られる
   - Target: `emit_outputs`
-  - Test ID: T-FF-EO-13
+  - Test ID: T-FF-EOFF-13
   - Scenario: Given 書き込み可能なディレクトリの下の、存在しないパス, When `emit_outputs "$dir/out" a.sh` を呼ぶ
   - Expected: Then 終了コードは 0 で、`$dir/out` に `count=1` がある (R-OUT-021)
 
@@ -1540,7 +1540,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## T-13: filter-files.sh
 
-対象: `scripts/filter-files.sh` の `main` を、環境変数を設定して実行する (MAINF、functional)。AC-001〜AC-019、specifications-index.md §3.4・§5、DD-IDX-02、DR-14。テストファイルは `_ca-filter-files/scripts/__tests__/functional/filter-files.functional.spec.sh`。implementation.md Phase 5 Commit 2。
+対象: `scripts/filter-files.sh` の `main` を、環境変数を設定して実行する (MAINFF、functional)。AC-001〜AC-019、specifications-index.md §3.4・§5、DD-IDX-02、DR-14。テストファイルは `_ca-filter-files/scripts/__tests__/functional/filter-files.functional.spec.sh`。implementation.md Phase 5 Commit 2。
 
 特記の無い限り、`GITHUB_OUTPUT` は空の一時ファイル、`INPUT_PATTERNS` は空文字列とする。「files 出力」「count 出力」は出力ファイルから読み取った値を指す。エラー系はすべて、終了コードが 0 以外で、stderr が `::error::` で始まる 1 行であり、出力ファイルが空であることを確かめる。
 
@@ -1550,109 +1550,109 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-13-01-01**: 包含パターンに一致するファイルだけが残る
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-01
+  - Test ID: T-FF-MAINFF-01
   - Scenario: Given `INPUT_FILES=$'a.sh\nREADME.md\nb.sh'`、`INPUT_PATTERNS='*.sh'`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `$'a.sh\nb.sh'`、count 出力は `2` である (AC-001)
 
 - [x] **T-13-01-02**: 後に書いた除外が先の包含を打ち消す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-02
+  - Test ID: T-FF-MAINFF-02
   - Scenario: Given `INPUT_FILES=$'src/a.sh\nsrc/gen/b.sh'`、`INPUT_PATTERNS=$'src/**\n!src/gen/**'`, When スクリプトを実行する
   - Expected: Then files 出力は `src/a.sh` である (AC-002)
 
 - [x] **T-13-01-03**: 除外だけなら残りの全件が残る
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-03
+  - Test ID: T-FF-MAINFF-03
   - Scenario: Given `INPUT_FILES=$'a.sh\na.md\nb.sh'`、`INPUT_PATTERNS='!*.md'`, When スクリプトを実行する
   - Expected: Then files 出力は `$'a.sh\nb.sh'` である (AC-003)
 
 - [x] **T-13-01-04**: パターンが空なら全件を残す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-04
+  - Test ID: T-FF-MAINFF-04
   - Scenario: Given `INPUT_FILES=$'a.sh\ndir/b.md'`、`INPUT_PATTERNS=""`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `$'a.sh\ndir/b.md'`、count 出力は `2` である (AC-004)
 
 - [x] **T-13-01-05**: `*` は `/` に一致しない
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-05
+  - Test ID: T-FF-MAINFF-05
   - Scenario: Given `INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'`、`INPUT_PATTERNS='*.sh'`, When スクリプトを実行する
   - Expected: Then files 出力は `a.sh` である (AC-005)
 
 - [x] **T-13-01-06**: `**` は任意階層に一致する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-06
+  - Test ID: T-FF-MAINFF-06
   - Scenario: Given `INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'`、`INPUT_PATTERNS='dir/**'`, When スクリプトを実行する
   - Expected: Then files 出力は `$'dir/a.sh\ndir/sub/a.sh'` である (AC-005)
 
 - [x] **T-13-01-07**: `?` は 1 文字に一致する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-07
+  - Test ID: T-FF-MAINFF-07
   - Scenario: Given `INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'`、`INPUT_PATTERNS='dir/?.sh'`, When スクリプトを実行する
   - Expected: Then files 出力は `dir/a.sh` である (AC-005)
 
 - [x] **T-13-01-08**: ドットはリテラルとして照合される
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-08
+  - Test ID: T-FF-MAINFF-08
   - Scenario: Given `INPUT_FILES=$'a.sh\naXsh'`、`INPUT_PATTERNS='a.sh'`, When スクリプトを実行する
   - Expected: Then files 出力は `a.sh` である (AC-006)
 
 - [x] **T-13-01-09**: 実在しないパスも文字列として照合される
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-09
+  - Test ID: T-FF-MAINFF-09
   - Scenario: Given `INPUT_FILES='no/such/file.sh'`、`INPUT_PATTERNS='**/*.sh'`, When スクリプトを実行する
   - Expected: Then files 出力は `no/such/file.sh` である (AC-007)
 
 - [x] **T-13-01-10**: 区切り文字と同名のパスを含んでも出力が壊れない
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-10
+  - Test ID: T-FF-MAINFF-10
   - Scenario: Given `INPUT_FILES=$'EOF\na.sh'`、`INPUT_PATTERNS=""`, When スクリプトを実行する
   - Expected: Then 出力ファイルの区切り文字は `EOF` 以外で、files 出力は `$'EOF\na.sh'` である (AC-008、AC-010)
 
 - [x] **T-13-01-11**: 一致が無ければ空の結果で正常終了する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-11
+  - Test ID: T-FF-MAINFF-11
   - Scenario: Given `INPUT_FILES='a.md'`、`INPUT_PATTERNS='*.sh'`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は空文字列、count 出力は `0` である (AC-009)
 
 - [x] **T-13-01-12**: files の行は変えず、patterns は両端の空白を除いて空行を無視する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-12
+  - Test ID: T-FF-MAINFF-12
   - Scenario: Given `INPUT_FILES=$'  a.sh\n\nmy file.sh\nb.md\n'`、`INPUT_PATTERNS=$'  *.sh  \n\t'`, When スクリプトを実行する
   - Expected: Then files 出力は `$'  a.sh\nmy file.sh'`、count 出力は `2` である (AC-012)
 
 - [x] **T-13-01-13**: CRLF の改行を LF に変換してから行に分ける
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-13
+  - Test ID: T-FF-MAINFF-13
   - Scenario: Given `INPUT_FILES=$'a.sh\r\nb.sh\r\nc.md\n'`、`INPUT_PATTERNS=$'*.sh\r\n'`, When スクリプトを実行する
   - Expected: Then files 出力は `$'a.sh\nb.sh'` で、どの行も CR を含まない (AC-014)
 
 - [x] **T-13-01-14**: YAML が外したクオートの無いパターンで照合する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-14
+  - Test ID: T-FF-MAINFF-14
   - Scenario: Given `INPUT_FILES=$'a.sh\nb.md'`、`INPUT_PATTERNS='*.sh'`, When スクリプトを実行する
   - Expected: Then files 出力は `a.sh` である (AC-013)
 
 - [x] **T-13-01-15**: 行内のクオートは文字として残る
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-15
+  - Test ID: T-FF-MAINFF-15
   - Scenario: Given `INPUT_FILES=$'a.sh\nb.md'`、`INPUT_PATTERNS='"a.sh"'`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は空文字列、count 出力は `0` である (AC-013)
 
 - [x] **T-13-01-16**: 件数の上限ちょうどは受け付ける
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-16
+  - Test ID: T-FF-MAINFF-16
   - Scenario: Given `INPUT_FILES` が 3000 行、`INPUT_PATTERNS` が 100 行 (どちらもバイト数の上限以内), When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files の出力は 3000 行すべて (入力順)、count の出力は `3000` である (AC-017)
 
 - [x] **T-13-01-17**: サイズの上限ちょうどは受け付ける
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-17
+  - Test ID: T-FF-MAINFF-17
   - Scenario: Given `INPUT_FILES` が 120000 バイト (3000 行以内), When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files の出力は 120000 バイトの行そのまま、count の出力は `1` である (AC-018)
 
 - [x] **T-13-01-18**: 除外の後に書いた包含でファイルを戻せる
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-36
+  - Test ID: T-FF-MAINFF-36
   - Scenario: Given `INPUT_FILES=$'src/a.sh\nsrc/gen/b.sh\nsrc/gen/keep.sh'`、`INPUT_PATTERNS=$'src/**\n!src/gen/**\nsrc/gen/keep.sh'`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は `$'src/a.sh\nsrc/gen/keep.sh'`、count 出力は `2` である (AC-019)
 
@@ -1662,55 +1662,55 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-13-02-01**: 出力先が未設定
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-18
+  - Test ID: T-FF-MAINFF-18
   - Scenario: Given `GITHUB_OUTPUT` を unset、`INPUT_FILES='a.sh'`, When スクリプトを実行する
   - Expected: Then 終了コードは 0 以外で、stderr は `::error::GITHUB_OUTPUT:` で始まる (AC-011)
 
 - [x] **T-13-02-02**: LF を伴わない CR を含む
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-19
+  - Test ID: T-FF-MAINFF-19
   - Scenario: Given `INPUT_FILES=$'a\rb.sh\nc.sh'`, When スクリプトを実行する
   - Expected: Then stderr は `::error::files:` で始まり、出力ファイルは空である (AC-015)
 
 - [x] **T-13-02-03**: ダブルクオートを含む files の行
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-20
+  - Test ID: T-FF-MAINFF-20
   - Scenario: Given `INPUT_FILES` が `a.sh` と `"a\nb.sh"` (文字通り) の 2 行, When スクリプトを実行する
   - Expected: Then stderr は `::error::files:` で始まり、出力ファイルは空である (AC-016)
 
 - [x] **T-13-02-04**: files が 3001 行
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-21
+  - Test ID: T-FF-MAINFF-21
   - Scenario: Given `INPUT_FILES` が 3001 行, When スクリプトを実行する
   - Expected: Then stderr は `::error::files:` で始まり、出力ファイルは空である (AC-017)
 
 - [x] **T-13-02-05**: patterns が 101 行
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-22
+  - Test ID: T-FF-MAINFF-22
   - Scenario: Given `INPUT_FILES='a.sh'`、`INPUT_PATTERNS` が 101 行, When スクリプトを実行する
   - Expected: Then stderr は `::error::patterns:` で始まり、出力ファイルは空である (AC-017)
 
 - [x] **T-13-02-06**: files が 120001 バイト
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-23
+  - Test ID: T-FF-MAINFF-23
   - Scenario: Given `INPUT_FILES` が 120001 バイト, When スクリプトを実行する
   - Expected: Then stderr は `::error::files: exceeds the limit of 120000 bytes` で始まり、出力ファイルは空である (AC-018)
 
 - [x] **T-13-02-07**: patterns が 120001 バイト
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-24
+  - Test ID: T-FF-MAINFF-24
   - Scenario: Given `INPUT_FILES='a.sh'`、`INPUT_PATTERNS` が 120001 バイト, When スクリプトを実行する
   - Expected: Then stderr は `::error::patterns: exceeds the limit of 120000 bytes` で始まる (AC-018)
 
 - [x] **T-13-02-08**: 出力先がディレクトリ
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-25
+  - Test ID: T-FF-MAINFF-25
   - Scenario: Given `GITHUB_OUTPUT` が既存のディレクトリのパス、`INPUT_FILES='a.sh'`, When スクリプトを実行する
   - Expected: Then stderr は `::error::GITHUB_OUTPUT:` で始まり、ディレクトリ内に何も作られない (R-OUT-002)
 
 - [x] **T-13-02-09**: `!` だけのパターン
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-26
+  - Test ID: T-FF-MAINFF-26
   - Scenario: Given `INPUT_FILES='a.sh'`、`INPUT_PATTERNS='!'`, When スクリプトを実行する
   - Expected: Then stderr は `::error::patterns:` で始まり、出力ファイルは空である (R-IN-005)
 
@@ -1720,55 +1720,55 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-13-03-01**: 不正なパターンと使えない出力先では、パターンのエラーを出す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-27
+  - Test ID: T-FF-MAINFF-27
   - Scenario: Given `INPUT_PATTERNS='!'`、`GITHUB_OUTPUT` を unset, When スクリプトを実行する
   - Expected: Then stderr は `::error::patterns:` で始まる 1 行だけである (DD-IDX-02、index §5)
 
 - [x] **T-13-03-02**: files が未指定なら 0 件で正常終了する
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-28
+  - Test ID: T-FF-MAINFF-28
   - Scenario: Given `INPUT_FILES` を unset, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、files 出力は空文字列、count 出力は `0` である (index §5)
 
 - [x] **T-13-03-03**: files が 0 行でも不正なパターンはエラー
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-29
+  - Test ID: T-FF-MAINFF-29
   - Scenario: Given `INPUT_FILES=""`、`INPUT_PATTERNS='! a.sh'`, When スクリプトを実行する
   - Expected: Then stderr は `::error::patterns:` で始まり、出力ファイルは空である (index §5)
 
 - [x] **T-13-03-04**: git の引用表記のままの 1 行はエラー
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-30
+  - Test ID: T-FF-MAINFF-30
   - Scenario: Given `INPUT_FILES='"a\nb.sh"'` (文字通り), When スクリプトを実行する
   - Expected: Then stderr は `::error::files:` で始まり、出力ファイルは空である (index §5)
 
 - [x] **T-13-03-05**: バイト数の超過と CR があればバイト数のエラーだけを出す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-31
+  - Test ID: T-FF-MAINFF-31
   - Scenario: Given `INPUT_FILES` が 120001 バイトで、先頭行に LF を伴わない CR を含む, When スクリプトを実行する
   - Expected: Then stderr は `::error::files: exceeds the limit of 120000 bytes` で始まる 1 行だけである (DR-14)
 
 - [x] **T-13-03-06**: files の CR と不正なパターンがあれば files のエラーだけを出す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-32
+  - Test ID: T-FF-MAINFF-32
   - Scenario: Given `INPUT_FILES=$'a\rb.sh'`、`INPUT_PATTERNS='!'`, When スクリプトを実行する
   - Expected: Then stderr は `::error::files:` で始まる 1 行だけである (DR-14、MAIN の呼び出し順)
 
 - [x] **T-13-03-07**: 3000 行と末尾の改行は受け付ける
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-33
+  - Test ID: T-FF-MAINFF-33
   - Scenario: Given `INPUT_FILES` が 3000 行で、末尾に LF が付く, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、count 出力は `3000` である (R-IN-003、R-IN-014)
 
 - [x] **T-13-03-08**: patterns が未指定なら全件が残る
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-34
+  - Test ID: T-FF-MAINFF-34
   - Scenario: Given `INPUT_FILES=$'a.sh\nb.md'`、`INPUT_PATTERNS` を unset, When スクリプトを実行する
   - Expected: Then 終了コードは 0 で、count 出力は `2` である (R-IN-007、REQ-C-006 の `${VAR:-}`)
 
 - [x] **T-13-03-09**: 既存の出力ファイルの内容を残す
   - Target: `filter-files.sh`
-  - Test ID: T-FF-MAINF-35
+  - Test ID: T-FF-MAINFF-35
   - Scenario: Given `GITHUB_OUTPUT` が `existing=1` の 1 行を持つファイル、`INPUT_FILES='a.sh'`, When スクリプトを実行する
   - Expected: Then 出力ファイルの 1 行目は `existing=1` のままである
 
@@ -1776,7 +1776,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## T-14: action.yml
 
-対象: `_ca-filter-files/action.yml` の静的検査 (ACT)。REQ-C-001、REQ-C-005、specifications-index.md §3.1。テストファイルは `_ca-filter-files/scripts/__tests__/unit/action.unit.spec.sh`。implementation.md Phase 6 Commit 1。
+対象: `_ca-filter-files/action.yml` の静的検査 (ACTFF)。REQ-C-001、REQ-C-005、specifications-index.md §3.1。テストファイルは `_ca-filter-files/scripts/__tests__/unit/action.unit.spec.sh`。implementation.md Phase 6 Commit 1。
 
 ### [正常] Normal Cases
 
@@ -1784,25 +1784,25 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-14-01-01**: 2 つの入力がそれぞれ対応する環境変数に対応付けられている
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-01
+  - Test ID: T-FF-ACTFF-01
   - Scenario: Given action.yml, When step の `env` の対応付け (`KEY: value`) を抽出する
   - Expected: Then `INPUT_FILES: ${{ inputs.files }}` と `INPUT_PATTERNS: ${{ inputs.patterns }}` がある (入れ替わっていない。REQ-C-005)
 
 - [x] **T-14-01-02**: outputs は files と count の 2 つである
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-02
+  - Test ID: T-FF-ACTFF-02
   - Scenario: Given action.yml, When `outputs` の名前を抽出する
   - Expected: Then `files` と `count` の 2 つだけである
 
 - [x] **T-14-01-03**: outputs の値は実在する step の同名の出力を参照している
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-03
+  - Test ID: T-FF-ACTFF-03
   - Scenario: Given action.yml, When outputs の各 `value` を抽出する
   - Expected: Then 各値は `${{ steps.<id>.outputs.<出力名> }}` の形で、`<id>` を持つ step が存在し、`<出力名>` はその output 自身の名前である (files と count が入れ替わっていない)
 
 - [x] **T-14-01-04**: 環境変数は run を持つ同じ step にある
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-04
+  - Test ID: T-FF-ACTFF-04
   - Scenario: Given action.yml, When 2 つの環境変数を持つ step を特定する
   - Expected: Then その step は `run` で `scripts/filter-files.sh` を実行している
 
@@ -1812,7 +1812,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-14-02-01**: run の中に式展開が無い
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-05
+  - Test ID: T-FF-ACTFF-05
   - Scenario: Given action.yml, When `run` の内容を抽出する
   - Expected: Then `${{` を含まない (REQ-C-001)
 
@@ -1822,13 +1822,13 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-14-03-01**: files は必須
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-06
+  - Test ID: T-FF-ACTFF-06
   - Scenario: Given action.yml, When `inputs.files` を確認する
   - Expected: Then `required: true` である (index §3.1)
 
 - [x] **T-14-03-02**: patterns の既定値は空を明示する
   - Target: `action.yml`
-  - Test ID: T-FF-ACT-07
+  - Test ID: T-FF-ACTFF-07
   - Scenario: Given action.yml, When `inputs.patterns` を確認する
   - Expected: Then `required: false` で、`default: ""` である (index §3.1、CLAUDE.md の明示的デフォルト値)
 

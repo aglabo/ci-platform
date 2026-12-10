@@ -63,7 +63,7 @@ Describe 'output.lib.sh'
   #            without changing the file;
   #            a symbolic link to a writable regular file is accepted;
   #            a rejected path produces no stdout/stderr output.
-  Describe 'validate_output_file'
+  Describe 'T-FF-VOF: validate_output_file'
     BeforeEach '_vof_setup'
     AfterEach '_vof_teardown'
 

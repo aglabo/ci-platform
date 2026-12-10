@@ -45,7 +45,7 @@ PR は 2 つに分ける。
 
 - 各コミットの中で BDD の RGR サイクルを回す。テストが FAIL することを確認してから実装し、PASS を確認してからコミットする。
 - テストとその実装は同じコミットに含める。
-- テスト ID は `T-FF-<略語>-NN` とする。略語は `module.md` の「関数一覧」に従う (functional は `T-FF-MAINF-NN`)。
+- テスト ID は `T-FF-<略語>-NN` とする。略語は `module.md` の「関数一覧」に従う (functional は `T-FF-MAINFF-NN`)。
   ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
 - テストを追加したコミットでは、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない (テスト ID 検査 B / D が ID を読めるようにするため)。
@@ -114,7 +114,7 @@ PR は 2 つに分ける。
     | MAIN → FF (`<files> <patterns>`)          | LF 区切りの文字列 2 つ (末尾に LF なし、0 件は空文字列)。patterns は PPT の結果そのまま   |
     | FF の中                                   | 入口で `mapfile -t` によって配列にし、1 件ずつ照合する                                    |
     | FF → 呼び出し側                           | stdout に `printf '%s\n'` で 1 行ずつ出し、コマンド置換で LF 区切りの文字列として受け取る |
-    | EO → WMO                                  | 保持行を空でなければ `mapfile -t` で配列にし、`"${lines[@]}"` (1 引数 = 1 行) で渡す      |
+    | EOFF → WMO                                | 保持行を空でなければ `mapfile -t` で配列にし、`"${lines[@]}"` (1 引数 = 1 行) で渡す      |
     | `$GITHUB_OUTPUT`                          | `files<<<区切り>` / 各行 / `<区切り>`                                                     |
     | 後続ステップの `steps.<id>.outputs.files` | LF 区切りの文字列 (末尾に LF なし)                                                        |
 
@@ -149,7 +149,7 @@ PR は 2 つに分ける。
   エラーは `::error::files: exceeds the limit of 3000 lines (got: '3001')` の形式とする (DR-15。文言は下の「エラーの文言」)。
 - サイズの上限 (DR-16、REQ-F-018): readonly 定数 `FF_MAX_FILES_BYTES=120000`・`FF_MAX_PATTERNS_BYTES=120000` を置く。
   どちらにも共通定数 `GHA_MAX_ENV_VALUE_BYTES` (`_libs/constants.lib.sh`、環境変数 1 つの値のバイト上限) を代入する。
-  CBL は変換・分割の前の値を、関数内で `local LC_ALL=C` にしてから `${#var}` で数える (外部コマンドを使わない)。
+  CBLFF は変換・分割の前の値を、関数内で `local LC_ALL=C` にしてから `${#var}` で数える (外部コマンドを使わない)。
 - CLE の新設: R-IN-011 (LF を伴わない CR を分割前に検査する) を担う関数として追加する。
   分割前の CR 検査は specifications-index.md §3.4 Step 1 と specifications-input.md の R-IN-011 に従う。
 - 検査順 (DR-14): 次の順に検査し、最初の 1 件でエラー終了する。
@@ -160,13 +160,13 @@ PR は 2 つに分ける。
   5. パターン行の検査 (`!` だけ → 空白で始まる除外)
   6. 出力先の検証 → 書き出し
 - MAIN の関数の呼び出し順 (DR-14、specifications-index.md §3.4): 次の順に呼び、失敗したら以降を呼ばずに非 0 で終了する。
-  1. CBL (files) → CBL (patterns)
+  1. CBLFF (files) → CBLFF (patterns)
   2. CLE (files) → CLE (patterns)
   3. PFL → PPT
   4. CLL (files、PFL の結果) → CLL (patterns、PPT の結果)
   5. CP (`check_patterns`)
   6. FF
-  7. EO (`${GITHUB_OUTPUT:-}` と FF の結果を渡す)
+  7. EOFF (`${GITHUB_OUTPUT:-}` と FF の結果を渡す)
 - エラーの文言 (DR-15、specifications-input.md §4、specifications-output.md §4):
   - 文言 (`<問題>` の部分) は、コーディング時に `filter-files.lib.sh` のエラーメッセージテーブルにまとめて定義する。
     キーは Rule ID とし、各関数はテーブルを参照して FE に渡す。関数の中に文言を直接書かない。
@@ -199,7 +199,7 @@ PR は 2 つに分ける。
   - `_rs_check_output_file` が拒否するのは、ディレクトリと書き込めないパスだけである。VOF は、既存のパスが通常ファイル (`-f`) でなければ 2 を返す判定を追加する (R-OUT-022。
     書き込み可能な FIFO などを拒否する)。
   - `_ca-resolve-sha` の `_rs_check_output_file` 自体は変更しない。
-- VOF と WMO は stdout / stderr に何も出さない (DR-13)。エラーは呼び出し側の EO が FE で出す。
+- VOF と WMO は stdout / stderr に何も出さない (DR-13)。エラーは呼び出し側の EOFF が FE で出す。
 - WMO は `write_multiline_output <file> <key> [<line>...]` とし、1 引数 = 1 行で受け取る。CR または LF を含む引数は引数不正とする (DR-13)。
   区切り文字は、`EOF`、`EOF_1`、`EOF_2` … のうち、行の引数のどれとも衝突しない最初の候補とする (R-OUT-010〜R-OUT-014)。引数不正は 1、書き込み失敗は 2 を返す。
 - 共有関数のテストは、`_libs/__tests__/unit/` に新規ファイルとして置く (`write-output.unit.spec.sh` が手本)。
@@ -213,7 +213,7 @@ PR は 2 つに分ける。
 - PFL の検査順 (DR-14、impl second opinion): ファイル行は 1 行ずつ UTF-8、ダブルクオートの順に判定した結果と同じ 1 件を報告する。
   UTF-8 を一括で検査する場合は、最初の不正な UTF-8 行と、最初のダブルクオートを含む行の行番号を比べ、前にある方を報告する。同じ行なら UTF-8 のエラーとする。
 - `module.md` は `workspaces/module/module.md` に置く。`test_scope` (FF)、`owns`、「関数一覧」は記入済みである。
-  「テスト対象の略語」表は、テストを追加したコミットで、そのテストが使う略語 (綴り全体。`MAINF` など) を追記する。
+  「テスト対象の略語」表は、テストを追加したコミットで、そのテストが使う略語 (綴り全体。`MAINFF` など) を追記する。
 
 **関数ごとの実装上の詳細:**
 
@@ -223,7 +223,7 @@ PR は 2 つに分ける。
 - PPT: `parse_patterns <text>`。UTF-8 を検査し、両端のスペースとタブを除去してから、空行を捨てる (DR-08)。ダブルクオートは受け付ける (DR-11)。エラーの対象は `patterns` とする。
 - 関数の中のコマンドの失敗は、`set -e` に頼らず `|| return 1` で呼び出し元へ返す。
   `if` の条件や `||` の左辺など、`set -e` が効かない文脈で呼ばれても失敗が伝わるようにする (impl second opinion)。
-- CBL: `check_byte_limit <target> <text> <max>`。バイト数が max を超えれば FE でエラーを出して 1 を返す。
+- CBLFF: `check_byte_limit <target> <text> <max>`。バイト数が max を超えれば FE でエラーを出して 1 を返す。
 - CLL: `check_line_limit <target> <lines> <max>`。行数が max を超えれば FE でエラーを出して 1 を返す。
 - CP: `check_patterns <lines>`。`!` で始まる行を検査し、不正なら FE でエラーを出して 1 を返す。正しければ 0 を返す。stdout には何も出さない (DR-19)。
   - パターンが 0 件の場合は 0 を返す。全件を残す扱いは FF が担う (R-IN-007、R-MAT-010)。
@@ -236,7 +236,7 @@ PR は 2 つに分ける。
   - シェルのオプションに結果が依存しない (R-MAT-009、REQ-NF-002)。`[[ =~ ]]` は `nocasematch` の影響を受ける。
   - そのため本体をサブシェル `filter_files() ( ... )` で書き、その中で `shopt -u nocasematch` と `LC_ALL=C.UTF-8` を設定する。呼び出し元のオプションとロケールは変わらない。
   - `globstar` / `extglob` / `nocaseglob` はパス名展開にだけ効く。変数は常にクオートし、パス名展開を起こさない。
-- EO: 出力先を検証してから、files、count の順に書く。0 件の files は空で書く (R-OUT-004)。
+- EOFF: 出力先を検証してから、files、count の順に書く。0 件の files は空で書く (R-OUT-004)。
   - VOF の戻り値が 1 なら R-OUT-001、2 なら R-OUT-002 のエラーを FE で出し、何も書かずに 1 を返す。
   - `files` は WMO で書く。保持行 (DR-18 の LF 区切りの文字列) は、空でなければ `mapfile -t` (ヒアストリング) で配列に読み込み、`"${lines[@]}"` として WMO に渡す。
     0 件なら行の引数を渡さない (R-OUT-012)。
@@ -304,11 +304,11 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 
 #### Commit 4: feat(filter-files): add input size limit checks
 
-- CBL と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES` (120000) を追加する (R-IN-016、R-IN-017)
+- CBLFF と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES` (120000) を追加する (R-IN-016、R-IN-017)
   - 日本語を含む値を、文字数ではなくバイト数で数えることをテストする
 - CLL と定数 `FF_MAX_FILES` (3000)・`FF_MAX_PATTERNS` (100) を追加する (R-IN-014、R-IN-015)
 - どちらも上限ちょうどは受け付け、超えたらエラーにする
-- T-FF-CBL-*、T-FF-CLL-*
+- T-FF-CBLFF-*、T-FF-CLL-*
 
 #### Commit 5: feat(filter-files): add check_patterns
 
@@ -348,12 +348,12 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 
 #### Commit 1: feat(filter-files): add emit_outputs
 
-- EO を追加する (R-OUT-001〜R-OUT-006)
+- EOFF を追加する (R-OUT-001〜R-OUT-006)
 - 出力先を検証してから、files、count の順に書く
 - 0 件の場合と、書き込み失敗のエラーを扱う
 - `count` は既存の `write_output` で書く
 - VOF の戻り値 (1 / 2) と R-OUT-001 / R-OUT-002 の対応、`count` だけ書き込みに失敗した場合 (files が残る) をテストする
-- T-FF-EO-*
+- T-FF-EOFF-*
 
 #### Commit 2: feat(filter-files): add filter-files.sh entry script
 
@@ -362,7 +362,7 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
   呼び出しは `filter_files "$_files" "$_patterns"` とする (1.3 の受け渡し形式、DR-19)
 - 次の書き方は `_ca-resolve-sha/scripts/resolve-sha.sh` に合わせる (REQ-C-006)
   - `set -euo pipefail`、ライブラリの読み込み、`(return 0 2>/dev/null)` の main ガード
-- T-FF-MAINF-* (functional): AC-001〜AC-019 を検証する
+- T-FF-MAINFF-* (functional): AC-001〜AC-019 を検証する
   - specifications-index.md §5 の横断的なエッジケースも検証する
     - 不正なパターンがあり、出力先も使えない → パターンのエラーで終了する (DD-IDX-02)
     - `files` が未指定 (空) → 0 件で正常終了する
@@ -374,7 +374,7 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
   - 実用的な速度に収まらない場合は、`FF_MAX_PATTERNS` を下げる。目標の時間と新しい上限は、計測結果を見てユーザーが決める
   - 上限を下げる場合は、まず次の文書を改訂する。
     対象は requirements (REQ-F-018)、decision-records (DR-16)、specifications-input (R-IN-015、DD-IN-10) とする
-  - その後で定数とテスト (T-FF-CLL-*、T-FF-MAINF-*) を更新する。PR-B のマージ前に済ませる
+  - その後で定数とテスト (T-FF-CLL-*、T-FF-MAINFF-*) を更新する。PR-B のマージ前に済ませる
   - 計測結果 (Git Bash、3000 ファイル、全パターンが一致しない場合): 1000 パターンで約 26 秒、100 パターンで約 2.8 秒。ユーザーの判断で `FF_MAX_PATTERNS` を 100 に下げた (DR-16)
 
 ### Phase 6: Action Definition and CI (PR-B)
@@ -385,7 +385,7 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
   - 入力: `files` (必須)、`patterns` (既定値 `""` を明示)。各入力を env に対応付ける
   - 出力: `files`、`count`
 - `run` 内に `${{ }}` を書かない (REQ-C-001)
-- T-FF-ACT-*: action.yml を grep で静的に検査する
+- T-FF-ACTFF-*: action.yml を grep で静的に検査する
 - actionlint / ghalint を通過する (REQ-C-004)
 
 #### Commit 2: ci(workflows): add test-filter-files job
