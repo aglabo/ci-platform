@@ -8,13 +8,14 @@
 # https://opensource.org/licenses/MIT
 
 # shellcheck shell=bash
+# shellcheck disable=SC1107
 
 # Test suite for action.yml
 # Module: composite-action/setup-tool-repo (test_scope SR)
 # Target: ca-setup-repo/action.yml, step skip conditions (static checks)
 
 # --- テスト対象 ---
-# The YAML is read, not executed: no Include
+# The YAML is read as text, not executed: action.yml itself is not Included
 _SKP_YML="${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-setup-repo/action.yml"
 
 # --- 内部ヘルパー ---
@@ -25,72 +26,29 @@ _SKP_COND_NOT_SKIPPED="steps.check-existing-repo.outputs.skip != 'true'"
 _SKP_COND_WRAPPED="\${{ steps.check-existing-repo.outputs.skip == 'false' }}"
 
 # 関数
+Include "${SHELLSPEC_PROJECT_ROOT}/.github/actions/ca-setup-repo/scripts/__tests__/helpers/yaml-step.sh"
+
 ##
-# Print the `if:` value of the step of the runs section whose `name:` equals
-# the given step name, kept verbatim with trailing spaces removed. The
-# indentation of the step items is taken from the first `- ` item of the runs
-# section, so any consistent indentation works. Only the step's own keys count.
+# Print the `if:` value of the runs step whose `name:` equals the given step
+# name (see ys_step_value).
 # @arg $1 name — step name (e.g. checkout-info)
 # @arg $2 yml — path of the YAML file (default: _SKP_YML)
 # @stdout the if: value (blank when the step has no if:)
 # @return 0 on success, 1 when the file does not exist or no step has that name
 _skip_step_if() {
-  local _yml="${2:-$_SKP_YML}"
-  [ -f "$_yml" ] || return 1
-  gawk -v want="$1" '
-    # End the current step: print its value when it is the wanted one
-    function flush() {
-      if (name == want) { found = 1; if (val != "") print val }
-      name = val = ""
-    }
-    /^[^ #]/ { flush(); in_runs = /^runs:/; col = -1; next }
-    # m[1] indent, m[2] "- " of a step item, m[3] key, m[4] value
-    !in_runs || !match($0, /^( *)(- +)?([[:alnum:]_-]+):[ ]*(.*[^ ])?/, m) { next }
-    { c = length(m[1] m[2]) }
-    m[2] != "" && (col < 0 || c == col) { flush(); col = c }
-    c != col { next }
-    m[3] == "name" { name = gensub(/["\047]/, "", "g", m[4]) }
-    m[3] == "if" { val = m[4] }
-    END { flush(); exit !found }
-  ' "$_yml"
-}
-
-# 変異テスト用 (test support)
-_SKP_MUT_DIR=''
-
-##
-# Create a temp dir for mutated copies of action.yml.
-# @return 0 on success, 1 when the dir cannot be created
-_skp_mutant_setup() {
-  _SKP_MUT_DIR=$(mktemp -d) || return 1
+  ys_step_value if "$1" "${2:-$_SKP_YML}"
 }
 
 ##
-# Remove the temp dir of mutated copies.
-# @return 0 on success
-_skp_mutant_teardown() {
-  [ -n "$_SKP_MUT_DIR" ] && rm -rf "$_SKP_MUT_DIR"
-  _SKP_MUT_DIR=''
-}
-
-##
-# Write a copy of the real action.yml into the temp dir with the line
-# `if: <cond>` inserted right after `- name: <name>`, at the step's key
-# indentation, so the step is found by name, as _skip_step_if finds it. The
-# real file is never changed.
-# Requires: _skp_mutant_setup was called.
+# Write a copy of the real action.yml with `if: <cond>` added to the named
+# step (see ys_mutant_add_key).
+# Requires: ys_mutant_setup was called.
 # @arg $1 name — step name (e.g. checkout-info)
 # @arg $2 cond — if: value, written verbatim
 # @stdout the path of the mutated copy
 # @return 0 on success, 1 when the copy cannot be written
 _skp_mutant_add_if() {
-  _SKP_COND="$2" gawk -v name="$1" '
-    1
-    match($0, /^( *)- +name: *(.*[^ ])/, m) && m[2] == name {
-      print m[1] "  if: " ENVIRON["_SKP_COND"]
-    }
-  ' "$_SKP_YML" > "${_SKP_MUT_DIR}/mutant.yml" || return 1
-  echo "${_SKP_MUT_DIR}/mutant.yml"
+  ys_mutant_add_key if "$1" "$2" "$_SKP_YML"
 }
 
 # --- テスト本体 ---
@@ -137,8 +95,8 @@ Describe 'T-SR-SKPSR: ca-setup-repo/action.yml step skip conditions'
   # A temp copy of action.yml with an if: added to checkout-info; the reader
   # must see it, so a blank result on the real file is not vacuous.
   Describe 'Given: a temporary copy of action.yml with an if: added to checkout-info'
-    BeforeEach '_skp_mutant_setup'
-    AfterEach '_skp_mutant_teardown'
+    BeforeEach 'ys_mutant_setup'
+    AfterEach 'ys_mutant_teardown'
 
     Describe 'When: the if: of step checkout-info is read from the copy'
       Describe 'Then: [T-01-02] - a skip condition added to checkout-info is detected'
