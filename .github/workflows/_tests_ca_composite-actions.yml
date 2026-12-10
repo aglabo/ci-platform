@@ -70,15 +70,15 @@ jobs:
         if: steps.checkout.outcome == 'success'
         uses: $/.github/actions/ca-setup-tool
         with:
-          repo: jdx/jactionlint
-          tool-version: "2.6.0"
+          repo: rhysd/actionlint
+          tool-version: "1.7.12"
 
       - name: Verify installed tool
         id: verify-tool
         if: steps.test-setup-tool.outcome == 'success'
         run: |
-          _version=$(jactionlint --version 2>&1 | head -n 1)
-          echo "jactionlint version: ${_version}"
+          _version=$(actionlint --version 2>&1 | head -n 1)
+          echo "actionlint version: ${_version}"
           echo "version=${_version}" >> "${GITHUB_OUTPUT}"
 
   test-setup-repo:
