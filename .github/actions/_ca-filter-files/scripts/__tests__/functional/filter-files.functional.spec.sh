@@ -24,34 +24,34 @@ _MAINF_SCRIPT="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-filter-files/script
 # --- 内部ヘルパー ---
 # 定数
 # 3000 file lines f1.sh .. f3000.sh, each ending with LF; used by
-# T-FF-MAINF-33, and the base of _MAINF_FILES_3000
+# T-FF-MAINFF-33, and the base of _MAINF_FILES_3000
 printf -v _MAINF_FILES_3000_LF 'f%d.sh\n' {1..3000}
-# The same 3000 lines without the trailing LF; used by T-FF-MAINF-16
+# The same 3000 lines without the trailing LF; used by T-FF-MAINFF-16
 _MAINF_FILES_3000="${_MAINF_FILES_3000_LF%$'\n'}"
-# 3001 file lines f1.sh .. f3001.sh; used by T-FF-MAINF-21
+# 3001 file lines f1.sh .. f3001.sh; used by T-FF-MAINFF-21
 printf -v _MAINF_FILES_3001 'f%d.sh\n' {1..3001}
 # 100 pattern lines: *.sh (keeps every file) followed by p2.md .. p100.md,
 # which match no file; under last-match-wins each file is checked against
-# all 100 patterns before *.sh matches (worst case); used by T-FF-MAINF-16
+# all 100 patterns before *.sh matches (worst case); used by T-FF-MAINFF-16
 printf -v _MAINF_PATTERNS_100 'p%d.md\n' {2..100}
 _MAINF_PATTERNS_100="*.sh"$'\n'"${_MAINF_PATTERNS_100%$'\n'}"
-# 101 pattern lines p1.sh .. p101.sh; used by T-FF-MAINF-22
+# 101 pattern lines p1.sh .. p101.sh; used by T-FF-MAINFF-22
 printf -v _MAINF_PATTERNS_101 'p%d.sh\n' {1..101}
 # 119997 "a" characters; the base of _MAINF_TEXT_120000 and _MAINF_CR_120001
 printf -v _MAINF_A_119997 '%*s' 119997 ''
 _MAINF_A_119997="${_MAINF_A_119997// /a}"
-# One file line of exactly 120000 bytes; used by T-FF-MAINF-17, and the base
+# One file line of exactly 120000 bytes; used by T-FF-MAINFF-17, and the base
 # of _MAINF_TEXT_120001
 _MAINF_TEXT_120000="${_MAINF_A_119997}.sh"
-# One line of 120001 bytes; used by T-FF-MAINF-23 (files) / T-FF-MAINF-24
+# One line of 120001 bytes; used by T-FF-MAINFF-23 (files) / T-FF-MAINFF-24
 # (patterns)
 _MAINF_TEXT_120001="a${_MAINF_TEXT_120000}"
 # 120001 bytes whose first line has a CR not followed by LF
-# (7 bytes "a<CR>b.sh<LF>" + 119994 "a"); used by T-FF-MAINF-31
+# (7 bytes "a<CR>b.sh<LF>" + 119994 "a"); used by T-FF-MAINFF-31
 _MAINF_CR_120001=$'a\rb.sh\n'"${_MAINF_A_119997:3}"
-# Line already in the output file before the script runs; used by T-FF-MAINF-35
+# Line already in the output file before the script runs; used by T-FF-MAINFF-35
 _MAINF_EXISTING_LINE='existing=1'
-# Whole output file when no line is kept; used by T-FF-MAINF-11 / 15 / 28
+# Whole output file when no line is kept; used by T-FF-MAINFF-11 / 15 / 28
 _MAINF_NO_KEPT_OUTPUT=$'files<<EOF\nEOF\ncount=0'
 
 # 関数
@@ -106,7 +106,7 @@ _mainf_run() {
 # after "files<<<delimiter>" up to (not including) the line equal to the
 # delimiter. Lines are read with IFS= and read -r, so spaces at both ends and
 # backslashes are kept.
-# Used by T-FF-MAINF-01 / 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09 / 10 / 12 / 13 /
+# Used by T-FF-MAINFF-01 / 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09 / 10 / 12 / 13 /
 # 14 / 16 / 17 / 34 / 36.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout the files lines separated by LF, with no trailing LF
@@ -131,7 +131,7 @@ _mainf_files_output() {
 
 ##
 # Print the value of the count output (the "count=" line) in the output file.
-# Used by T-FF-MAINF-01 / 04 / 12 / 16 / 17 / 33 / 34 / 36.
+# Used by T-FF-MAINFF-01 / 04 / 12 / 16 / 17 / 33 / 34 / 36.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout the count value
 # @return 0 when a count= line is found, 1 otherwise
@@ -149,7 +149,7 @@ _mainf_count_output() {
 ##
 # Print the delimiter of the multiline files output: the part after "files<<"
 # on the first files<< line of the output file.
-# Used by T-FF-MAINF-10.
+# Used by T-FF-MAINFF-10.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout the delimiter
 # @return 0 when a files<< line is found, 1 otherwise
@@ -167,7 +167,7 @@ _mainf_delimiter() {
 ##
 # Print the number of entries (dot files included) in the directory
 # _mainf_setup created.
-# Used by T-FF-MAINF-25.
+# Used by T-FF-MAINFF-25.
 # Requires: _mainf_setup has been called (BeforeEach).
 # @stdout the number of entries in _MAINF_DIR
 # @return 0
@@ -185,7 +185,7 @@ _mainf_dir_entries() {
 # filter-files.sh: entry point of the _ca-filter-files composite action; reads
 # the files / patterns inputs from the environment and writes the kept files
 # and their count to GITHUB_OUTPUT.
-# Assigned test IDs: T-FF-MAINF-01 .. T-FF-MAINF-36
+# Assigned test IDs: T-FF-MAINFF-01 .. T-FF-MAINFF-36
 Describe 'filter-files.sh'
   BeforeEach '_mainf_setup'
   AfterEach '_mainf_teardown'
@@ -235,10 +235,10 @@ Describe 'filter-files.sh'
   #     a line); an unset patterns input is treated as empty and every file is
   #     kept; a line already in the output file is kept (the outputs are
   #     appended).
-  Describe 'main'
+  Describe 'T-FF-MAINFF: main'
     # Cases where the kept files and their count are written to the output file
     Context 'When: 正常系'
-      It '[Normal] T-FF-MAINF-01: 包含パターンに一致するファイルだけが残る'
+      It '[Normal] T-FF-MAINFF-01: 包含パターンに一致するファイルだけが残る'
         export INPUT_FILES=$'a.sh\nREADME.md\nb.sh'
         export INPUT_PATTERNS='*.sh'
         When call _mainf_run
@@ -248,7 +248,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 2
       End
 
-      It '[Normal] T-FF-MAINF-02: 後に書いた除外が先の包含を打ち消す'
+      It '[Normal] T-FF-MAINFF-02: 後に書いた除外が先の包含を打ち消す'
         export INPUT_FILES=$'src/a.sh\nsrc/gen/b.sh'
         export INPUT_PATTERNS=$'src/**\n!src/gen/**'
         When call _mainf_run
@@ -257,7 +257,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'src/a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-03: 除外だけなら残りの全件が残る'
+      It '[Normal] T-FF-MAINFF-03: 除外だけなら残りの全件が残る'
         export INPUT_FILES=$'a.sh\na.md\nb.sh'
         export INPUT_PATTERNS='!*.md'
         When call _mainf_run
@@ -266,7 +266,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal $'a.sh\nb.sh'
       End
 
-      It '[Normal] T-FF-MAINF-04: パターンが空なら全件を残す'
+      It '[Normal] T-FF-MAINFF-04: パターンが空なら全件を残す'
         export INPUT_FILES=$'a.sh\ndir/b.md'
         export INPUT_PATTERNS=""
         When call _mainf_run
@@ -276,7 +276,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 2
       End
 
-      It '[Normal] T-FF-MAINF-05: * は / に一致しない'
+      It '[Normal] T-FF-MAINFF-05: * は / に一致しない'
         export INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'
         export INPUT_PATTERNS='*.sh'
         When call _mainf_run
@@ -285,7 +285,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-06: ** は任意階層に一致する'
+      It '[Normal] T-FF-MAINFF-06: ** は任意階層に一致する'
         export INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'
         export INPUT_PATTERNS='dir/**'
         When call _mainf_run
@@ -294,7 +294,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal $'dir/a.sh\ndir/sub/a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-07: ? は 1 文字に一致する'
+      It '[Normal] T-FF-MAINFF-07: ? は 1 文字に一致する'
         export INPUT_FILES=$'a.sh\ndir/a.sh\ndir/sub/a.sh'
         export INPUT_PATTERNS='dir/?.sh'
         When call _mainf_run
@@ -303,7 +303,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'dir/a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-08: ドットはリテラルとして照合される'
+      It '[Normal] T-FF-MAINFF-08: ドットはリテラルとして照合される'
         export INPUT_FILES=$'a.sh\naXsh'
         export INPUT_PATTERNS='a.sh'
         When call _mainf_run
@@ -312,7 +312,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-09: 実在しないパスも文字列として照合される'
+      It '[Normal] T-FF-MAINFF-09: 実在しないパスも文字列として照合される'
         export INPUT_FILES='no/such/file.sh'
         export INPUT_PATTERNS='**/*.sh'
         When call _mainf_run
@@ -321,7 +321,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'no/such/file.sh'
       End
 
-      It '[Normal] T-FF-MAINF-10: 区切り文字と同名のパスを含んでも出力が壊れない'
+      It '[Normal] T-FF-MAINFF-10: 区切り文字と同名のパスを含んでも出力が壊れない'
         export INPUT_FILES=$'EOF\na.sh'
         export INPUT_PATTERNS=""
         When call _mainf_run
@@ -331,7 +331,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal $'EOF\na.sh'
       End
 
-      It '[Normal] T-FF-MAINF-11: 一致が無ければ空の結果で正常終了する'
+      It '[Normal] T-FF-MAINFF-11: 一致が無ければ空の結果で正常終了する'
         export INPUT_FILES='a.md'
         export INPUT_PATTERNS='*.sh'
         When call _mainf_run
@@ -340,7 +340,7 @@ Describe 'filter-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal "$_MAINF_NO_KEPT_OUTPUT"
       End
 
-      It '[Normal] T-FF-MAINF-12: files の行は変えず、patterns は両端の空白を除いて空行を無視する'
+      It '[Normal] T-FF-MAINFF-12: files の行は変えず、patterns は両端の空白を除いて空行を無視する'
         export INPUT_FILES=$'  a.sh\n\nmy file.sh\nb.md\n'
         export INPUT_PATTERNS=$'  *.sh  \n\t'
         When call _mainf_run
@@ -350,7 +350,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 2
       End
 
-      It '[Normal] T-FF-MAINF-13: CRLF の改行を LF に変換してから行に分ける'
+      It '[Normal] T-FF-MAINFF-13: CRLF の改行を LF に変換してから行に分ける'
         export INPUT_FILES=$'a.sh\r\nb.sh\r\nc.md\n'
         export INPUT_PATTERNS=$'*.sh\r\n'
         When call _mainf_run
@@ -360,7 +360,7 @@ Describe 'filter-files.sh'
         The contents of file "$_MAINF_OUTPUT" should not include $'\r'
       End
 
-      It '[Normal] T-FF-MAINF-14: YAML が外したクオートの無いパターンで照合する'
+      It '[Normal] T-FF-MAINFF-14: YAML が外したクオートの無いパターンで照合する'
         export INPUT_FILES=$'a.sh\nb.md'
         export INPUT_PATTERNS='*.sh'
         When call _mainf_run
@@ -369,7 +369,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_files_output)" should equal 'a.sh'
       End
 
-      It '[Normal] T-FF-MAINF-15: 行内のクオートは文字として残る'
+      It '[Normal] T-FF-MAINFF-15: 行内のクオートは文字として残る'
         export INPUT_FILES=$'a.sh\nb.md'
         export INPUT_PATTERNS='"a.sh"'
         When call _mainf_run
@@ -378,7 +378,7 @@ Describe 'filter-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal "$_MAINF_NO_KEPT_OUTPUT"
       End
 
-      It '[Normal] T-FF-MAINF-16: 件数の上限ちょうどは受け付ける'
+      It '[Normal] T-FF-MAINFF-16: 件数の上限ちょうどは受け付ける'
         export INPUT_FILES="$_MAINF_FILES_3000"
         export INPUT_PATTERNS="$_MAINF_PATTERNS_100"
         When call _mainf_run
@@ -388,7 +388,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 3000
       End
 
-      It '[Normal] T-FF-MAINF-17: サイズの上限ちょうどは受け付ける'
+      It '[Normal] T-FF-MAINFF-17: サイズの上限ちょうどは受け付ける'
         export INPUT_FILES="$_MAINF_TEXT_120000"
         export INPUT_PATTERNS=""
         When call _mainf_run
@@ -399,7 +399,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 1
       End
 
-      It '[Normal] T-FF-MAINF-36: 除外の後に書いた包含でファイルを戻せる'
+      It '[Normal] T-FF-MAINFF-36: 除外の後に書いた包含でファイルを戻せる'
         export INPUT_FILES=$'src/a.sh\nsrc/gen/b.sh\nsrc/gen/keep.sh'
         export INPUT_PATTERNS=$'src/**\n!src/gen/**\nsrc/gen/keep.sh'
         When call _mainf_run
@@ -412,7 +412,7 @@ Describe 'filter-files.sh'
 
     # Cases where the script fails with one ::error:: line and writes nothing
     Context 'When: 異常系'
-      It '[Error] T-FF-MAINF-18: 出力先が未設定'
+      It '[Error] T-FF-MAINFF-18: 出力先が未設定'
         unset GITHUB_OUTPUT
         export INPUT_FILES='a.sh'
         When call _mainf_run
@@ -423,7 +423,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-19: LF を伴わない CR を含む'
+      It '[Error] T-FF-MAINFF-19: LF を伴わない CR を含む'
         export INPUT_FILES=$'a\rb.sh\nc.sh'
         When call _mainf_run
         The status should not equal 0
@@ -433,7 +433,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-20: ダブルクオートを含む files の行'
+      It '[Error] T-FF-MAINFF-20: ダブルクオートを含む files の行'
         export INPUT_FILES=$'a.sh\n"a\\nb.sh"'
         When call _mainf_run
         The status should not equal 0
@@ -443,7 +443,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-21: files が 3001 行'
+      It '[Error] T-FF-MAINFF-21: files が 3001 行'
         export INPUT_FILES="$_MAINF_FILES_3001"
         When call _mainf_run
         The status should not equal 0
@@ -453,7 +453,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-22: patterns が 101 行'
+      It '[Error] T-FF-MAINFF-22: patterns が 101 行'
         export INPUT_FILES='a.sh'
         export INPUT_PATTERNS="$_MAINF_PATTERNS_101"
         When call _mainf_run
@@ -464,7 +464,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-23: files が 120001 バイト'
+      It '[Error] T-FF-MAINFF-23: files が 120001 バイト'
         export INPUT_FILES="$_MAINF_TEXT_120001"
         When call _mainf_run
         The value "${#_MAINF_TEXT_120001}" should equal 120001
@@ -475,7 +475,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-24: patterns が 120001 バイト'
+      It '[Error] T-FF-MAINFF-24: patterns が 120001 バイト'
         export INPUT_FILES='a.sh'
         export INPUT_PATTERNS="$_MAINF_TEXT_120001"
         When call _mainf_run
@@ -487,7 +487,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Error] T-FF-MAINF-25: 出力先がディレクトリ'
+      It '[Error] T-FF-MAINFF-25: 出力先がディレクトリ'
         export GITHUB_OUTPUT="$_MAINF_DIR"
         export INPUT_FILES='a.sh'
         When call _mainf_run
@@ -499,7 +499,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_dir_entries)" should equal 0
       End
 
-      It '[Error] T-FF-MAINF-26: ! だけのパターン'
+      It '[Error] T-FF-MAINFF-26: ! だけのパターン'
         export INPUT_FILES='a.sh'
         export INPUT_PATTERNS='!'
         When call _mainf_run
@@ -514,7 +514,7 @@ Describe 'filter-files.sh'
     # Cases at the boundaries of the stage order, the unset inputs and the
     # output file
     Context 'When: エッジケース'
-      It '[Edge] T-FF-MAINF-27: 不正なパターンと使えない出力先では、パターンのエラーを出す'
+      It '[Edge] T-FF-MAINFF-27: 不正なパターンと使えない出力先では、パターンのエラーを出す'
         unset GITHUB_OUTPUT
         export INPUT_PATTERNS='!'
         When call _mainf_run
@@ -525,7 +525,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Edge] T-FF-MAINF-28: files が未指定なら 0 件で正常終了する'
+      It '[Edge] T-FF-MAINFF-28: files が未指定なら 0 件で正常終了する'
         unset INPUT_FILES
         When call _mainf_run
         The status should equal 0
@@ -533,7 +533,7 @@ Describe 'filter-files.sh'
         The contents of file "$_MAINF_OUTPUT" should equal "$_MAINF_NO_KEPT_OUTPUT"
       End
 
-      It '[Edge] T-FF-MAINF-29: files が 0 行でも不正なパターンはエラー'
+      It '[Edge] T-FF-MAINFF-29: files が 0 行でも不正なパターンはエラー'
         export INPUT_FILES=""
         export INPUT_PATTERNS='! a.sh'
         When call _mainf_run
@@ -544,7 +544,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Edge] T-FF-MAINF-30: git の引用表記のままの 1 行はエラー'
+      It '[Edge] T-FF-MAINFF-30: git の引用表記のままの 1 行はエラー'
         export INPUT_FILES='"a\nb.sh"'
         When call _mainf_run
         The status should not equal 0
@@ -554,7 +554,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Edge] T-FF-MAINF-31: バイト数の超過と CR があればバイト数のエラーだけを出す'
+      It '[Edge] T-FF-MAINFF-31: バイト数の超過と CR があればバイト数のエラーだけを出す'
         export INPUT_FILES="$_MAINF_CR_120001"
         When call _mainf_run
         The value "${#_MAINF_CR_120001}" should equal 120001
@@ -565,7 +565,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Edge] T-FF-MAINF-32: files の CR と不正なパターンがあれば files のエラーだけを出す'
+      It '[Edge] T-FF-MAINFF-32: files の CR と不正なパターンがあれば files のエラーだけを出す'
         export INPUT_FILES=$'a\rb.sh'
         export INPUT_PATTERNS='!'
         When call _mainf_run
@@ -576,7 +576,7 @@ Describe 'filter-files.sh'
         The file "$_MAINF_OUTPUT" should be empty file
       End
 
-      It '[Edge] T-FF-MAINF-33: 3000 行と末尾の改行は受け付ける'
+      It '[Edge] T-FF-MAINFF-33: 3000 行と末尾の改行は受け付ける'
         export INPUT_FILES="$_MAINF_FILES_3000_LF"
         When call _mainf_run
         The status should equal 0
@@ -584,7 +584,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 3000
       End
 
-      It '[Edge] T-FF-MAINF-34: patterns が未指定なら全件が残る'
+      It '[Edge] T-FF-MAINFF-34: patterns が未指定なら全件が残る'
         export INPUT_FILES=$'a.sh\nb.md'
         unset INPUT_PATTERNS
         When call _mainf_run
@@ -594,7 +594,7 @@ Describe 'filter-files.sh'
         The value "$(_mainf_count_output)" should equal 2
       End
 
-      It '[Edge] T-FF-MAINF-35: 既存の出力ファイルの内容を残す'
+      It '[Edge] T-FF-MAINFF-35: 既存の出力ファイルの内容を残す'
         printf '%s\n' "$_MAINF_EXISTING_LINE" >"$_MAINF_OUTPUT"
         export INPUT_FILES='a.sh'
         When call _mainf_run

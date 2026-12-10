@@ -272,11 +272,11 @@ No reordering is permitted. 各 Step でエラーが起きた場合は、後続�
 <!-- impl-note: public function list and test ID abbreviations
   関数の一覧 (テストの略語・シグネチャ・所在・担当分割ファイル) は、
   workspaces/module/module.md の「関数一覧」を正とし、本書では再掲しない。
-  テスト ID は T-FF-<略語>-NN とし、略語は綴り全体で 1 個とする (main の functional テストは MAINF)。
+  テスト ID は T-FF-<略語>-NN とし、略語は綴り全体で 1 個とする (main の functional テストは MAINFF)。
 
   - files と patterns は検査と正規化が異なる (R-IN-002, R-IN-003, R-IN-012) ため、行の分割と正規化を PFL と PPT に分ける。
   - 共有ライブラリへの追加は VOF と WMO の 2 点のみとする (REQ-C-007)。
-    CBL (check_byte_limit) は後に get-changed-files モジュールが共通化のため共有ライブラリ `_libs/validation.lib.sh` へ移した。
+    CBLFF (check_byte_limit) は後に get-changed-files モジュールが共通化のため共有ライブラリ `_libs/validation.lib.sh` へ移した。
     本モジュールはそれを読み込んで使い、本モジュールからの共有ライブラリへの追加は VOF と WMO のままとする。
   - VOF と WMO はエラーを出さず、終了コードだけを返す。エラーは呼び出し側が FE で 3.3 の形式で出す。
   - 環境変数を読むのは MAIN のみとし、他の関数は引数だけを入力とする。

@@ -25,20 +25,20 @@ _ACT_YML="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-filter-files/action.yml"
 
 # --- 内部ヘルパー ---
 # 定数
-# The 2 step env vars required by REQ-C-005 / index §3.1; used by T-FF-ACT-04
+# The 2 step env vars required by REQ-C-005 / index §3.1; used by T-FF-ACTFF-04
 _ACT_ENV_VARS="INPUT_FILES INPUT_PATTERNS"
 # The expected step env mappings, one `KEY: value` line each (the form
-# _act_step_env_map prints); used by T-FF-ACT-01
+# _act_step_env_map prints); used by T-FF-ACTFF-01
 # shellcheck disable=SC2016
 _ACT_ENV_MAPPINGS='INPUT_FILES: ${{ inputs.files }}
 INPUT_PATTERNS: ${{ inputs.patterns }}'
 # ERE matching an outputs value that reads one step output; group 1 is the
-# step ID, group 2 the step output name; used by T-FF-ACT-03
+# step ID, group 2 the step output name; used by T-FF-ACTFF-03
 _ACT_OUTPUT_VALUE_RE='^\$\{\{ steps\.([A-Za-z0-9_-]+)\.outputs\.([A-Za-z0-9_-]+) \}\}$'
-# The expected outputs names, sorted (LC_ALL=C), one per line; used by T-FF-ACT-02
+# The expected outputs names, sorted (LC_ALL=C), one per line; used by T-FF-ACTFF-02
 _ACT_OUTPUT_NAMES="count
 files"
-# BRE matching the entry script in a step's run command; used by T-FF-ACT-04
+# BRE matching the entry script in a step's run command; used by T-FF-ACTFF-04
 _ACT_SCRIPT_RE='scripts/filter-files\.sh'
 
 # 関数
@@ -311,8 +311,8 @@ _act_input_contract() {
 ##
 # action.yml of the internal composite action _ca-filter-files.
 # Static checks on the YAML sections, extracted section by section.
-# Test IDs: T-FF-ACT-01 .. T-FF-ACT-07
-Describe 'action.yml'
+# Test IDs: T-FF-ACTFF-01 .. T-FF-ACTFF-07
+Describe 'T-FF-ACTFF: action.yml'
   ##
   # Mapping of inputs / outputs / step env vars.
   # Verifies the step env maps each input to its own variable that
@@ -320,27 +320,27 @@ Describe 'action.yml'
   # filter-files.sh, and the outputs section declares exactly files and count,
   # each reading the step output of the same name from a step ID that exists
   # in the runs section.
-  # Test IDs: T-FF-ACT-01 .. T-FF-ACT-04
+  # Test IDs: T-FF-ACTFF-01 .. T-FF-ACTFF-04
   Describe '入出力と環境変数の対応付け'
     Context 'When: 正常系'
-      It '[Normal] T-FF-ACT-01: 2 つの入力がそれぞれ対応する環境変数に対応付けられている'
+      It '[Normal] T-FF-ACTFF-01: 2 つの入力がそれぞれ対応する環境変数に対応付けられている'
         When call _act_missing_env_mappings
         The status should be success
         The output should be blank
       End
 
-      It '[Normal] T-FF-ACT-02: outputs は files と count の 2 つである'
+      It '[Normal] T-FF-ACTFF-02: outputs は files と count の 2 つである'
         When call _act_output_names
         The output should equal "$_ACT_OUTPUT_NAMES"
       End
 
-      It '[Normal] T-FF-ACT-03: outputs の値は実在する step の同名の出力を参照している'
+      It '[Normal] T-FF-ACTFF-03: outputs の値は実在する step の同名の出力を参照している'
         When call _act_bad_output_values
         The status should be success
         The output should be blank
       End
 
-      It '[Normal] T-FF-ACT-04: 環境変数は run を持つ同じ step にある'
+      It '[Normal] T-FF-ACTFF-04: 環境変数は run を持つ同じ step にある'
         When call _act_env_step_runs_script
         The status should be success
       End
@@ -351,10 +351,10 @@ Describe 'action.yml'
   # Script injection prevention (REQ-C-001).
   # Verifies no step's run content contains a `${{` expression; expressions
   # are passed through env: instead, so `${{` in env: / outputs is legitimate.
-  # Test IDs: T-FF-ACT-05
+  # Test IDs: T-FF-ACTFF-05
   Describe 'スクリプトインジェクションの防止'
     Context 'When: 異常系'
-      It '[Error] T-FF-ACT-05: run の中に式展開が無い'
+      It '[Error] T-FF-ACTFF-05: run の中に式展開が無い'
         When call _act_all_runs
         The status should be success
         The output should be present
@@ -368,15 +368,15 @@ Describe 'action.yml'
   # Verifies each input's required / default, read only from that input's own
   # block inside the top-level inputs section, so a value in another input
   # block or another section does not satisfy the check.
-  # Test IDs: T-FF-ACT-06 .. T-FF-ACT-07
+  # Test IDs: T-FF-ACTFF-06 .. T-FF-ACTFF-07
   Describe '入力の必須指定と既定値'
     Context 'When: エッジケース'
-      It '[Edge] T-FF-ACT-06: files は必須'
+      It '[Edge] T-FF-ACTFF-06: files は必須'
         When call _act_input_contract files
         The output should equal 'files required=true default='
       End
 
-      It '[Edge] T-FF-ACT-07: patterns の既定値は空を明示する'
+      It '[Edge] T-FF-ACTFF-07: patterns の既定値は空を明示する'
         When call _act_input_contract patterns
         The output should equal 'patterns required=false default=""'
       End
