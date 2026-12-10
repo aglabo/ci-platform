@@ -39,11 +39,11 @@ created: "2026-11-19"
 
 ### 1.3 Design Decisions
 
-| 単位                  | 略語 | 配置                                                            |
-| --------------------- | ---- | --------------------------------------------------------------- |
-| バージョンの検証      | VER  | `.github/actions/ca-run-secretlint/scripts/_libs/inputs.lib.sh` |
-| エントリポイント      | RUN  | `.github/actions/ca-run-secretlint/scripts/run-secretlint.sh`   |
-| action.yml の静的検査 | ACT  | `.github/actions/ca-run-secretlint/action.yml`                  |
+| 単位                  | 略語   | 配置                                                            |
+| --------------------- | ------ | --------------------------------------------------------------- |
+| バージョンの検証      | VER    | `.github/actions/ca-run-secretlint/scripts/_libs/inputs.lib.sh` |
+| エントリポイント      | RUN    | `.github/actions/ca-run-secretlint/scripts/run-secretlint.sh`   |
+| action.yml の静的検査 | ACTRSL | `.github/actions/ca-run-secretlint/action.yml`                  |
 
 **関数ごとの実装上の詳細:**
 
@@ -70,7 +70,7 @@ created: "2026-11-19"
   - `run: bash "${GITHUB_ACTION_PATH}/scripts/run-secretlint.sh"`
 - テストを追加する
   - `scripts/__tests__/unit/inputs.unit.spec.sh` (VER)
-  - `scripts/__tests__/unit/action.unit.spec.sh` (ACT)
+  - `scripts/__tests__/unit/action.unit.spec.sh` (ACTRSL)
   - `scripts/__tests__/functional/run-secretlint.functional.spec.sh` (RUN、`pnpm` をスタブに差し替える)
 
 ### Phase 1: ワークフロー

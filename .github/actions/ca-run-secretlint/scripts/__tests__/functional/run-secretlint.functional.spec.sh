@@ -60,7 +60,7 @@ ARG:secretlint@14.0.0'
       "T-RSL-RUN-04" 2 "tool error"
     End
 
-    It "[Error] $1: propagates exit $2 ($3) unchanged"
+    It "[Error] T-RSL-RUN-10-${1##*-}: propagates exit $2 ($3) unchanged"
       When call _rsl_run "14.0.0" "$2"
       The status should equal "$2"
       The output should include "ARG:secretlint@14.0.0"

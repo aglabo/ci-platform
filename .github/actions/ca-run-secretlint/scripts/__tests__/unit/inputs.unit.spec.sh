@@ -22,7 +22,7 @@ Describe 'T-RSL-VER: validate_secretlint_version'
       "T-RSL-VER-12" "100.0.0"
     End
 
-    It "[Normal] $1: accepts $2"
+    It "[Normal] T-RSL-VER-20-${1##*-}: accepts $2"
       When call validate_secretlint_version "$2"
       The status should be success
       The stderr should equal ""
@@ -47,7 +47,7 @@ Describe 'T-RSL-VER: validate_secretlint_version'
       "T-RSL-VER-18" "00.1.2"
     End
 
-    It "[Error] $1: rejects '$2'"
+    It "[Error] T-RSL-VER-21-${1##*-}: rejects '$2'"
       When call validate_secretlint_version "$2"
       The status should be failure
       The stderr should start with "::error::secretlint-version:"

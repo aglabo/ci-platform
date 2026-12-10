@@ -143,23 +143,23 @@ _act_dir_matches() {
   grep -rniE --exclude-dir=__tests__ -e "$1" "$_ACT_DIR" || true
 }
 
-Describe 'T-RSL-ACT: ca-run-secretlint/action.yml'
+Describe 'T-RSL-ACTRSL: ca-run-secretlint/action.yml'
   Describe 'Given: the composite action definition'
     Describe 'When: reading the inputs'
-      It 'T-RSL-ACT-01: declares only pnpm-version and secretlint-version'
+      It 'T-RSL-ACTRSL-01: declares only pnpm-version and secretlint-version'
         When call _act_input_names
         The status should be success
         The output should equal "pnpm-version
 secretlint-version"
       End
 
-      It 'T-RSL-ACT-02: secretlint-version is optional with an explicit X.Y.Z default'
+      It 'T-RSL-ACTRSL-02: secretlint-version is optional with an explicit X.Y.Z default'
         When call _act_input_summary secretlint-version
         The status should be success
         The output should match pattern "required=false default=[0-9]*.[0-9]*.[0-9]*"
       End
 
-      It 'T-RSL-ACT-10: pnpm-version is optional with an empty default'
+      It 'T-RSL-ACTRSL-10: pnpm-version is optional with an empty default'
         When call _act_input_summary pnpm-version
         The status should be success
         The output should equal 'required=false default='
@@ -167,7 +167,7 @@ secretlint-version"
     End
 
     Describe 'When: reading the steps'
-      It 'T-RSL-ACT-04: is a composite with one bash run step (the pnpm step has no run)'
+      It 'T-RSL-ACTRSL-04: is a composite with one bash run step (the pnpm step has no run)'
         When call _act_runs_digest
         The status should be success
         The line 1 of output should equal "using=composite"
@@ -176,7 +176,7 @@ secretlint-version"
         The line 3 of output should equal 'cmd=bash "${GITHUB_ACTION_PATH}/scripts/run-secretlint.sh"'
       End
 
-      It 'T-RSL-ACT-11: sets up pnpm before running secretlint'
+      It 'T-RSL-ACTRSL-11: sets up pnpm before running secretlint'
         When call _act_step_order
         The status should be success
         The line 1 of output should start with 'uses=pnpm/action-setup@'
@@ -185,39 +185,39 @@ secretlint-version"
         The lines of output should equal 2
       End
 
-      It 'T-RSL-ACT-12: pnpm setup uses the input, else packageManager, else latest when package.json is missing'
+      It 'T-RSL-ACTRSL-12: pnpm setup uses the input, else packageManager, else latest when package.json is missing'
         When call _act_step_with
         The status should be success
         # shellcheck disable=SC2016
         The output should equal "version: \${{ inputs.pnpm-version || (hashFiles('package.json') == '' && 'latest') || '' }}"
       End
 
-      It 'T-RSL-ACT-15: an explicit pnpm-version input takes priority over the fallbacks'
+      It 'T-RSL-ACTRSL-15: an explicit pnpm-version input takes priority over the fallbacks'
         When call _act_step_with
         The status should be success
         # shellcheck disable=SC2016
         The output should start with 'version: ${{ inputs.pnpm-version ||'
       End
 
-      It 'T-RSL-ACT-16: detects a missing package.json with hashFiles'
+      It 'T-RSL-ACTRSL-16: detects a missing package.json with hashFiles'
         When call _act_step_with
         The status should be success
         The output should include "hashFiles('package.json') == ''"
       End
 
-      It 'T-RSL-ACT-17: falls back to latest when package.json is missing'
+      It 'T-RSL-ACTRSL-17: falls back to latest when package.json is missing'
         When call _act_step_with
         The status should be success
         The output should include "&& 'latest')"
       End
 
-      It 'T-RSL-ACT-18: otherwise passes an empty version (packageManager of package.json)'
+      It 'T-RSL-ACTRSL-18: otherwise passes an empty version (packageManager of package.json)'
         When call _act_step_with
         The status should be success
         The output should end with "|| '' }}"
       End
 
-      It 'T-RSL-ACT-05: passes the inputs to the script through env'
+      It 'T-RSL-ACTRSL-05: passes the inputs to the script through env'
         When call _act_step_env
         The status should be success
         # shellcheck disable=SC2016
@@ -226,7 +226,7 @@ secretlint-version"
     End
 
     Describe 'When: searching for forbidden settings'
-      It 'T-RSL-ACT-06: the only uses: is pnpm/action-setup@v6.1.1'
+      It 'T-RSL-ACTRSL-06: the only uses: is pnpm/action-setup@v6.1.1'
         When call _act_dir_matches '^[[:space:]]*(-[[:space:]]+)?uses:'
         The status should be success
         The lines of output should equal 1
@@ -234,25 +234,25 @@ secretlint-version"
         The output should include '# v6.1.1'
       End
 
-      It 'T-RSL-ACT-13: does not check out the repository'
+      It 'T-RSL-ACTRSL-13: does not check out the repository'
         When call _act_dir_matches 'actions/checkout'
         The status should be success
         The output should equal ""
       End
 
-      It 'T-RSL-ACT-14: does not set up Node.js'
+      It 'T-RSL-ACTRSL-14: does not set up Node.js'
         When call _act_dir_matches 'actions/setup-node'
         The status should be success
         The output should equal ""
       End
 
-      It 'T-RSL-ACT-07: has no write permission for contents or id-token'
+      It 'T-RSL-ACTRSL-07: has no write permission for contents or id-token'
         When call _act_dir_matches '(contents|id-token):[[:space:]]*write'
         The status should be success
         The output should equal ""
       End
 
-      It 'T-RSL-ACT-08: has no secretlintrc or config input'
+      It 'T-RSL-ACTRSL-08: has no secretlintrc or config input'
         When call _act_dir_matches 'secretlintrc|^  [a-z0-9_-]*config[a-z0-9_-]*:'
         The status should be success
         The output should equal ""
@@ -260,7 +260,7 @@ secretlint-version"
     End
 
     Describe 'When: reading the run bodies'
-      It 'T-RSL-ACT-09: expands no GitHub expression inside run'
+      It 'T-RSL-ACTRSL-09: expands no GitHub expression inside run'
         When call _act_run_bodies
         The status should be success
         The output should include 'run-secretlint.sh'
