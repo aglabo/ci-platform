@@ -43,50 +43,52 @@ _teardown_system() {
 BeforeAll '_setup_system'
 AfterAll '_teardown_system'
 
-Describe 'download_tool: real GitHub Releases download'
-  Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
+Describe 'T-ST-SYSST: setup-tool system flow'
+  Describe 'download_tool: real GitHub Releases download'
+    Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
 
-  It "T-sts-nor-10: download_tool downloads actionlint.tar.gz from real URL"
-    When run download_tool "$_DOWNLOAD_URL" "$_CHECKSUM_URL" "$_system_temp_dir" "$_TOOL_NAME"
-    The file "${_system_temp_dir}/actionlint.tar.gz" should be exist
-    The status should be success
+    It "[Normal] T-ST-SYSST-01: download_tool downloads actionlint.tar.gz from real URL"
+      When run download_tool "$_DOWNLOAD_URL" "$_CHECKSUM_URL" "$_system_temp_dir" "$_TOOL_NAME"
+      The file "${_system_temp_dir}/actionlint.tar.gz" should be exist
+      The status should be success
+    End
+
+    It "[Normal] T-ST-SYSST-02: download_tool downloads checksums.txt from real URL"
+      The file "${_system_temp_dir}/checksums.txt" should be exist
+    End
   End
 
-  It "T-sts-nor-11: download_tool downloads checksums.txt from real URL"
-    The file "${_system_temp_dir}/checksums.txt" should be exist
-  End
-End
+  Describe 'verify_checksum: real tar.gz and checksums.txt'
+    Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
 
-Describe 'verify_checksum: real tar.gz and checksums.txt'
-  Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
-
-  It "T-sts-nor-12: verify_checksum passes for real tar.gz and checksums.txt"
-    When call verify_checksum "$_TOOL_NAME" "$_TOOL_VERSION" "$_ARCH_SUFFIX" "$_system_temp_dir"
-    The status should be success
-  End
-End
-
-Describe 'extract_install: binary exists after extraction'
-  Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
-
-  It "T-sts-nor-13: extract_install places actionlint binary in BIN_DIR"
-    When call extract_install "$_TOOL_NAME" "$_system_temp_dir" "$_system_bin_dir"
-    The file "${_system_bin_dir}/actionlint" should be exist
-  End
-End
-
-Describe 'extract_install: installed binary is executable'
-  Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
-
-  It "T-sts-nor-14: installed actionlint has executable permission"
-    Skip if "not running on Linux CI" [ "${GITHUB_ACTIONS:-}" != "true" ]
-    The file "${_system_bin_dir}/actionlint" should be executable
+    It "[Normal] T-ST-SYSST-03: verify_checksum passes for real tar.gz and checksums.txt"
+      When call verify_checksum "$_TOOL_NAME" "$_TOOL_VERSION" "$_ARCH_SUFFIX" "$_system_temp_dir"
+      The status should be success
+    End
   End
 
-  It "T-sts-nor-15: actionlint --version exits 0 and prints version string"
-    Skip if "not running on Linux CI" [ "${GITHUB_ACTIONS:-}" != "true" ]
-    When run "${_system_bin_dir}/actionlint" --version
-    The status should be success
-    The stdout should not be empty
+  Describe 'extract_install: binary exists after extraction'
+    Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
+
+    It "[Normal] T-ST-SYSST-04: extract_install places actionlint binary in BIN_DIR"
+      When call extract_install "$_TOOL_NAME" "$_system_temp_dir" "$_system_bin_dir"
+      The file "${_system_bin_dir}/actionlint" should be exist
+    End
+  End
+
+  Describe 'extract_install: installed binary is executable'
+    Skip if "RUN_SYSTEM_TESTS is not set" [ -z "${RUN_SYSTEM_TESTS:-}" ]
+
+    It "[Normal] T-ST-SYSST-05: installed actionlint has executable permission"
+      Skip if "not running on Linux CI" [ "${GITHUB_ACTIONS:-}" != "true" ]
+      The file "${_system_bin_dir}/actionlint" should be executable
+    End
+
+    It "[Normal] T-ST-SYSST-06: actionlint --version exits 0 and prints version string"
+      Skip if "not running on Linux CI" [ "${GITHUB_ACTIONS:-}" != "true" ]
+      When run "${_system_bin_dir}/actionlint" --version
+      The status should be success
+      The stdout should not be empty
+    End
   End
 End

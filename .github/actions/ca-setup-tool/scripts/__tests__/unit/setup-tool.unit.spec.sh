@@ -86,145 +86,147 @@ _mock_download_fail_with_cleanup_tracker() {
 
 # ─── Tests
 
-Describe 'Given: all lib functions succeed'
-  BeforeEach '_mock_all_ok'
-  AfterEach '_teardown_mock_all_ok'
+Describe 'T-ST-MAINST: setup-tool.sh main'
+  Describe 'Given: all lib functions succeed'
+    BeforeEach '_mock_all_ok'
+    AfterEach '_teardown_mock_all_ok'
 
-  Describe 'When: main is called'
-    Describe 'Then: Task T-sts-nor - Normal Cases'
-      It "T-sts-nor-01: functions called in correct order"
-        When call _run_main_and_dump_log
-        The output line 1 should equal "normalize_version"
-        The output line 2 should equal "setup_dirs"
-        The output line 3 should equal "detect_arch"
-        The output line 4 should equal "resolve_assets"
-        The output line 5 should equal "download_tool"
-        The output line 6 should equal "verify_checksum"
-        The output line 7 should equal "extract_install"
-      End
+    Describe 'When: main is called'
+      Describe 'Then: [T-sts-nor] - Normal Cases'
+        It "[Normal] T-ST-MAINST-01: functions called in correct order"
+          When call _run_main_and_dump_log
+          The output line 1 should equal "normalize_version"
+          The output line 2 should equal "setup_dirs"
+          The output line 3 should equal "detect_arch"
+          The output line 4 should equal "resolve_assets"
+          The output line 5 should equal "download_tool"
+          The output line 6 should equal "verify_checksum"
+          The output line 7 should equal "extract_install"
+        End
 
-      It "T-sts-nor-02: exits 0"
-        When call main "rhysd/actionlint" "1.7.7"
-        The status should equal 0
-      End
-    End
-  End
-End
-
-Describe 'Given: repo argument has no slash (invalid format)'
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Input Validation Failure'
-      It "T-sts-err-01: stderr contains ::error:: and exit code is 1"
-        When run main "invalidrepo" "1.7.7"
-        The stderr should include "::error::"
-        The status should equal 1
+        It "[Normal] T-ST-MAINST-02: exits 0"
+          When call main "rhysd/actionlint" "1.7.7"
+          The status should equal 0
+        End
       End
     End
   End
-End
 
-Describe 'Given: tool-version argument is non-semver (latest)'
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Input Validation Failure'
-      It "T-sts-err-02: stderr contains version error and exit code is 1"
-        When run main "rhysd/actionlint" "latest"
-        The stderr should include "Invalid version format"
-        The status should equal 1
+  Describe 'Given: repo argument has no slash (invalid format)'
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Input Validation Failure'
+        It "[Error] T-ST-MAINST-03: stderr contains ::error:: and exit code is 1"
+          When run main "invalidrepo" "1.7.7"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: repo owner contains invalid characters (dot/underscore not allowed in owner)'
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Input Validation Failure'
-      It "T-sts-err-03: repo with path traversal is rejected with ::error:: and exit 1"
-        When run main "../evil/path" "1.7.7"
-        The stderr should include "::error::"
-        The status should equal 1
+  Describe 'Given: tool-version argument is non-semver (latest)'
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Input Validation Failure'
+        It "[Error] T-ST-MAINST-04: stderr contains version error and exit code is 1"
+          When run main "rhysd/actionlint" "latest"
+          The stderr should include "Invalid version format"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: repo argument has more than one slash'
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Input Validation Failure'
-      It "T-sts-err-04: repo with two slashes is rejected with ::error:: and exit 1"
-        When run main "owner/repo/extra" "1.7.7"
-        The stderr should include "::error::"
-        The status should equal 1
+  Describe 'Given: repo owner contains invalid characters (dot/underscore not allowed in owner)'
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Input Validation Failure'
+        It "[Error] T-ST-MAINST-05: repo with path traversal is rejected with ::error:: and exit 1"
+          When run main "../evil/path" "1.7.7"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: repo owner starts with a hyphen'
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Input Validation Failure'
-      It "T-sts-err-05: owner starting with hyphen is rejected with ::error:: and exit 1"
-        When run main "-owner/repo" "1.7.7"
-        The stderr should include "::error::"
-        The status should equal 1
+  Describe 'Given: repo argument has more than one slash'
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Input Validation Failure'
+        It "[Error] T-ST-MAINST-06: repo with two slashes is rejected with ::error:: and exit 1"
+          When run main "owner/repo/extra" "1.7.7"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: repo is a valid mixed-case GitHub repo (Microsoft/vscode)'
-  BeforeEach '_mock_all_ok'
-  AfterEach '_teardown_mock_all_ok'
-
-  Describe 'When: main is called'
-    Describe 'Then: Task T-sts-nor - Valid repo passes validation'
-      It "T-sts-nor-03: mixed-case owner/repo is accepted and exits 0"
-        When call main "Microsoft/vscode" "1.7.7"
-        The status should equal 0
+  Describe 'Given: repo owner starts with a hyphen'
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Input Validation Failure'
+        It "[Error] T-ST-MAINST-07: owner starting with hyphen is rejected with ::error:: and exit 1"
+          When run main "-owner/repo" "1.7.7"
+          The stderr should include "::error::"
+          The status should equal 1
+        End
       End
     End
   End
-End
 
-Describe 'Given: resolve_assets fails with exit 2'
-  BeforeEach '_mock_resolve_assets_fail'
-  AfterEach '_teardown_mock_all_ok'
+  Describe 'Given: repo is a valid mixed-case GitHub repo (Microsoft/vscode)'
+    BeforeEach '_mock_all_ok'
+    AfterEach '_teardown_mock_all_ok'
 
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Mid-step Failure'
-      It "T-sts-err-06: propagates exit code 2"
-        When run main "rhysd/actionlint" "1.7.7"
-        The status should equal 2
+    Describe 'When: main is called'
+      Describe 'Then: [T-sts-nor] - Valid repo passes validation'
+        It "[Normal] T-ST-MAINST-08: mixed-case owner/repo is accepted and exits 0"
+          When call main "Microsoft/vscode" "1.7.7"
+          The status should equal 0
+        End
       End
     End
   End
-End
 
-Describe 'Given: verify_checksum fails with exit 3'
-  BeforeEach '_mock_verify_checksum_fail'
-  AfterEach '_teardown_mock_all_ok'
+  Describe 'Given: resolve_assets fails with exit 2'
+    BeforeEach '_mock_resolve_assets_fail'
+    AfterEach '_teardown_mock_all_ok'
 
-  Describe 'When: main is run'
-    Describe 'Then: Task T-sts-err - Mid-step Failure'
-      It "T-sts-err-07: propagates exit code 3"
-        When run main "rhysd/actionlint" "1.7.7"
-        The status should equal 3
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Mid-step Failure'
+        It "[Error] T-ST-MAINST-09: propagates exit code 2"
+          When run main "rhysd/actionlint" "1.7.7"
+          The status should equal 2
+        End
       End
     End
   End
-End
 
-Describe 'Given: download_tool fails with exit 2'
-  BeforeEach '_mock_download_fail_with_cleanup_tracker'
+  Describe 'Given: verify_checksum fails with exit 3'
+    BeforeEach '_mock_verify_checksum_fail'
+    AfterEach '_teardown_mock_all_ok'
 
-  # shellcheck disable=SC2329
-  _run_main_with_exit() { main "rhysd/actionlint" "1.7.7"; exit $?; }
+    Describe 'When: main is run'
+      Describe 'Then: [T-sts-err] - Mid-step Failure'
+        It "[Error] T-ST-MAINST-10: propagates exit code 3"
+          When run main "rhysd/actionlint" "1.7.7"
+          The status should equal 3
+        End
+      End
+    End
+  End
 
-  Describe 'When: main is run (subprocess for EXIT trap)'
-    Describe 'Then: Task T-sts-edg - Trap Cleanup'
-      It "T-sts-edg-01: cleanup runs even when download_tool fails"
-        When run _run_main_with_exit
-        The output should include "cleanup_was_called"
-        The status should equal 2
+  Describe 'Given: download_tool fails with exit 2'
+    BeforeEach '_mock_download_fail_with_cleanup_tracker'
+
+    # shellcheck disable=SC2329
+    _run_main_with_exit() { main "rhysd/actionlint" "1.7.7"; exit $?; }
+
+    Describe 'When: main is run (subprocess for EXIT trap)'
+      Describe 'Then: [T-sts-edg] - Trap Cleanup'
+        It "[Edge] T-ST-MAINST-11: cleanup runs even when download_tool fails"
+          When run _run_main_with_exit
+          The output should include "cleanup_was_called"
+          The status should equal 2
+        End
       End
     End
   End
