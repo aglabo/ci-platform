@@ -21,3 +21,4 @@ Node.js ベースのツール管理リポジトリを指定ディレクトリに
 | `VRS`   | `validate_repo_structure`                                 |
 | `VAPSR` | `verify_and_add_path`                                     |
 | `INTSR` | ライブラリ連携 (`validate_inputs` から順に呼ぶ統合テスト) |
+| `ACTSR` | `action.yml` (静的検査)                                   |
