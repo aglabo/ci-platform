@@ -128,7 +128,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # pnpm のﾊﾞoｰ[ｼﾞWｮ・唐ﾍ指定せず､Apackage.json の "packageManager" から解決させる
+      # pnpm のバージョンは指定せず、package.json の "packageManager" から解決させる
       - name: Test ca-setup-repo with explicit node-version
         id: test-setup-repo
         if: steps.checkout.outcome == 'success'
