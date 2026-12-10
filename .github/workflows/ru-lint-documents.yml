@@ -35,7 +35,7 @@ on:
       doc-tools-version:
         description: "Version (git ref) of aglabo/agla-doc-tools that provides textlint, markdownlint, and cspell"
         required: false
-        default: "v0.3.0"
+        default: "v0.3.1"
         type: string
       pnpm-version:
         description: "pnpm version passed to ca-setup-repo (empty: no version specified, resolved from packageManager)"
