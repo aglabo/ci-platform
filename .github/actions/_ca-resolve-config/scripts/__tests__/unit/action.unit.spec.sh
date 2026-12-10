@@ -25,22 +25,22 @@ _ACT_YML="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-resolve-config/action.ym
 
 # --- 内部ヘルパー ---
 # 定数
-# Expected input names, sorted, one per line; used by T-RC-ACT-01
+# Expected input names, sorted, one per line; used by T-RC-ACTRC-01
 _ACT_INPUT_NAMES="config
 global-config
 local-config"
-# Expected input contracts, one per line; used by T-RC-ACT-02
+# Expected input contracts, one per line; used by T-RC-ACTRC-02
 _ACT_INPUT_CONTRACTS='config required=false default=""
 local-config required=false default=""
 global-config required=false default=""'
 # Expected `<output>: <value>` lines of the outputs section, sorted (LC_ALL=C);
-# used by T-RC-ACT-03
+# used by T-RC-ACTRC-03
 _ACT_OUTPUT_MAP='config-file: ${{ steps.resolve-config.outputs.config-file }}
 source: ${{ steps.resolve-config.outputs.source }}'
-# BRE matching the entry script in a step's run command; used by T-RC-ACT-05
+# BRE matching the entry script in a step's run command; used by T-RC-ACTRC-05
 _ACT_SCRIPT_RE='scripts/resolve-config\.sh'
 # Expected env lines (sorted, LC_ALL=C) of the step running resolve-config.sh,
-# followed by its run command; used by T-RC-ACT-05
+# followed by its run command; used by T-RC-ACTRC-05
 _ACT_SCRIPT_STEP_CONTRACT='GITHUB_WORKSPACE: ${{ github.workspace }}
 INPUT_CONFIG: ${{ inputs.config }}
 INPUT_GLOBAL_CONFIG: ${{ inputs.global-config }}
@@ -120,7 +120,7 @@ _act_input_contract() {
 
 ##
 # Print the contracts of the three inputs, one per line, via
-# _act_input_contract; used by T-RC-ACT-02.
+# _act_input_contract; used by T-RC-ACTRC-02.
 # Requires: none (reads _ACT_YML).
 # @stdout the three contract lines
 # @return 0 on success, 1 when action.yml does not exist
@@ -135,7 +135,7 @@ _act_input_contracts() {
 ##
 # Print each output of the top-level outputs section as `<name>: <value>`,
 # the value read verbatim from the `    value:` line of that output's own
-# block, sorted (LC_ALL=C); used by T-RC-ACT-03.
+# block, sorted (LC_ALL=C); used by T-RC-ACTRC-03.
 # Requires: none (reads _ACT_YML).
 # @stdout the sorted output mapping lines
 # @return 0 on success, 1 when action.yml does not exist
@@ -233,7 +233,7 @@ _act_step_env_map() {
 
 ##
 # Print the sorted env mapping (LC_ALL=C) and the run command of the first
-# step whose `run:` matches _ACT_SCRIPT_RE; used by T-RC-ACT-05.
+# step whose `run:` matches _ACT_SCRIPT_RE; used by T-RC-ACTRC-05.
 # Requires: none (reads _ACT_YML).
 # @stdout the sorted `KEY: value` env lines, then the run command line
 # @return 0 on success, 1 when no step runs the entry script or action.yml
@@ -256,20 +256,20 @@ _act_script_step_contract() {
 ##
 # action.yml of the internal composite action _ca-resolve-config.
 # Static checks on the YAML sections, extracted section by section.
-# Test IDs: T-RC-ACT-01
-Describe 'action.yml'
+# Group ID: T-RC-ACTRC
+Describe 'T-RC-ACTRC: action.yml'
   ##
   # Structure of the inputs section.
-  # Test IDs: T-RC-ACT-01
+  # Test IDs: T-RC-ACTRC-01, T-RC-ACTRC-02
   Describe 'inputs の構造'
     Context 'When: 正常系'
-      It '[Normal] T-RC-ACT-01: inputs は config / local-config / global-config の 3 つである'
+      It '[Normal] T-RC-ACTRC-01: inputs は config / local-config / global-config の 3 つである'
         When call _act_input_names
         The status should be success
         The output should equal "$_ACT_INPUT_NAMES"
       End
 
-      It '[Normal] T-RC-ACT-02: 3 つの input はいずれも required=false かつ default が空文字である'
+      It '[Normal] T-RC-ACTRC-02: 3 つの input はいずれも required=false かつ default が空文字である'
         When call _act_input_contracts
         The status should be success
         The output should equal "$_ACT_INPUT_CONTRACTS"
@@ -280,10 +280,10 @@ Describe 'action.yml'
   ##
   # Mapping of the outputs section.
   # Verifies each output reads the same-named output of the step.
-  # Test IDs: T-RC-ACT-03
+  # Test IDs: T-RC-ACTRC-03
   Describe 'outputs の対応付け'
     Context 'When: 正常系'
-      It '[Normal] T-RC-ACT-03: outputs は config-file / source をそれぞれ step 出力に写像する'
+      It '[Normal] T-RC-ACTRC-03: outputs は config-file / source をそれぞれ step 出力に写像する'
         When call _act_output_map
         The status should be success
         The output should equal "$_ACT_OUTPUT_MAP"
@@ -295,17 +295,17 @@ Describe 'action.yml'
   # Script injection prevention.
   # Verifies no step's run content contains a `${{` expression; expressions
   # are passed through env: instead, so `${{` in env: / outputs is legitimate.
-  # Test IDs: T-RC-ACT-04
+  # Test IDs: T-RC-ACTRC-04, T-RC-ACTRC-05
   Describe 'スクリプトインジェクションの防止'
     Context 'When: 異常系'
-      It '[Error] T-RC-ACT-04: run の中に式展開が無い'
+      It '[Error] T-RC-ACTRC-04: run の中に式展開が無い'
         When call _act_all_runs
         The status should be success
         The output should be present
         The output should not include '${{'
       End
 
-      It '[Error] T-RC-ACT-05: 入力と GITHUB_WORKSPACE は env 経由で渡し、run は GITHUB_ACTION_PATH から実行する'
+      It '[Error] T-RC-ACTRC-05: 入力と GITHUB_WORKSPACE は env 経由で渡し、run は GITHUB_ACTION_PATH から実行する'
         When call _act_script_step_contract
         The status should be success
         The output should equal "$_ACT_SCRIPT_STEP_CONTRACT"
