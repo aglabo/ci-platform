@@ -70,15 +70,15 @@ jobs:
         if: steps.checkout.outcome == 'success'
         uses: $/.github/actions/ca-setup-tool
         with:
-          repo: jdx/jactionlint
-          tool-version: "2.6.0"
+          repo: rhysd/actionlint
+          tool-version: "1.7.12"
 
       - name: Verify installed tool
         id: verify-tool
         if: steps.test-setup-tool.outcome == 'success'
         run: |
-          _version=$(jactionlint --version 2>&1 | head -n 1)
-          echo "jactionlint version: ${_version}"
+          _version=$(actionlint --version 2>&1 | head -n 1)
+          echo "actionlint version: ${_version}"
           echo "version=${_version}" >> "${GITHUB_OUTPUT}"
 
   test-setup-repo:
@@ -128,7 +128,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # pnpm のバージョンは指定せず、package.json の "packageManager" から解決させる
+      # pnpm のﾊﾞoｰ[ｼﾞWｮ・唐ﾍ指定せず､Apackage.json の "packageManager" から解決させる
       - name: Test ca-setup-repo with explicit node-version
         id: test-setup-repo
         if: steps.checkout.outcome == 'success'
