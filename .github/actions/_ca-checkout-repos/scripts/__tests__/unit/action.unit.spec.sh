@@ -658,9 +658,8 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
 
         It '[Error] T-CCR-ACT-29: validate-inputs に continue-on-error キーがない'
-          When call ys_step_value continue-on-error validate-inputs "$_ACT_YML"
-          The status should be success
-          The output should be blank
+          When call ys_step_has_key continue-on-error validate-inputs "$_ACT_YML"
+          The status should equal 1
         End
       End
 
@@ -719,9 +718,8 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
 
         It '[Error] T-CCR-ACT-41: checkout に continue-on-error キーがない'
-          When call ys_step_value continue-on-error checkout "$_ACT_YML"
-          The status should be success
-          The output should be blank
+          When call ys_step_has_key continue-on-error checkout "$_ACT_YML"
+          The status should equal 1
         End
 
         It '[Error] T-CCR-ACT-42: checkout の if: は step の実行を強制しない'
@@ -776,9 +774,8 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
 
         It '[Error] T-CCR-ACT-59: report に continue-on-error キーがない'
-          When call ys_step_value continue-on-error report "$_ACT_YML"
-          The status should be success
-          The output should be blank
+          When call ys_step_has_key continue-on-error report "$_ACT_YML"
+          The status should equal 1
         End
       End
     End
@@ -853,6 +850,12 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
           When call ys_step_value continue-on-error validate-inputs "$_mut"
           The status should be success
           The output should equal 'true'
+        End
+
+        It '[Error] T-CCR-ACT-74: validate-inputs に値が空の continue-on-error: を足したコピーも検出される'
+          _mut=$(ys_mutant_add_key continue-on-error validate-inputs '' "$_ACT_YML")
+          When call ys_step_has_key continue-on-error validate-inputs "$_mut"
+          The status should be success
         End
 
         It '[Error] T-CCR-ACT-31: env INPUT_PATH を消したコピーは env の検査と一致しない'
@@ -960,6 +963,12 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
           The output should equal 'true'
         End
 
+        It '[Error] T-CCR-ACT-75: checkout に値が空の continue-on-error: を足したコピーも検出される'
+          _mut=$(ys_mutant_add_key continue-on-error checkout '' "$_ACT_YML")
+          When call ys_step_has_key continue-on-error checkout "$_mut"
+          The status should be success
+        End
+
         It '[Error] T-CCR-ACT-51: checkout に if: always() を足したコピーは検出される'
           _mut=$(ys_mutant_add_key if checkout 'always()' "$_ACT_YML")
           When call _act_if_forces_run checkout "$_mut"
@@ -1009,6 +1018,12 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
           When call ys_step_value continue-on-error report "$_mut"
           The status should be success
           The output should equal 'true'
+        End
+
+        It '[Error] T-CCR-ACT-76: report に値が空の continue-on-error: を足したコピーも検出される'
+          _mut=$(ys_mutant_add_key continue-on-error report '' "$_ACT_YML")
+          When call ys_step_has_key continue-on-error report "$_mut"
+          The status should be success
         End
 
         # shellcheck disable=SC2016
