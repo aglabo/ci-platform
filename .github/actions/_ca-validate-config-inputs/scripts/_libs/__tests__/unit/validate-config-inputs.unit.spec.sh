@@ -92,6 +92,14 @@ Describe 'T-VCI-VCV: validate_config_version'
           The stderr should equal "::error::latest-version: invalid value ' '. Expected: ^v[0-9]+\.[0-9]+\.[0-9]+\$"
           The stderr should not include "must not be empty"
         End
+
+        It '[Error] T-VCI-VCV-33: tab-only value + optional → exits 1 with an invalid-value error'
+          When run validate_config_version $'\t' "latest-version" optional
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "::error::latest-version: invalid value '"$'\t'"'. Expected: ^v[0-9]+\.[0-9]+\.[0-9]+\$"
+          The stderr should not include "must not be empty"
+        End
       End
     End
   End
@@ -108,6 +116,20 @@ Describe 'T-VCI-VCV: validate_config_version'
 
         It '[Edge] T-VCI-VCV-06: "   " (whitespace-only) + required → exits 1 with a must-not-be-empty ::error::'
           When run validate_config_version "   " "security-version" required
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "::error::validate-config-inputs: security-version must not be empty"
+        End
+
+        It '[Edge] T-VCI-VCV-31: tab-only value + required → exits 1 with a must-not-be-empty ::error::'
+          When run validate_config_version $'\t' "security-version" required
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "::error::validate-config-inputs: security-version must not be empty"
+        End
+
+        It '[Edge] T-VCI-VCV-32: mixed space and tab whitespace-only value + required → exits 1 with a must-not-be-empty ::error::'
+          When run validate_config_version $' \t ' "security-version" required
           The status should equal 1
           The stdout should equal ""
           The stderr should equal "::error::validate-config-inputs: security-version must not be empty"
@@ -194,6 +216,14 @@ Describe 'T-VCI-VCV: validate_config_version'
           The status should equal 1
           The stdout should equal ""
           The stderr should equal "::error::security-version: invalid value 'vv1.2.3'. Expected: ^v[0-9]+\.[0-9]+\.[0-9]+\$"
+        End
+
+        It '[Error] T-VCI-VCV-34: leading tab + "v1.2.3" + required → exits 1 with an invalid-value error, not must-not-be-empty'
+          When run validate_config_version $'\tv1.2.3' "security-version" required
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "::error::security-version: invalid value '"$'\t'"v1.2.3'. Expected: ^v[0-9]+\.[0-9]+\.[0-9]+\$"
+          The stderr should not include "must not be empty"
         End
       End
     End

@@ -22,8 +22,9 @@ SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
 # @arg $1 value      — version string to validate (e.g. "v0.0.1")
 # @arg $2 field_name — name for error messages (e.g. "security-version")
 # @arg $3 mode       — "required" or "optional" ("optional" accepts exactly "" silently and sends
-#                      whitespace-only values to the invalid-value check;
-#                      "required" rejects empty or whitespace-only values as "must not be empty";
+#                      whitespace-only values (including tabs) to the invalid-value check;
+#                      "required" rejects empty or whitespace-only values (any whitespace, including tabs)
+#                      as "must not be empty";
 #                      any other mode, including "" or a case variant, is rejected with an ::error::)
 # @stdout (none)
 # @stderr ::error:: message on failure only
@@ -43,7 +44,7 @@ validate_config_version() {
 
   [[ $_mode == "optional" && -z $_value ]] && return 0
 
-  if [[ $_mode == "required" && -z ${_value// /} ]]; then
+  if [[ $_mode == "required" && -z ${_value//[[:space:]]/} ]]; then
     echo "::error::validate-config-inputs: ${_field_name} must not be empty" >&2
     return 1
   fi
