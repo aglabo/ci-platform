@@ -13,8 +13,11 @@
 [ -n "${VALIDATE_CONFIG_INPUTS_LIB_LOADED:-}" ] && return 0
 VALIDATE_CONFIG_INPUTS_LIB_LOADED=1
 
-# shellcheck source=/dev/null
-. "$(dirname "${BASH_SOURCE[0]}")/../../../_libs/validation.lib.sh"
+# Directory of the shared libraries (.github/actions/_libs)
+_VCI_COMMON_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/_libs"
+# shellcheck source=.github/actions/_libs/validation.lib.sh
+# shellcheck disable=SC1091
+. "${_VCI_COMMON_LIB_DIR}/validation.lib.sh" || return 1
 
 ##
 # @description Validate a config version input (full v<X>.<Y>.<Z> form).
