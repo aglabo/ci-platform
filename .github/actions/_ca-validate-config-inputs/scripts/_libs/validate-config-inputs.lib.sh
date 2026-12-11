@@ -8,14 +8,13 @@
 # https://opensource.org/licenses/MIT
 
 # shellcheck shell=bash
+# shellcheck disable=SC1107
 
 [ -n "${VALIDATE_CONFIG_INPUTS_LIB_LOADED:-}" ] && return 0
 VALIDATE_CONFIG_INPUTS_LIB_LOADED=1
 
-SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
-
 # shellcheck source=/dev/null
-. "${SCRIPT_DIR}/../../../_libs/validation.lib.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/../../../_libs/validation.lib.sh"
 
 ##
 # @description Validate a config version input (full v<X>.<Y>.<Z> form).

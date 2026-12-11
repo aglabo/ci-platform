@@ -8,6 +8,7 @@
 # https://opensource.org/licenses/MIT
 
 # shellcheck shell=bash
+# shellcheck disable=SC1107
 
 Include "${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-validate-config-inputs/scripts/_libs/validate-config-inputs.lib.sh"
 
@@ -299,6 +300,52 @@ Describe 'T-VCI-VCV: validate_config_version'
           The status should equal 1
           The stdout should equal ""
           The stderr should equal "::error::validate-config-inputs: invalid mode 'Required' for security-version (expected: required|optional)"
+        End
+      End
+    End
+  End
+
+  # Sourcing runs in a fresh bash: this spec's own Include already set the load guards.
+  Describe 'Given: the lib is sourced by a caller'
+    lib_dir="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-validate-config-inputs/scripts/_libs"
+    lib_path="${lib_dir}/validate-config-inputs.lib.sh"
+
+    Describe 'When: the caller has set SCRIPT_DIR'
+      Describe 'Then: [T-02-01] - the caller SCRIPT_DIR is kept and validation still works'
+        It '[Normal] T-VCI-VCV-35: SCRIPT_DIR=/caller/dir + "v1.2.3" + required → SCRIPT_DIR kept, exits 0 with no error'
+          When run bash -c 'SCRIPT_DIR=/caller/dir; . "$1"; printf "%s\n" "$SCRIPT_DIR"; validate_config_version "v1.2.3" "security-version" required' _ "$lib_path"
+          The status should equal 0
+          The stdout should equal "/caller/dir"
+          The stderr should equal ""
+        End
+
+        It '[Error] T-VCI-VCV-36: SCRIPT_DIR=/caller/dir + "main" + required → exits 1 with the symbol error (validate_symbol loaded)'
+          When run bash -c 'SCRIPT_DIR=/caller/dir; . "$1"; validate_config_version "main" "security-version" required' _ "$lib_path"
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "::error::security-version: invalid value 'main'. Expected: ^v[0-9]+\.[0-9]+\.[0-9]+\$"
+        End
+      End
+    End
+
+    Describe 'When: the caller has not set SCRIPT_DIR'
+      Describe 'Then: [T-02-02] - SCRIPT_DIR stays unset'
+        It '[Edge] T-VCI-VCV-37: SCRIPT_DIR unset + "v1.2.3" + required → SCRIPT_DIR still unset, exits 0 with no error'
+          When run bash -c 'unset SCRIPT_DIR; . "$1"; printf "%s\n" "${SCRIPT_DIR-unset}"; validate_config_version "v1.2.3" "security-version" required' _ "$lib_path"
+          The status should equal 0
+          The stdout should equal "unset"
+          The stderr should equal ""
+        End
+      End
+    End
+
+    Describe 'When: the lib is sourced by a bare filename from its own directory'
+      Describe 'Then: [T-02-03] - validation.lib.sh is still found and validation works'
+        It '[Edge] T-VCI-VCV-38: cd to the lib dir, source by bare filename + "v1.2.3" + required → exits 0 with no error'
+          When run bash -c 'cd "$1" && . validate-config-inputs.lib.sh && validate_config_version "v1.2.3" "security-version" required' _ "$lib_dir"
+          The status should equal 0
+          The stdout should equal ""
+          The stderr should equal ""
         End
       End
     End

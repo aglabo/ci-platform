@@ -7,14 +7,13 @@
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 # shellcheck shell=bash
+# shellcheck disable=SC1107
 
 set -euo pipefail
 
 # Directory of this script, resolved to an absolute path. dirname (not
 # ${BASH_SOURCE[0]%/*}) yields "." for a path without a slash, so running
 # `bash validate-config-inputs.sh` from this directory still finds _libs.
-# NOTE: the library reassigns the global SCRIPT_DIR when sourced; do not use
-# SCRIPT_DIR after the source line below.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=.github/actions/_ca-validate-config-inputs/scripts/_libs/validate-config-inputs.lib.sh
 # shellcheck disable=SC1091
