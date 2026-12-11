@@ -125,7 +125,6 @@
 ## ---------------------------------------------------------------
 ##   Allow settings/ignore
 
-
 # Allow settings
 !**/settings.json
 **/*.local.*
