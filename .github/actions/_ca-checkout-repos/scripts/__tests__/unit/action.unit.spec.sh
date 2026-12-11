@@ -502,16 +502,16 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
     End
 
     Describe 'When: the top-level inputs section is inspected'
-      Describe 'Then: [N-013-01:T-01-02] - inputs declares repo, version, path and version-required as optional inputs'
+      Describe 'Then: [N-013-01:T-01-02] - inputs declares repo as required and version, path and version-required as optional inputs'
         It '[Normal] T-CCR-ACT-04: inputs は path, repo, version, version-required の 4 つである'
           When call _act_input_names
           The output should equal "$_ACT_INPUT_NAMES"
         End
 
-        It '[Normal] T-CCR-ACT-05: どの input も required: false である'
+        It '[Normal] T-CCR-ACT-05: repo 以外の input は required: false である'
           When call _act_inputs_not_equal required false
           The status should be success
-          The output should be blank
+          The output should equal 'repo'
         End
 
         It '[Normal] T-CCR-ACT-06: どの input も空でない description を持つ'
@@ -541,10 +541,10 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
       End
 
-      Describe 'Then: [N-013-01:T-01-03] - repo, version and path default to an explicit empty string'
-        It '[Edge] T-CCR-ACT-11: repo の default の生テキストは "" である'
-          When call _act_input_raw_field repo default
-          The output should equal '""'
+      Describe 'Then: [N-013-01:T-01-03] - repo is required without a default; version and path default to an explicit empty string'
+        It '[Edge] T-CCR-ACT-11: repo は required: true で default を持たない'
+          When call _act_input_field repo required
+          The output should equal 'true'
         End
 
         It '[Edge] T-CCR-ACT-12: version の default の生テキストは "" である'

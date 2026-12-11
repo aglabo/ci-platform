@@ -16,8 +16,7 @@ description: |
 inputs:
   repo:
     description: "GitHub repository to check out, in owner/repo format"
-    required: false
-    default: ""
+    required: true
   version:
     description: "Version to check out: a v<X>.<Y>.<Z> tag (empty: default branch)"
     required: false
