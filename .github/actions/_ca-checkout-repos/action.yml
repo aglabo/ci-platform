@@ -1,0 +1,79 @@
+# src: ./.github/actions/_ca-checkout-repos/action.yml
+# @(#) : composite GitHub Action (internal): checkout any repository at an optional version
+#
+# @version : 0.1.0
+#
+# Copyright (c) 2026- aglabo <https://github.com/aglabo>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+name: "_ca-checkout-repos"
+description: |
+  Internal action: general-purpose checkout of any repository.
+  Checks out the repository at a v<X>.<Y>.<Z> tag, or at its default branch when no version is given.
+
+inputs:
+  repo:
+    description: "GitHub repository to check out, in owner/repo format"
+    required: false
+    default: ""
+  version:
+    description: "Version to check out: a v<X>.<Y>.<Z> tag (empty: default branch)"
+    required: false
+    default: ""
+  path:
+    description: "Directory to check out into: a workspace-relative path only"
+    required: false
+    default: ""
+  version-required:
+    description: 'Whether version must be given: "true" or "false"'
+    required: false
+    default: "false"
+
+outputs:
+  checked-out:
+    description: "Result of the checkout, reported by the report step"
+    value: ${{ steps.report.outputs.checked-out }}
+
+runs:
+  using: composite
+  steps:
+    # Validate the inputs first; they reach the script only through env.
+    - name: validate-inputs
+      id: validate-inputs
+      shell: bash
+      env:
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_VERSION_REQUIRED: ${{ inputs.version-required }}
+      run: bash "${GITHUB_ACTION_PATH}/scripts/validate-inputs.sh"
+
+    # Check out the repository: shallow (fetch-depth 1), no persisted
+    # credentials, no token; ref is the version as given (empty: default branch).
+    - name: checkout
+      id: checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ${{ inputs.repo }}
+        ref: ${{ inputs.version }}
+        path: ${{ inputs.path }}
+        fetch-depth: 1
+        persist-credentials: false
+
+    # Report the checkout as "<repo>@<version> / <path>" (path as given; an
+    # empty version, the default branch, is reported as "latest"): set the
+    # checked-out output and log it once; inputs arrive only through env.
+    - name: report
+      id: report
+      shell: bash
+      env:
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_PATH: ${{ inputs.path }}
+      run: |
+        tag="${INPUT_VERSION:-latest}"
+        checked_out="${INPUT_REPO}@${tag} / ${INPUT_PATH}"
+        printf 'checked-out=%s\n' "$checked_out" >> "$GITHUB_OUTPUT"
+        printf '%s\n' "$checked_out"
