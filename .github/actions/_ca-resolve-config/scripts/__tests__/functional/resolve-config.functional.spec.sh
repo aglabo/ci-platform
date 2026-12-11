@@ -47,6 +47,21 @@ _rcf_setup() {
 }
 
 ##
+# Switch GITHUB_WORKSPACE to a directory whose name contains spaces, under the
+# per-example temporary directory, with a config file in conf/a.yml and in
+# g.yml. Whitespace in the workspace root is allowed (only inputs are checked).
+# Needs _rcf_setup to have run. Sets: _RCF_WS. Exports: GITHUB_WORKSPACE.
+# @arg $1 name of the workspace directory (e.g. "my work")
+# @return 0 on success, 1 when a fixture step fails
+_rcf_use_spaced_ws() {
+  _RCF_WS="${_RCF_TMP}/$1"
+  mkdir -p "${_RCF_WS}/conf" || return 1
+  : >"${_RCF_WS}/conf/a.yml" || return 1
+  : >"${_RCF_WS}/g.yml" || return 1
+  export GITHUB_WORKSPACE="$_RCF_WS"
+}
+
+##
 # Remove the temporary directory and the exported variables.
 # @return 0 always
 _rcf_cleanup() {
@@ -204,6 +219,56 @@ source=local"
       When call _rcf_run
       The status should not equal 0
       The stderr should match pattern "::error::*"
+      The lines of stderr should equal 1
+      The contents of file "$_RCF_OUTPUT" should equal ""
+    End
+  End
+
+  Context 'When: GITHUB_WORKSPACE に空白を含む'
+    It '[Edge] T-RC-MAINRC-15: config-file は空白を含む完全なパス、source は source のみ'
+      _rcf_use_spaced_ws "my work"
+      export INPUT_CONFIG="conf/a.yml"
+      When call _rcf_run
+      The status should equal 0
+      The stdout should start with "::notice::"
+      The contents of file "$_RCF_OUTPUT" should equal "config-file=${_RCF_TMP}/my work/conf/a.yml
+source=input"
+    End
+
+    It '[Edge] T-RC-MAINRC-16: ::notice:: 行に空白を含む完全なパスが 1 行出る'
+      _rcf_use_spaced_ws "my work"
+      export INPUT_CONFIG="conf/a.yml"
+      When call _rcf_run
+      The status should equal 0
+      The stdout should equal "::notice::Using input config: ${_RCF_TMP}/my work/conf/a.yml"
+    End
+
+    It '[Edge] T-RC-MAINRC-17: global 由来でも空白を含む完全なパスと source=global'
+      _rcf_use_spaced_ws "my work"
+      export INPUT_GLOBAL_CONFIG="g.yml"
+      When call _rcf_run
+      The status should equal 0
+      The stdout should equal "::notice::Using global config: ${_RCF_TMP}/my work/g.yml"
+      The contents of file "$_RCF_OUTPUT" should equal "config-file=${_RCF_TMP}/my work/g.yml
+source=global"
+    End
+
+    It '[Edge] T-RC-MAINRC-18: 連続する空白もそのまま保持する'
+      _rcf_use_spaced_ws "a  b"
+      export INPUT_CONFIG="conf/a.yml"
+      When call _rcf_run
+      The status should equal 0
+      The stdout should equal "::notice::Using input config: ${_RCF_TMP}/a  b/conf/a.yml"
+      The contents of file "$_RCF_OUTPUT" should equal "config-file=${_RCF_TMP}/a  b/conf/a.yml
+source=input"
+    End
+
+    It '[Error] T-RC-MAINRC-19: 設定ファイルが無いとエラーで何も書かない'
+      _rcf_use_spaced_ws "my work"
+      export INPUT_CONFIG="missing.yml"
+      When call _rcf_run
+      The status should not equal 0
+      The stderr should start with "::error::"
       The lines of stderr should equal 1
       The contents of file "$_RCF_OUTPUT" should equal ""
     End
