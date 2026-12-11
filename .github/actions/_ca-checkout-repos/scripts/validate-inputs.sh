@@ -8,13 +8,13 @@
 # https://opensource.org/licenses/MIT
 
 # shellcheck shell=bash
-# shellcheck disable=SC1107
 
 set -euo pipefail
 
 # Directory of this script, resolved to an absolute path (see checkout-info.sh).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# validate-config-inputs.sh, resolved from this script's own directory.
+# validate-config-inputs.sh, resolved before sourcing the library: sourced
+# libraries may reassign globals such as SCRIPT_DIR.
 _CCR_VALIDATE_CONFIG_INPUTS="${SCRIPT_DIR}/../../_ca-validate-config-inputs/scripts/validate-config-inputs.sh"
 # shellcheck source=.github/actions/_ca-checkout-repos/scripts/_libs/validate-inputs.lib.sh
 # shellcheck disable=SC1091

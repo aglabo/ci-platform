@@ -37,6 +37,12 @@ expected_whitespace_rejection() {
   printf "::error::path: must not contain whitespace (got: '%s')" "$1"
 }
 
+# expected_outside_rejection <value>: the one ::error:: line validate_path
+# prints on stderr when <value> resolves outside the root (e.g. through a symlink)
+expected_outside_rejection() {
+  printf "::error::path: must not resolve outside the root (got: '%s')" "$1"
+}
+
 # ─── Tests
 
 Describe 'T-CCR-RVM: resolve_version_mode'
@@ -136,8 +142,11 @@ Describe 'T-CCR-RVM: resolve_version_mode'
 End
 
 Describe 'T-CCR-VCP: validate_checkout_path'
-  setup_root() { _ROOT="$(mktemp -d)"; }
-  cleanup_root() { rm -rf -- "$_ROOT"; }
+  setup_root() {
+    _ROOT="$(mktemp -d)"
+    _OUTSIDE="$(mktemp -d)"
+  }
+  cleanup_root() { rm -rf -- "$_ROOT" "$_OUTSIDE"; }
   BeforeEach 'setup_root'
   AfterEach 'cleanup_root'
 
@@ -238,6 +247,49 @@ Describe 'T-CCR-VCP: validate_checkout_path'
           The status should equal 1
           The stdout should equal ""
           The stderr should equal "$(expected_whitespace_rejection $'configs/a\tb')"
+        End
+      End
+    End
+  End
+
+  Describe 'Given: a relative path through a symlink in the root that points outside the root'
+    link_outside() { ln -s "$_OUTSIDE" "$_ROOT/link"; }
+    BeforeEach 'link_outside'
+
+    Describe 'When: validate_checkout_path is called'
+      Describe 'Then: [T-01-01] - the path is rejected with the one ::error:: line from validate_path'
+        It '[Error] T-CCR-VCP-13: "link" (symlink to a directory outside the root) → exits 1 with one ::error:: line'
+          When call validate_checkout_path "link" "$_ROOT"
+          The status should equal 1
+          The stdout should equal ""
+          The stderr should equal "$(expected_outside_rejection "link")"
+        End
+      End
+    End
+  End
+
+  Describe 'Given: a relative boundary value that the shared validate_path accepts'
+    Describe 'When: validate_checkout_path is called'
+      Describe 'Then: [T-01-02] - the path is accepted silently'
+        It '[Edge] T-CCR-VCP-14: "configs/a..b" (".." only inside a segment) → exits 0 with no output'
+          When call validate_checkout_path "configs/a..b" "$_ROOT"
+          The status should equal 0
+          The stdout should equal ""
+          The stderr should equal ""
+        End
+
+        It '[Edge] T-CCR-VCP-15: "configs/not-yet" (does not exist yet) → exits 0 with no output'
+          When call validate_checkout_path "configs/not-yet" "$_ROOT"
+          The status should equal 0
+          The stdout should equal ""
+          The stderr should equal ""
+        End
+
+        It '[Edge] T-CCR-VCP-16: "./configs/x" ("./" prefix) → exits 0 with no output'
+          When call validate_checkout_path "./configs/x" "$_ROOT"
+          The status should equal 0
+          The stdout should equal ""
+          The stderr should equal ""
         End
       End
     End
