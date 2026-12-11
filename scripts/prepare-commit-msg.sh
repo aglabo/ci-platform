@@ -370,7 +370,7 @@ generate_commit_message() {
   # Extract the commit message from AI response
   # Skip context output and extract only the message between markers
   local after_diff
-  if grep -q "^===== END DIFF =====$" <<<"$full_output"; then
+  if grep -q "^===== END DIFF =====$" <<< "$full_output"; then
     after_diff=$(echo "$full_output" | sed -n '/^===== END DIFF =====$/,$p' | sed '1d')
   else
     after_diff="$full_output"
@@ -381,7 +381,7 @@ generate_commit_message() {
   # Format 1: Try extracting from standard markers (traditional format)
   # Also handles backtick-wrapped markers: `=== commit header ===`
   # shellcheck disable=SC2016
-  if grep -qE '^`?=== commit header ===`?' <<<"$after_diff"; then
+  if grep -qE '^`?=== commit header ===`?' <<< "$after_diff"; then
     # shellcheck disable=SC2016
     extracted_msg=$(echo "$after_diff" \
       | sed -n '/^`\?=== commit header ===`\?/,/^`\?=== commit footer ===`\?/p' \
@@ -390,7 +390,7 @@ generate_commit_message() {
 
   # Format 2: If not found, try markdown code blocks (```text, ```yaml, or plain ```)
   # shellcheck disable=SC2016
-  if [[ -z $extracted_msg ]] && grep -qE '^```(text|yaml)?$' <<<"$after_diff"; then
+  if [[ -z $extracted_msg ]] && grep -qE '^```(text|yaml)?$' <<< "$after_diff"; then
     extracted_msg=$(echo "$after_diff" \
       | sed -nE '/^```(text|yaml)?$/,/^```$/p' \
       | sed '1d;$d')
