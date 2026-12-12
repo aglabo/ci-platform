@@ -1,0 +1,56 @@
+# src: ./.github/actions/ca-checkout-configs/action.yml
+# @(#) : composite GitHub Action: checkout global-configs (latest) and security-configs (pinned version)
+#
+# @version : 0.1.0
+#
+# Copyright (c) 2026- aglabo <https://github.com/aglabo>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+name: "checkout-configs"
+description: |
+  Check out a config repository (default: aglabo/global-configs) twice:
+  the latest (default branch) into configs/global-configs, and
+  a pinned v<X>.<Y>.<Z> tag into configs/security-configs.
+  Works with contents: read only.
+
+inputs:
+  repo:
+    description: "Config repository to check out, in owner/repo format"
+    required: false
+    default: "aglabo/global-configs"
+  security-configs-version:
+    description: "Version (v<X>.<Y>.<Z> tag) of security-configs to check out into configs/security-configs"
+    required: false
+    default: "v0.0.1"
+
+outputs:
+  global-configs:
+    description: "Result of the global-configs (latest) checkout"
+    value: ${{ steps.global-configs.outputs.checked-out }}
+  security-configs:
+    description: "Result of the security-configs (versioned) checkout"
+    value: ${{ steps.security-configs.outputs.checked-out }}
+
+runs:
+  using: composite
+  steps:
+    # latest: an empty version checks out the default branch
+    - name: global-configs
+      id: global-configs
+      uses: $/.github/actions/_ca-checkout-repos
+      with:
+        repo: ${{ inputs.repo }}
+        version: ""
+        path: configs/global-configs
+
+    # versioned: the version is required and must be a v<X>.<Y>.<Z> tag
+    - name: security-configs
+      id: security-configs
+      uses: $/.github/actions/_ca-checkout-repos
+      with:
+        repo: ${{ inputs.repo }}
+        version: ${{ inputs.security-configs-version }}
+        version-required: "true"
+        path: configs/security-configs
