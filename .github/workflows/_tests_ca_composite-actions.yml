@@ -322,6 +322,108 @@ jobs:
 
           exit "${_failed}"
 
+  # system test: run ca-checkout-configs for real on GitHub Actions with contents: read
+  # only. It checks out global-configs (latest) into configs/global-configs and
+  # security-configs (default v0.0.1) into configs/security-configs, via the
+  # internal _ca-checkout-repos called as $/.github/actions/_ca-checkout-repos.
+  test-checkout-configs:
+    name: Test ca-checkout-configs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - setup-foundation
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        id: checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test ca-checkout-configs (defaults)
+        id: test-checkout-configs
+        if: steps.checkout.outcome == 'success'
+        uses: $/.github/actions/ca-checkout-configs
+
+      - name: Verify checkouts and outputs
+        id: verify-checkouts
+        if: steps.test-checkout-configs.outcome == 'success'
+        env:
+          OUT_GLOBAL: ${{ steps.test-checkout-configs.outputs.global-configs }}
+          OUT_SECURITY: ${{ steps.test-checkout-configs.outputs.security-configs }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          for _dir in configs/global-configs configs/security-configs; do
+            _inside=$(git -C "${_dir}" rev-parse --is-inside-work-tree 2>/dev/null) || _inside=""
+            _expect "git checkout ${_dir}" "${_inside}" "true"
+          done
+
+          # fetch-depth 1 leaves no local tags, and v0.0.1 is an annotated tag:
+          # resolve the peeled commit (^{}) remotely
+          _expected=$(git ls-remote https://github.com/aglabo/global-configs "refs/tags/v0.0.1^{}" | cut -f1)
+          _actual=$(git -C configs/security-configs rev-parse HEAD)
+          _expect "security-configs HEAD" "${_actual}" "${_expected}"
+
+          _expect "global-configs output" "${OUT_GLOBAL}" "aglabo/global-configs@latest / configs/global-configs"
+          _expect "security-configs output" "${OUT_SECURITY}" "aglabo/global-configs@v0.0.1 / configs/security-configs"
+
+          exit "${_failed}"
+
+      # invalid versions -> ca-checkout-configs must fail (one invalid input per call)
+      # malformed: not a v<X>.<Y>.<Z> tag, rejected by input validation
+      - name: Test ca-checkout-configs (version=malformed)
+        id: test-malformed-version
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/ca-checkout-configs
+        with:
+          security-configs-version: not-a-version
+
+      # well-formed but nonexistent tag: passes validation, the checkout itself fails
+      - name: Test ca-checkout-configs (version=nonexistent)
+        id: test-nonexistent-version
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/ca-checkout-configs
+        with:
+          security-configs-version: v999.999.999
+
+      - name: Verify invalid versions
+        id: verify-invalid-versions
+        if: steps.checkout.outcome == 'success'
+        env:
+          OUTCOME_MALFORMED: ${{ steps.test-malformed-version.outcome }}
+          OUTCOME_NONEXISTENT: ${{ steps.test-nonexistent-version.outcome }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          _expect "version=malformed/outcome" "${OUTCOME_MALFORMED}" "failure"
+          _expect "version=nonexistent/outcome" "${OUTCOME_NONEXISTENT}" "failure"
+
+          exit "${_failed}"
+
   test-get-changed-files:
     name: Test ca-get-changed-files
     runs-on: ubuntu-latest
@@ -884,6 +986,7 @@ jobs:
       - test-setup-repo
       - test-setup-repo-explicit-versions
       - test-checkout-repos
+      - test-checkout-configs
       - test-get-changed-files
       - test-resolve-sha
       - test-resolve-config
@@ -897,6 +1000,7 @@ jobs:
           RESULT_SETUP_TOOL: ${{ needs.test-setup-tool.result }}
           RESULT_SETUP_REPO: ${{ needs.test-setup-repo.result }}
           RESULT_SETUP_REPO_EXPLICIT: ${{ needs.test-setup-repo-explicit-versions.result }}
+          RESULT_CHECKOUT_CONFIGS: ${{ needs.test-checkout-configs.result }}
           RESULT_GET_CHANGED_FILES: ${{ needs.test-get-changed-files.result }}
           RESULT_RESOLVE_SHA: ${{ needs.test-resolve-sha.result }}
           RESULT_RESOLVE_CONFIG: ${{ needs.test-resolve-config.result }}
@@ -917,6 +1021,7 @@ jobs:
             echo "| test-setup-tool         | $(_status "${RESULT_SETUP_TOOL}") |"
             echo "| test-setup-repo         | $(_status "${RESULT_SETUP_REPO}") |"
             echo "| test-setup-repo-explicit-versions | $(_status "${RESULT_SETUP_REPO_EXPLICIT}") |"
+            echo "| test-checkout-configs | $(_status "${RESULT_CHECKOUT_CONFIGS}") |"
             echo "| test-get-changed-files  | $(_status "${RESULT_GET_CHANGED_FILES}") |"
             echo "| test-resolve-sha        | $(_status "${RESULT_RESOLVE_SHA}") |"
             echo "| test-resolve-config     | $(_status "${RESULT_RESOLVE_CONFIG}") |"
@@ -927,6 +1032,7 @@ jobs:
           [ "${RESULT_SETUP_TOOL}" = "success" ] || _failed=1
           [ "${RESULT_SETUP_REPO}" = "success" ] || _failed=1
           [ "${RESULT_SETUP_REPO_EXPLICIT}" = "success" ] || _failed=1
+          [ "${RESULT_CHECKOUT_CONFIGS}" = "success" ] || _failed=1
           [ "${RESULT_GET_CHANGED_FILES}" = "success" ] || _failed=1
           [ "${RESULT_RESOLVE_SHA}" = "success" ] || _failed=1
           [ "${RESULT_RESOLVE_CONFIG}" = "success" ] || _failed=1
