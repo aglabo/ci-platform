@@ -17,7 +17,7 @@ tags:
 ## リファレンス
 
 このページでは、`ru-lint-documents` ワークフローの入力パラメーター・動作・制約事項を説明します。
-`ru-lint-documents` はトリガーイベントで変更された Markdown ファイルを取得し、textlint と markdownlint で検証します。
+`ru-lint-documents` はトリガーイベントで変更された Markdown ファイルを取得し、textlint、markdownlint、cspell で検証します。
 
 ---
 
@@ -37,13 +37,14 @@ jobs:
 
 ## 入力パラメーター
 
-| パラメーター          | 型     | 必須   | デフォルト                                 | 説明                                                                   |
-| --------------------- | ------ | ------ | ------------------------------------------ | ---------------------------------------------------------------------- |
-| `pattern`             | string | いいえ | `**/*.md` と `**/*.mdx`                    | 検証対象の glob パターン (1 行に 1 つ、`!` で除外)                     |
-| `commit-count`        | string | いいえ | `1`                                        | push / pull_request 以外のイベントで比較するコミット数 (`HEAD~N`)      |
-| `doc-tools-version`   | string | いいえ | `v0.3.0`                                   | textlint と markdownlint を提供する `aglabo/agla-doc-tools` の Git ref |
-| `textlint-config`     | string | いいえ | `./global/configs/textlintrc.yaml`         | textlint の設定ファイルのパス                                          |
-| `markdownlint-config` | string | いいえ | `./global/configs/.markdownlint-cli2.yaml` | markdownlint-cli2 の設定ファイルのパス                                 |
+| パラメーター          | 型     | 必須   | デフォルト              | 説明                                                              |
+| --------------------- | ------ | ------ | ----------------------- | ----------------------------------------------------------------- |
+| `pattern`             | string | いいえ | `**/*.md` と `**/*.mdx` | 検証対象の glob パターン (1 行に 1 つ、`!` で除外)                |
+| `commit-count`        | string | いいえ | `1`                     | push / pull_request 以外のイベントで比較するコミット数 (`HEAD~N`) |
+| `doc-tools-version`   | string | いいえ | `v0.3.1`                | lint ツールを提供する `aglabo/agla-doc-tools` の Git ref          |
+| `textlint-config`     | string | いいえ | (空)                    | textlint の設定ファイルのパス                                     |
+| `markdownlint-config` | string | いいえ | (空)                    | markdownlint-cli2 の設定ファイルのパス                            |
+| `cspell-config`       | string | いいえ | (空)                    | cspell の設定ファイルのパス                                       |
 
 ### `pattern`
 
@@ -73,18 +74,25 @@ with:
 
 ### `doc-tools-version`
 
-textlint と markdownlint を提供する [aglabo/agla-doc-tools](https://github.com/aglabo/agla-doc-tools) の Git ref を指定します。
+textlint、markdownlint、cspell を提供する [aglabo/agla-doc-tools](https://github.com/aglabo/agla-doc-tools) の Git ref を指定します。
 再現性のため、固定タグまたは SHA を推奨します。
 
 ```yaml
 with:
-  doc-tools-version: v0.3.0
+  doc-tools-version: v0.3.1
 ```
 
-### `textlint-config` / `markdownlint-config`
+### `textlint-config` / `markdownlint-config` / `cspell-config`
 
-textlint と markdownlint-cli2 の設定ファイルのパスを指定します。
-既定では [aglabo/global-configs](https://github.com/aglabo/global-configs) を `global/configs` に checkout し、その中の設定を使用します。
+textlint、markdownlint-cli2、cspell の設定ファイルのパスを指定します。
+省略した場合は、呼び出し元リポジトリの次の設定を使用します。
+
+- textlint: `configs/textlintrc.yaml`
+- markdownlint: `configs/.markdownlint-cli2.yaml`
+- cspell: `.vscode/cspell.json`
+
+そのファイルがない場合は、[aglabo/global-configs](https://github.com/aglabo/global-configs) の最新版を使用します。
+最新版は `ca-checkout-configs` アクションが `configs/global-configs` に checkout します。
 
 ```yaml
 with:
@@ -92,11 +100,17 @@ with:
   markdownlint-config: ./.markdownlint-cli2.yaml
 ```
 
+補足:
+
+- `global/configs/` は checkout されなくなりました。`global/configs/...` を指定している場合は、指定を外すか `configs/global-configs/...` に変更してください。
+- cspell の設定は `global-configs/` から `configs/global-configs/` に移りました。`cspell-config` の指定と、リポジトリルートからの相対 import は書き換えが必要です。
+- `XDG_CONFIG_HOME` は `<workspace>/configs` です。`${env:XDG_CONFIG_HOME}/global-configs/` 経由の import はそのまま使えます。
+
 ---
 
 ## 動作
 
-3 つのジョブで構成されます。`qa-textlint` と `qa-markdownlint` は `get-changed-files` の完了後に並列で実行されます。
+4 つのジョブで構成されます。`qa-textlint`、`qa-markdownlint`、`qa-cspell` は `get-changed-files` の完了後に並列で実行されます。
 各ジョブ内のステップは、前のステップが成功した場合のみ実行されます。
 
 ### `get-changed-files` (`ubuntu-slim`、10 分)
@@ -105,14 +119,14 @@ with:
 2. [validate-environment](./10-validate-environment.ja.mdx) でランナー環境を検証します。
 3. [get-changed-files](./30-get-changed-files.ja.mdx) で変更ファイルを取得し、`pattern` で絞り込みます。
 
-### `qa-textlint` / `qa-markdownlint` (`ubuntu-latest`、15 分)
+### `qa-textlint` / `qa-markdownlint` / `qa-cspell` (`ubuntu-latest`、15 分)
 
-変更ファイルが 0 件の場合、両ジョブはスキップされます。
+変更ファイルが 0 件の場合、3 つのジョブはスキップされます。
 
 1. 呼び出し元リポジトリを checkout します (`persist-credentials: false`)。
 2. [validate-environment](./10-validate-environment.ja.mdx) でランナー環境を検証します。
 3. [setup-repo](./21-setup-repo.ja.mdx) で `aglabo/agla-doc-tools` を `./.tools/agla-doc-tools` にセットアップします。
-4. `aglabo/global-configs` を `global/configs` に checkout します。
+4. `ca-checkout-configs` で `aglabo/global-configs` を checkout します。
 5. 変更ファイルに対して lint を実行し、結果を `.github/report/` に保存します。
 6. lint が失敗した場合は、レポートを artifact としてアップロードします (保持期間 30 日)。
 
@@ -120,10 +134,11 @@ with:
 | ----------------- | ------------------------------------------------------------ | --------------------- |
 | `qa-textlint`     | `textlint --config <textlint-config> --ignore-path <ignore>` | `textlint-report`     |
 | `qa-markdownlint` | `markdownlint --config <markdownlint-config>`                | `markdownlint-report` |
+| `qa-cspell`       | `cspell lint --config <cspell-config>`                       | `cspell-report`       |
 
 ### textlint の除外ファイル
 
-呼び出し元リポジトリのルートに `.textlintignore` がある場合はそれを使用し、ない場合は `global/configs/.textlintignore` を使用します。
+呼び出し元リポジトリのルートに `.textlintignore` がある場合はそれを使用し、ない場合は `configs/global-configs/.textlintignore` を使用します。
 
 ## 必要な権限
 
@@ -135,14 +150,14 @@ with:
 
 ## 制約事項
 
-| 制約         | 内容                                                               |
-| ------------ | ------------------------------------------------------------------ |
-| OS           | Linux ランナー専用 (`ubuntu-slim` / `ubuntu-latest`)               |
-| 検証対象     | トリガーイベントで変更され、`pattern` に一致したファイルのみ       |
-| 変更なし     | 対象ファイルが 0 件の場合、lint ジョブはスキップされる (成功扱い)  |
-| ツール       | `aglabo/agla-doc-tools` の textlint・markdownlint を使用する       |
-| 設定ファイル | `aglabo/global-configs` は設定パスの値にかかわらず checkout される |
-| レポート     | 失敗時のみアップロードされる                                       |
+| 制約         | 内容                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| OS           | Linux ランナー専用 (`ubuntu-slim` / `ubuntu-latest`)                 |
+| 検証対象     | トリガーイベントで変更され、`pattern` に一致したファイルのみ         |
+| 変更なし     | 対象ファイルが 0 件の場合、lint ジョブはスキップされる (成功扱い)    |
+| ツール       | `aglabo/agla-doc-tools` の textlint・markdownlint・cspell を使用する |
+| 設定ファイル | `aglabo/global-configs` は設定パスの値にかかわらず checkout される   |
+| レポート     | 失敗時のみアップロードされる                                         |
 
 ---
 
