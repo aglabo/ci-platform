@@ -35,7 +35,10 @@ main() {
   local _result _path _source
   _result=$(resolve_config "${INPUT_CONFIG:-}" "${INPUT_LOCAL_CONFIG:-}" \
     "${INPUT_GLOBAL_CONFIG:-}") || return 1
-  read -r _path _source <<< "$_result"
+  # "<path> <source>": the source is one word, so split on the last space and
+  # keep any spaces inside the path.
+  _path="${_result% *}"
+  _source="${_result##* }"
   write_output "${GITHUB_OUTPUT:-}" config-file "$_path" || return 1
   write_output "${GITHUB_OUTPUT:-}" source "$_source" || return 1
   printf '::notice::Using %s config: %s\n' "$_source" "$_path"

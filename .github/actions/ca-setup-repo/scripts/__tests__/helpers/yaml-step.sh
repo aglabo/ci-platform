@@ -23,7 +23,8 @@
 # Every reader and mutant runs one shared gawk walker (_YS_WALK_AWK) and then
 # looks up what it needs in the walker's arrays in its own END block.
 #
-# Readers:  ys_step_value (step key), ys_step_env (env var), ys_step_run (run:)
+# Readers:  ys_step_value (step key), ys_step_has_key (step key exists, also
+#           with an empty value), ys_step_env (env var), ys_step_run (run:)
 # Mutants:  ys_mutant_add_key, ys_mutant_set_env, ys_mutant_del_env,
 #           ys_mutant_reindent (between ys_mutant_setup / ys_mutant_teardown)
 
@@ -129,6 +130,24 @@ _ys_lookup() {
 #   has that name
 ys_step_value() {
   _ys_lookup "$2" "$3" "$1"
+}
+
+##
+# Tell whether the runs step whose `name:` equals the given step name has the
+# given key, also when its value is empty (ys_step_value prints nothing both
+# for an absent key and for a bare `key:` line). Only the step's own keys
+# count, not nested ones (env:, with:, ...).
+# @arg $1 key — a plain step key (e.g. continue-on-error), matched literally; a dotted
+#   key such as env.VAR would reach the walker's nested paths
+# @arg $2 name — step name (e.g. checkout-info)
+# @arg $3 yml — path of the YAML file
+# @return 0 when the step has the key, 1 when it has not, the file does not
+#   exist, or not exactly one step has that name
+ys_step_has_key() {
+  [ -f "$3" ] || return 1
+  gawk -v want="$2" -v key="$1" -e "$_YS_WALK_AWK" -e '
+    END { s = ys_step(want); exit !(s && ((s, key) in at)) }
+  ' "$3"
 }
 
 ##

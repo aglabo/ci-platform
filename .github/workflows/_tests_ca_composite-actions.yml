@@ -150,6 +150,178 @@ jobs:
           _expected=$(node -p 'require("./package.json").packageManager.replace(/^pnpm@/, "").split("+")[0]')
           [[ "${_pnpm}" == "${_expected}" ]] || { echo "unexpected pnpm version: ${_pnpm} (expected: ${_expected})" >&2; exit 1; }
 
+  # system test: run _ca-checkout-repos for real on GitHub Actions and confirm it can check out
+  # the real aglabo/global-configs with contents: read only (version pinned to v0.0.1,
+  # checked out into configs/security-configs; then an empty version, the default
+  # branch, checked out into configs/global-configs).
+  # Which input reaches which checkout ref (the wiring) is checked statically by
+  # .github/actions/_ca-checkout-repos/scripts/__tests__/unit/action.unit.spec.sh
+  test-checkout-repos:
+    name: Test _ca-checkout-repos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - setup-foundation
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        id: checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test _ca-checkout-repos (version=v0.0.1)
+        id: test-checkout-repos
+        if: steps.checkout.outcome == 'success'
+        uses: $/.github/actions/_ca-checkout-repos
+        with:
+          repo: aglabo/global-configs
+          version: v0.0.1
+          version-required: "true"
+          path: configs/security-configs
+
+      - name: Verify checkouts
+        id: verify-checkouts
+        if: steps.test-checkout-repos.outcome == 'success'
+        run: |
+          _dir="configs/security-configs"
+          _inside=$(git -C "${_dir}" rev-parse --is-inside-work-tree 2>/dev/null) || _inside=""
+          if [[ "${_inside}" != "true" ]]; then
+            echo "not a git checkout: ${_dir}" >&2
+            exit 1
+          fi
+          echo "git checkout found: ${_dir}"
+
+      - name: Verify security-configs HEAD
+        id: verify-security-head
+        if: steps.verify-checkouts.outcome == 'success'
+        env:
+          SECURITY_VERSION: v0.0.1
+        run: |
+          # fetch-depth 1 leaves no local tags, and v0.0.1 is an annotated tag:
+          # resolve the peeled commit (^{}) remotely instead of the tag object id
+          _expected=$(git ls-remote https://github.com/aglabo/global-configs "refs/tags/${SECURITY_VERSION}^{}" | cut -f1)
+          if [[ -z "${_expected}" ]]; then
+            echo "cannot resolve commit for tag: ${SECURITY_VERSION}" >&2
+            exit 1
+          fi
+          _actual=$(git -C configs/security-configs rev-parse HEAD)
+          echo "expected: ${_expected}"
+          echo "actual:   ${_actual}"
+          if [[ "${_actual}" != "${_expected}" ]]; then
+            echo "configs/security-configs HEAD does not match ${SECURITY_VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Verify checked-out output
+        id: verify-checked-out
+        if: steps.test-checkout-repos.outcome == 'success'
+        env:
+          CHECKED_OUT: ${{ steps.test-checkout-repos.outputs.checked-out }}
+        run: |
+          _expected="aglabo/global-configs@v0.0.1 / configs/security-configs"
+          if [[ "${CHECKED_OUT}" != "${_expected}" ]]; then
+            echo "::error::checked-out: expected '${_expected}', got: '${CHECKED_OUT}'"
+            exit 1
+          fi
+          echo "checked-out: ${CHECKED_OUT}"
+
+      - name: Test _ca-checkout-repos (version=latest)
+        id: test-checkout-repos-latest
+        if: steps.checkout.outcome == 'success'
+        uses: $/.github/actions/_ca-checkout-repos
+        with:
+          repo: aglabo/global-configs
+          # empty version: check out the default branch (reported as @latest)
+          version: ""
+          path: configs/global-configs
+
+      - name: Verify checkouts (version=latest)
+        id: verify-checkouts-latest
+        if: steps.test-checkout-repos-latest.outcome == 'success'
+        run: |
+          _dir="configs/global-configs"
+          _inside=$(git -C "${_dir}" rev-parse --is-inside-work-tree 2>/dev/null) || _inside=""
+          if [[ "${_inside}" != "true" ]]; then
+            echo "not a git checkout: ${_dir}" >&2
+            exit 1
+          fi
+          echo "git checkout found: ${_dir}"
+
+      - name: Verify checked-out output (version=latest)
+        id: verify-checked-out-latest
+        if: steps.test-checkout-repos-latest.outcome == 'success'
+        env:
+          CHECKED_OUT: ${{ steps.test-checkout-repos-latest.outputs.checked-out }}
+        run: |
+          _expected="aglabo/global-configs@latest / configs/global-configs"
+          if [[ "${CHECKED_OUT}" != "${_expected}" ]]; then
+            echo "::error::checked-out: expected '${_expected}', got: '${CHECKED_OUT}'"
+            exit 1
+          fi
+          echo "checked-out: ${CHECKED_OUT}"
+
+      # invalid inputs -> _ca-checkout-repos must fail (one invalid input per call)
+      # spaces-only, not "": with version-required "true" a blank version is rejected
+      - name: Test _ca-checkout-repos (version=spaces)
+        id: test-invalid-version
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/_ca-checkout-repos
+        with:
+          repo: aglabo/global-configs
+          version: "   "
+          version-required: "true"
+          path: configs/invalid-version
+
+      - name: Test _ca-checkout-repos (repo=global-configs)
+        id: test-invalid-repo
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/_ca-checkout-repos
+        with:
+          repo: global-configs
+          version: v0.0.1
+          version-required: "true"
+          path: configs/invalid-repo
+
+      - name: Test _ca-checkout-repos (path=../outside)
+        id: test-invalid-path
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/_ca-checkout-repos
+        with:
+          repo: aglabo/global-configs
+          version: v0.0.1
+          path: ../outside
+
+      - name: Verify invalid inputs
+        id: verify-invalid-inputs
+        if: steps.checkout.outcome == 'success'
+        env:
+          OUTCOME_INVALID_VERSION: ${{ steps.test-invalid-version.outcome }}
+          OUTCOME_INVALID_REPO: ${{ steps.test-invalid-repo.outcome }}
+          OUTCOME_INVALID_PATH: ${{ steps.test-invalid-path.outcome }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          _expect "version=spaces/outcome" "${OUTCOME_INVALID_VERSION}" "failure"
+          _expect "repo=global-configs/outcome" "${OUTCOME_INVALID_REPO}" "failure"
+          _expect "path=../outside/outcome" "${OUTCOME_INVALID_PATH}" "failure"
+
+          exit "${_failed}"
+
   test-get-changed-files:
     name: Test ca-get-changed-files
     runs-on: ubuntu-latest
@@ -711,6 +883,7 @@ jobs:
       - test-setup-tool
       - test-setup-repo
       - test-setup-repo-explicit-versions
+      - test-checkout-repos
       - test-get-changed-files
       - test-resolve-sha
       - test-resolve-config
