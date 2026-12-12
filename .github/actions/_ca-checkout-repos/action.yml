@@ -22,9 +22,8 @@ inputs:
     required: false
     default: ""
   path:
-    description: "Directory to check out into: a workspace-relative path only"
-    required: false
-    default: ""
+    description: "Directory to check out into: a workspace-relative path only (required, must not be empty)"
+    required: true
   version-required:
     description: 'Whether version must be given: "true" or "false"'
     required: false

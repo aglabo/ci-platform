@@ -8,6 +8,7 @@
 # https://opensource.org/licenses/MIT
 
 # shellcheck shell=bash
+# shellcheck disable=SC2016
 
 # Test suite for action.yml
 # Module: _ca-checkout-repos (test_scope CCR)
@@ -34,10 +35,8 @@ version-required"
 # The expected runs step names in file order; used by the step order case
 _ACT_STEP_NAMES='validate-inputs checkout report'
 # The expected value of the checked-out output
-# shellcheck disable=SC2016
 _ACT_CHECKED_OUT_VALUE='${{ steps.report.outputs.checked-out }}'
 # The only command of the validate-inputs step; inputs arrive only through env
-# shellcheck disable=SC2016
 _ACT_VALIDATE_RUN='bash "${GITHUB_ACTION_PATH}/scripts/validate-inputs.sh"'
 # The pinned uses: ref of the checkout step (actions/checkout v7.0.1, full SHA)
 _ACT_CHECKOUT_USES='actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -502,16 +501,16 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
     End
 
     Describe 'When: the top-level inputs section is inspected'
-      Describe 'Then: [N-013-01:T-01-02] - inputs declares repo as required and version, path and version-required as optional inputs'
+      Describe 'Then: [N-013-01:T-01-02] - inputs declares repo and path as required and version and version-required as optional inputs'
         It '[Normal] T-CCR-ACT-04: inputs は path, repo, version, version-required の 4 つである'
           When call _act_input_names
           The output should equal "$_ACT_INPUT_NAMES"
         End
 
-        It '[Normal] T-CCR-ACT-05: repo 以外の input は required: false である'
+        It '[Normal] T-CCR-ACT-05: repo と path 以外の input は required: false である'
           When call _act_inputs_not_equal required false
           The status should be success
-          The output should equal 'repo'
+          The output should equal "$(printf 'path\nrepo')"
         End
 
         It '[Normal] T-CCR-ACT-06: どの input も空でない description を持つ'
@@ -541,7 +540,7 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
       End
 
-      Describe 'Then: [N-013-01:T-01-03] - repo is required without a default; version and path default to an explicit empty string'
+      Describe 'Then: [N-013-01:T-01-03] - repo and path are required without a default; version defaults to an explicit empty string'
         It '[Edge] T-CCR-ACT-11: repo は required: true で default を持たない'
           When call _act_input_field repo required
           The output should equal 'true'
@@ -552,9 +551,14 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
           The output should equal '""'
         End
 
-        It '[Edge] T-CCR-ACT-13: path の default の生テキストは "" である'
+        It '[Edge] T-CCR-ACT-13: path は required: true で default を持たない'
+          When call _act_input_field path required
+          The output should equal 'true'
+        End
+
+        It '[Edge] T-CCR-ACT-13b: path は default を持たない'
           When call _act_input_raw_field path default
-          The output should equal '""'
+          The output should be blank
         End
       End
 
@@ -1002,7 +1006,7 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
     Describe 'When: the inputs section check runs against a broken copy'
       Describe 'Then: [N-013-06:T-01-01] - the input-set check no longer matches a copy with an input removed'
         It '[Error] T-CCR-ACT-65: path input を消したコピーは input 集合の検査と一致しない'
-          _mut=$(_act_mutant_copy '/^  path:$/,/^    default: ""$/d')
+          _mut=$(_act_mutant_copy '/^  path:$/,/^    required: true$/d')
           When call _act_input_names "$_mut"
           The status should be success
           The output should not equal "$_ACT_INPUT_NAMES"
