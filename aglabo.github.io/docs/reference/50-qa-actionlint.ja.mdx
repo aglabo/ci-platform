@@ -37,10 +37,10 @@ jobs:
 
 ## 入力パラメーター
 
-| パラメーター | 型     | 必須   | デフォルト                          | 説明                                      |
-| ------------ | ------ | ------ | ----------------------------------- | ----------------------------------------- |
-| `version`    | string | いいえ | `2.4.0`                             | インストールする jactionlint のバージョン |
-| `config`     | string | いいえ | `./global/configs/jactionlint.yaml` | jactionlint の設定ファイルのパス          |
+| パラメーター | 型     | 必須   | デフォルト | 説明                                      |
+| ------------ | ------ | ------ | ---------- | ----------------------------------------- |
+| `version`    | string | いいえ | `2.7.1`    | インストールする jactionlint のバージョン |
+| `config`     | string | いいえ | (空)       | jactionlint の設定ファイルのパス          |
 
 ### `version`
 
@@ -49,14 +49,15 @@ jactionlint は [setup-tool](./20-setup-tool.ja.mdx) で `jdx/jactionlint` の G
 
 ```yaml
 with:
-  version: "2.4.0"
+  version: "2.7.1"
 ```
 
 ### `config`
 
 jactionlint の設定ファイルのパスを指定します。
-既定では [aglabo/global-configs](https://github.com/aglabo/global-configs) を `global/configs` に checkout します。
-その中の `jactionlint.yaml` を使用します。
+省略した場合は、呼び出し元リポジトリの `configs/jactionlint.yaml` を使用します。
+そのファイルがない場合は、[aglabo/global-configs](https://github.com/aglabo/global-configs) の固定版タグ (`v0.0.1`) を使用します。
+固定版は `ca-checkout-configs` アクションが `configs/security-configs` に checkout します。
 
 ```yaml
 with:
@@ -66,6 +67,8 @@ with:
 補足:
 
 - 呼び出し元リポジトリ内のファイルを指定する場合は、リポジトリルートからの相対パスで指定します。
+- `global/configs/` は checkout されなくなりました。`config` に `global/configs/...` を指定している場合は、
+  指定を外すか `configs/security-configs/...` に変更してください。
 
 ---
 
@@ -77,7 +80,8 @@ with:
 1. 呼び出し元リポジトリを checkout します (`persist-credentials: false`)。
 2. [validate-environment](./10-validate-environment.ja.mdx) でランナー環境を検証します (`actions-type: read`)。
 3. [setup-tool](./20-setup-tool.ja.mdx) で jactionlint をインストールします。
-4. `aglabo/global-configs` を `global/configs` に checkout します。
+4. `ca-checkout-configs` で `aglabo/global-configs` を checkout します。
+   最新版は `configs/global-configs`、固定版は `configs/security-configs` に配置します。
 5. `jactionlint --config-file <config>` を実行し、結果を `.github/report/jactionlint-report.txt` に保存します。
 6. jactionlint が失敗した場合は、レポートを artifact `jactionlint-report` としてアップロードします (保持期間 30 日)。
 

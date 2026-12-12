@@ -1,6 +1,6 @@
 ---
 title: "Design Specification: Tool Workflows"
-version: 1.0.0
+version: 1.2.0
 based-on: requirements.md v1.0.0
 status: Draft
 ---
@@ -27,7 +27,7 @@ target-checkout -> env-validation -> tool-install -> config-checkout
 | `target-checkout` | 呼び出し元リポジトリを取得する。条件は付けない。                           |
 | `env-validation`  | `ca-validate-environment` を `actions-type: read` で実行する。             |
 | `tool-install`    | ツールを導入する。                                                         |
-| `config-checkout` | 設定リポジトリの既定ブランチを取得する。                                   |
+| `config-checkout` | `ca-checkout-configs` で設定リポジトリを取得する (§3.1 を参照)。           |
 | `resolve-config`  | `_ca-resolve-config` で設定ファイルを 1 つ決める。                         |
 | `prepare-report`  | `.github/report/` を作成する。                                             |
 | `lint-execute`    | ツールを実行し、出力をレポートに保存する。終了コードはツールのものを使う。 |
@@ -51,16 +51,21 @@ target-checkout -> env-validation -> tool-install -> config-checkout
 
 ### 3.1 Summary
 
-| ジョブ             | 導入方法               | 設定の入力            | ローカル候補                      | グローバル候補                           |
-| ------------------ | ---------------------- | --------------------- | --------------------------------- | ---------------------------------------- |
-| `qa-actionlint`    | `ca-setup-tool`        | `config`              | `configs/jactionlint.yaml`        | `global/configs/jactionlint.yaml`        |
-| `qa-ghalint`       | `ca-setup-tool`        | `config`              | `configs/ghalint.yaml`            | `global/configs/ghalint.yaml`            |
-| `qa-actions-lock`  | `gh extension install` | なし                  | なし                              | なし                                     |
-| `scan-betterleaks` | `ca-setup-tool`        | `config`              | `configs/betterleaks.toml`        | `global/configs/betterleaks.toml`        |
-| `scan-secretlint`  | `ca-run-secretlint`    | なし                  | なし                              | なし                                     |
-| `qa-textlint`      | `ca-setup-repo`        | `textlint-config`     | `configs/textlintrc.yaml`         | `global/configs/textlintrc.yaml`         |
-| `qa-markdownlint`  | `ca-setup-repo`        | `markdownlint-config` | `configs/.markdownlint-cli2.yaml` | `global/configs/.markdownlint-cli2.yaml` |
-| `qa-cspell`        | `ca-setup-repo`        | `cspell-config`       | `.vscode/cspell.json`             | `global-configs/cspell.config.json`      |
+| ジョブ             | 導入方法               | 設定の入力            | ローカル候補                      | グローバル候補                                   |
+| ------------------ | ---------------------- | --------------------- | --------------------------------- | ------------------------------------------------ |
+| `qa-actionlint`    | `ca-setup-tool`        | `config`              | `configs/jactionlint.yaml`        | `configs/security-configs/jactionlint.yaml`      |
+| `qa-ghalint`       | `ca-setup-tool`        | `config`              | `configs/ghalint.yaml`            | `configs/security-configs/ghalint.yaml`          |
+| `qa-actions-lock`  | `gh extension install` | なし                  | なし                              | なし                                             |
+| `scan-betterleaks` | `ca-setup-tool`        | `config`              | `configs/betterleaks.toml`        | `configs/security-configs/betterleaks.toml`      |
+| `scan-secretlint`  | `ca-run-secretlint`    | なし                  | なし                              | なし                                             |
+| `qa-textlint`      | `ca-setup-repo`        | `textlint-config`     | `configs/textlintrc.yaml`         | `configs/global-configs/textlintrc.yaml`         |
+| `qa-markdownlint`  | `ca-setup-repo`        | `markdownlint-config` | `configs/.markdownlint-cli2.yaml` | `configs/global-configs/.markdownlint-cli2.yaml` |
+| `qa-cspell`        | `ca-setup-repo`        | `cspell-config`       | `.vscode/cspell.json`             | `configs/global-configs/cspell.config.json`      |
+
+`config-checkout` は `ca-checkout-configs` を呼びます。
+既定ブランチは `configs/global-configs` に取得します。
+固定版タグ `v0.0.1` は `configs/security-configs` に取得します。
+セキュリティツール (jactionlint、ghalint、betterleaks) は固定版を、文書ツール (textlint、markdownlint、cspell) は最新版を読みます。
 
 | ジョブ             | 実行内容                                             | レポート名            |
 | ------------------ | ---------------------------------------------------- | --------------------- |
@@ -88,7 +93,7 @@ target-checkout -> env-validation -> tool-install -> tool-version
 ### 3.3 scan-betterleaks
 
 - `target-checkout` に `fetch-depth` を渡します。
-- 設定リポジトリは `config-repo` 入力で指定します。
+- 設定リポジトリは `config-repo` 入力で指定します。指定したリポジトリには `v0.0.1` タグが必要です。
 - 実行ステップ `scan-execute` は終了コードを出力 `status` に書き、同じ値で終了します。
 - アップロードのステップ ID は `upload-report` です。条件は `failure() && steps.scan-execute.outputs.status != '0'` です。
 
@@ -103,8 +108,8 @@ target-checkout -> env-validation -> tool-install -> tool-version
 - `get-changed-files` は全履歴を取得し、`ca-get-changed-files` で `files` と `count` を出力します。
 - lint ジョブは `get-changed-files` を `needs` にし、`count` が `'0'` の場合はスキップします。
 - 対象ファイルは環境変数から `mapfile` で配列に読み込みます。
-- textlint は `.textlintignore` がなければ `global/configs/.textlintignore` を使います。
-- cspell は設定リポジトリを `global-configs` に取得し、`XDG_CONFIG_HOME` にワークスペースを指定します。
+- textlint は `.textlintignore` がなければ `configs/global-configs/.textlintignore` を使います。
+- cspell は `XDG_CONFIG_HOME` に `<workspace>/configs` を指定し、`configs/global-configs` を参照します。
 
 ## 4. Non-Goals
 
@@ -128,6 +133,8 @@ target-checkout -> env-validation -> tool-install -> tool-version
 
 ## 6. Change History
 
-| Date       | Version | Description                                                                                      |
-| ---------- | ------- | ------------------------------------------------------------------------------------------------ |
-| 2026-12-01 | 1.0.0   | Consolidate actionlint, actions-lock, betterleaks, ghalint, lint-documents, secretlint documents |
+| Date       | Version | Description                                                                                                          |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | 1.0.0   | Consolidate actionlint, actions-lock, betterleaks, ghalint, lint-documents, secretlint documents                     |
+| 2026-12-12 | 1.1.0   | qa-ghalint reads its global config from the pinned security-configs via ca-checkout-configs                          |
+| 2026-12-13 | 1.2.0   | All tool workflows use ca-checkout-configs: security tools read security-configs, document tools read global-configs |
