@@ -1,20 +1,63 @@
 ---
 title: "ci-platform Change Log"
-version: "0.9.3"
-date: 2026-12-07
+version: "0.9.4"
+date: 2026-12-12
 tags:
   - release
   - reusable-workflows
   - ci-platform
 summary: >
-  v0.9.3 fixes ca-run-secretlint to use the latest pnpm when package.json is missing
-  and documents the -pre tag and relock steps in the release procedure.
+  v0.9.4 unifies the tool config checkout of the reusable workflows with
+  ca-checkout-configs and adds bump-version.sh and an argument parser library.
 ---
 
 <!-- textlint-disable
   ja-technical-writing/sentence-length,
   ja-technical-writing/max-comma
   -->
+
+## 0.9.4 - 2026-12-12
+
+### Overview
+
+This release unifies how the reusable workflows check out their tool
+configurations, using `ca-checkout-configs`. It also adds `bump-version.sh` and a
+declarative argument parser library.
+
+### Added
+
+#### Scripts
+
+- `bump-version.sh`: Added a script that sets the version in `package.json` and in
+  the `# @version` header comments of the composite actions and reusable
+  workflows. It accepts an `X.Y.Z` version and supports `--dry-run`.
+- `args.lib.sh`: Added a declarative argument parser library with `-h`/`--help`,
+  `--name value`, and `--name=value` support.
+
+### Changed
+
+#### Reusable Workflows
+
+- `ru-qa-actionlint.yml`, `ru-qa-ghalint.yml`, and `ru-scan-secrets.yml`: Changed
+  to check out the jactionlint, ghalint, and betterleaks configurations from the
+  pinned `security-configs` repository via `ca-checkout-configs`, and updated the
+  config paths and input descriptions.
+- `ru-lint-documents.yml`: Changed to check out the textlint, markdownlint, and
+  cspell configurations via `ca-checkout-configs`, and moved the config and ignore
+  paths to `configs/global-configs/`.
+- `ru-qa-actionlint.yml`: Updated the default jactionlint `version` from 2.7.0 to
+  2.7.1.
+- `ru-lint-documents.yml`: Updated the default `doc-tools-version` from v0.3.0 to
+  v0.3.1.
+- `ru-scan-secrets.yml`: A repository specified by `config-repo` now needs a
+  `v0.0.1` tag, from which the betterleaks config is read.
+
+#### Documentation
+
+- Developer guide, references, and specifications: Updated to describe the unified
+  config checkout and resolution.
+
+---
 
 ## 0.9.3 - 2026-12-07
 
