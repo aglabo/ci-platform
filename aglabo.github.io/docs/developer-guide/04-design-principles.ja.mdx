@@ -63,7 +63,7 @@ inputs:
   config:
     description: "設定ファイルのパス"
     required: false
-    default: "./global/configs/jactionlint.yaml"
+    default: ""
 ```
 
 **Validation パターン**: ステップの条件分岐には `outcome` を使用する。
@@ -85,7 +85,9 @@ inputs:
 ローカルで使うツール設定は `configs/` ディレクトリに置きます。
 jactionlint / ghalint / textlint / markdownlint の `runners/` ラッパーは `configs/` を優先します。
 `configs/` にない場合は `global-configs` の設定を使用します。
-CI の再利用可能ワークフローは、`aglabo/global-configs` の `global/configs/` を参照します。
+CI の再利用可能ワークフローは、`ca-checkout-configs` で `aglabo/global-configs` を checkout します。
+セキュリティツール (jactionlint / ghalint / betterleaks) は、固定版を置く `configs/security-configs/` を参照します。
+文書ツール (textlint / markdownlint / cspell) は、最新版を置く `configs/global-configs/` を参照します。
 
 | ファイル                         | 役割                             |
 | -------------------------------- | -------------------------------- |
