@@ -8,17 +8,17 @@
 
 title = "BetterLeaks config"
 
-minVersion = "v8.25.0" #  gitleaks min version
-betterleaksMinVersion = "v1.0.0"
+minVersion = "2.0.0" #  betterleaks min version
+
+# generated site output (not tracked in git) produces generic-api-key false positives
+# prefilter is a top-level key: keep it above [extend]
+prefilter = '''
+matchesAny(get(attributes, "path") ?? "", [
+  `aglabo\.github\.io/build/`,
+  `aglabo\.github\.io/\.docusaurus/`,
+])
+'''
 
 # use betterleaks built-in rules (a config without rules detects nothing)
 [extend]
 useDefault = true
-
-# generated site output (gitignored) produces generic-api-key false positives
-[[allowlists]]
-description = "Generated site output (not tracked in git)"
-paths = [
-  '''aglabo\.github\.io/build/''',
-  '''aglabo\.github\.io/\.docusaurus/''',
-]
