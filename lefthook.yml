@@ -14,8 +14,9 @@ assert_lefthook_installed: true
 pre-commit:
   parallel: true
   commands:
-    #betterleaks:
-    #  run: bash runners/run-betterleaks.sh --staged
+    betterleaks:
+      run: bash runners/run-betterleaks.sh --staged
+
     secretlint:
       # --no-gitignore: also scan ignored files added by `git add -f`
       # --no-glob: treat names such as `[id].ts` as literal paths
@@ -48,8 +49,9 @@ pre-push:
     # (--no-verify, merge, rebase, cherry-pick) and secrets removed later.
     # `{all_files}` keeps lefthook from skipping a push with no net file change.
     # The runner ignores the file paths in this mode.
-    #betterleaks:
-    #  run: bash runners/run-betterleaks.sh --outgoing "{1}" {all_files}
+    betterleaks:
+      run: bash runners/run-betterleaks.sh --outgoing "{1}" {all_files}
+
     actionslock:
       glob:
         - ".github/workflows/*.{yml,yaml}"
@@ -61,9 +63,10 @@ pre-push:
 prepare-commit-msg:
   piped: true
   commands:
-    #betterleaks:
-    #  priority: 1
-    #  run: bash runners/run-betterleaks.sh --staged
+    betterleaks:
+      priority: 1
+      run: bash runners/run-betterleaks.sh --staged
+
     secretlint:
       priority: 2
       run: secretlint --no-gitignore --no-glob {staged_files}
