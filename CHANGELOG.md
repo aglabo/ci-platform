@@ -1,20 +1,52 @@
 ---
 title: "ci-platform Change Log"
-version: "0.9.4"
-date: 2026-12-12
+version: "0.10.0"
+date: 2026-12-19
 tags:
   - release
   - reusable-workflows
   - ci-platform
 summary: >
-  v0.9.4 unifies the tool config checkout of the reusable workflows with
-  ca-checkout-configs and adds bump-version.sh and an argument parser library.
+  v0.10.0 migrates from jactionlint to arbitre, upgrades betterleaks to v2,
+  and syncs the runner scripts from the template.
 ---
 
 <!-- textlint-disable
   ja-technical-writing/sentence-length,
   ja-technical-writing/max-comma
   -->
+
+## 0.10.0 - 2026-12-19
+
+### Overview
+
+This release migrates GitHub Actions linting from jactionlint to arbitre,
+upgrades betterleaks to v2, and syncs the runner scripts from the template.
+
+**Breaking change:** `ru-qa-actionlint.yml` now reads `arbitre.yaml`, and a
+`config-repo` for `ru-scan-secrets.yml` needs a `v0.0.2` tag with a betterleaks
+v2 config.
+
+### Changed
+
+#### Reusable Workflows
+
+- `ru-qa-actionlint.yml`: Migrated from jactionlint to arbitre v3.1.0. The config
+  file is now `arbitre.yaml` and the report artifact is `arbitre-report` (#267).
+- `ru-scan-secrets.yml`: Upgraded betterleaks to v2.0.3. It now scans merge
+  commits and redacts detected values. Configs in v1 format fail to load (#265).
+
+#### Development
+
+- Runners: Synced from the template. `run-actionlint.sh` runs arbitre, and all
+  lint and scan runners require a config file, exiting with 78 when none is found
+  (#268).
+- `run-betterleaks.sh`: Changed how staged changes (`--staged`) and outgoing
+  commits (`--outgoing`) are scanned (#268).
+- `lefthook.yml`: Enabled the betterleaks hooks in `pre-commit`, `pre-push`, and
+  `prepare-commit-msg` (#268).
+
+---
 
 ## 0.9.4 - 2026-12-12
 
