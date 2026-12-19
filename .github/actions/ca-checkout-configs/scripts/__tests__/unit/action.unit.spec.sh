@@ -230,9 +230,9 @@ Describe 'T-CGC-ACT: ca-checkout-configs/action.yml'
         The output should equal 'false'
       End
 
-      It '[Normal] T-CGC-ACT-05: security-configs-version の default の生テキストは "v0.0.1" である'
+      It '[Normal] T-CGC-ACT-05: security-configs-version の default の生テキストは "v0.0.2" である'
         When call _act_child_raw_field inputs security-configs-version default
-        The output should equal '"v0.0.1"'
+        The output should equal '"v0.0.2"'
       End
 
       It '[Normal] T-CGC-ACT-06: security-configs-version は空でない description を持つ'
@@ -352,11 +352,11 @@ Describe 'T-CGC-ACT: ca-checkout-configs/action.yml'
     AfterEach 'ys_mutant_teardown'
 
     Describe 'When: a check runs against a broken copy'
-      It '[Error] T-CGC-ACT-25: default を v0.0.2 に変えたコピーは default の検査と一致しない'
-        _mut=$(_act_mutant_copy 's/default: "v0.0.1"/default: "v0.0.2"/')
+      It '[Error] T-CGC-ACT-25: default を v0.0.1 に変えたコピーは default の検査と一致しない'
+        _mut=$(_act_mutant_copy 's/default: "v0.0.2"/default: "v0.0.1"/')
         When call _act_default_of "$_mut"
-        The output should not equal '"v0.0.1"'
-        The output should equal '"v0.0.2"'
+        The output should not equal '"v0.0.2"'
+        The output should equal '"v0.0.1"'
       End
 
       It '[Error] T-CGC-ACT-26: version-required を消したコピーは検査と一致しない'

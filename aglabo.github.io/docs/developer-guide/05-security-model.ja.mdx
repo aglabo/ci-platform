@@ -121,7 +121,7 @@ betterleaks が Git 履歴を、secretlint がファイルをスキャンし、�
 
 | ファイル                         | 内容                               | 変更禁止事項                       |
 | -------------------------------- | ---------------------------------- | ---------------------------------- |
-| `configs/betterleaks.toml`       | betterleaks のシークレット検出設定 | 除外設定 (allowlist) の追加        |
+| `configs/betterleaks.toml`       | betterleaks のシークレット検出設定 | 除外設定 (prefilter/filter) の追加 |
 | `configs/secretlint.config.yaml` | secretlint の認証情報検出設定      | 除外設定の追加・検出ルールの無効化 |
 
 **なぜ保護するか**:
@@ -138,7 +138,7 @@ betterleaks が Git 履歴を、secretlint がファイルをスキャンし、�
 **betterleaks への新しい検出ルール追加**:
 
 1. `configs/betterleaks.toml` に `[[rules]]` エントリを追加する
-2. ローカルで `betterleaks git . --config ./configs/betterleaks.toml --verbose` を実行して検証する
+2. ローカルで `betterleaks git . --config ./configs/betterleaks.toml --redact` を実行して検証する
 3. テスト用のサンプルデータで誤検知がないことを確認する
 
 **secretlint への新しい検出ルール追加**:
