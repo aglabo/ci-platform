@@ -56,7 +56,7 @@ Example: `aglabo/ci-platform/.github/actions/<action>@v0.9.0`
 | Workflow                                 | Description                                                  |
 | ---------------------------------------- | ------------------------------------------------------------ |
 | `ru-lint-documents.yml` (new in v0.6.0)  | Lints changed Markdown files with textlint and markdownlint  |
-| `ru-qa-actionlint.yml`                   | Lints GitHub Actions workflows with jactionlint              |
+| `ru-qa-actionlint.yml`                   | Lints GitHub Actions workflows with arbitre                  |
 | `ru-qa-actions-lock.yml` (new in v0.6.0) | Verifies the workflow action lockfile with `gh actions-lock` |
 | `ru-qa-ghalint.yml`                      | Lints GitHub Actions workflows with ghalint                  |
 | `ru-scan-secrets.yml`                    | Scans the repository for secrets with betterleaks/secretlint |

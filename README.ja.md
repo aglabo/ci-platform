@@ -55,7 +55,7 @@
 | ワークフロー                             | 説明                                                                 |
 | ---------------------------------------- | -------------------------------------------------------------------- |
 | `ru-lint-documents.yml` (v0.6.0 で追加)  | 変更された Markdown ファイルを textlint と markdownlint で検証する   |
-| `ru-qa-actionlint.yml`                   | jactionlint で GitHub Actions ワークフローを検証する                 |
+| `ru-qa-actionlint.yml`                   | arbitre で GitHub Actions ワークフローを検証する                     |
 | `ru-qa-actions-lock.yml` (v0.6.0 で追加) | `gh actions-lock` でワークフローのアクションロックファイルを検証する |
 | `ru-qa-ghalint.yml`                      | ghalint で GitHub Actions ワークフローを検証する                     |
 | `ru-scan-secrets.yml`                    | betterleaks/secretlint でリポジトリのシークレット混入を検出する      |
