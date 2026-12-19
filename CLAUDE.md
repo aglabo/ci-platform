@@ -45,9 +45,9 @@ GitHub Actions と Git Hooks を統合した品質管理テンプレートを提
 
 `lefthook.yml`, `.github/workflows/*.yml`, `runners/run-*.sh`
 
-- betterleaks/jactionlint の設定はグローバル設定を優先する
-- グローバル設定がなければ `configs/` を使う (`runners/run-*.sh`)
-- 現在 `configs/` にあるのは `betterleaks.toml` のみ (ghalint/secretlint/jactionlint の設定はない)
+- betterleaks/arbitre の設定は `configs/` を優先する (`runners/run-*.sh`)
+- `configs/` に設定がなければグローバル設定 (`global-configs`) を使う
+- 現在 `configs/` にあるのは `betterleaks.toml` のみ (ghalint/secretlint/arbitre の設定はない)
 
 ## 技術スタック
 
@@ -151,7 +151,7 @@ pnpm run format:dprint                    # dprint フォーマット
 
 # CI 検証 (ローカル)
 pnpm run lint:gha                         # lint:gha:actions + lint:gha:workflows を並列実行
-pnpm run lint:gha:actions <files...>      # jactionlint (action.yml / workflow を引数で指定)
+pnpm run lint:gha:actions [files...]      # arbitre (引数なしでリポジトリ全体を検査)
 pnpm run lint:gha:workflows               # ghalint run + ghalint act
 pnpm run scan:secrets                     # betterleaks (runners/run-betterleaks.sh) + secretlint を並列実行
 
