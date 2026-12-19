@@ -65,6 +65,6 @@ jobs:
     needs: resolve-inputs
     permissions:
       contents: read
-    uses: ./.github/workflows/ru-lint-documents.yml
+    uses: $/.github/workflows/ru-lint-documents.yml
     with:
       commit-count: ${{ needs.resolve-inputs.outputs.commit-count }}

@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate environment
-        uses: aglabo/ci-platform/.github/actions/ca-validate-environment@v0.9.4-pre
+        uses: $/.github/actions/ca-validate-environment
         with:
           actions-type: read
 

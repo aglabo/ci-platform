@@ -36,16 +36,16 @@ jobs:
     name: Actionlint
     permissions:
       contents: read
-    uses: ./.github/workflows/ru-qa-actionlint.yml
+    uses: $/.github/workflows/ru-qa-actionlint.yml
 
   ghalint:
     name: Ghalint
     permissions:
       contents: read
-    uses: ./.github/workflows/ru-qa-ghalint.yml
+    uses: $/.github/workflows/ru-qa-ghalint.yml
 
   actions-lock:
     name: Actions Lock
     permissions:
       contents: read
-    uses: ./.github/workflows/ru-qa-actions-lock.yml
+    uses: $/.github/workflows/ru-qa-actions-lock.yml
