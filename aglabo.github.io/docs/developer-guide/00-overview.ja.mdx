@@ -77,7 +77,7 @@ GitHub Actions ワークフローの構文・ポリシーを検証します。
 
 | コンポーネント | 種別              | 状態       | 役割                                  |
 | -------------- | ----------------- | ---------- | ------------------------------------- |
-| jactionlint    | Reusable Workflow | **提供中** | GitHub Actions ワークフローの構文検証 |
+| arbitre        | Reusable Workflow | **提供中** | GitHub Actions ワークフローの構文検証 |
 | ghalint        | Reusable Workflow | **提供中** | GitHub Actions ポリシー違反の検出     |
 
 ---
@@ -116,7 +116,7 @@ ci-platform を **利用するだけ** の場合は [ユーザーガイド](../u
 
 | レイヤー                                        | 技術・ツール                                       |
 | ----------------------------------------------- | -------------------------------------------------- |
-| **Runtime Layer** (GitHub Actions 実行時)       | GitHub Actions, jactionlint, ghalint, betterleaks  |
+| **Runtime Layer** (GitHub Actions 実行時)       | GitHub Actions, arbitre, ghalint, betterleaks      |
 | **Dev Layer** (開発者・コントリビューター向け)  | lefthook, secretlint, commitlint, ShellSpec (Bash) |
 | **Docs Layer** (開発者・コントリビューター向け) | textlint, markdownlint, dprint                     |
 
@@ -129,7 +129,7 @@ ci-platform/
 │   │   └── ca-validate-environment/  # CI 実行環境の事前検証ゲート
 │   └── workflows/                    # Security / Policy Layer: Caller Workflows
 │       ├── ci-scan-secrets.yml       # 機密情報スキャン
-│       └── ci-workflows-qa.yml       # ワークフロー QA (jactionlint / ghalint)
+│       └── ci-workflows-qa.yml       # ワークフロー QA (arbitre / ghalint)
 ├── configs/                          # 各レイヤーの品質ツール設定
 ├── scripts/                          # Dev Layer: テスト実行・環境セットアップ
 │   └── __tests__/                    # ShellSpec テスト (開発者向け)

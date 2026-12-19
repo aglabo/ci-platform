@@ -17,7 +17,7 @@ tags:
 ## リファレンス
 
 このページでは、`ru-qa-actionlint` ワークフローの入力パラメーター・動作・制約事項を説明します。
-`ru-qa-actionlint` は jactionlint で呼び出し元リポジトリの GitHub Actions ワークフローを検証します。
+`ru-qa-actionlint` は arbitre で呼び出し元リポジトリの GitHub Actions ワークフローを検証します。
 
 ---
 
@@ -37,31 +37,31 @@ jobs:
 
 ## 入力パラメーター
 
-| パラメーター | 型     | 必須   | デフォルト | 説明                                      |
-| ------------ | ------ | ------ | ---------- | ----------------------------------------- |
-| `version`    | string | いいえ | `2.7.1`    | インストールする jactionlint のバージョン |
-| `config`     | string | いいえ | (空)       | jactionlint の設定ファイルのパス          |
+| パラメーター | 型     | 必須   | デフォルト | 説明                                  |
+| ------------ | ------ | ------ | ---------- | ------------------------------------- |
+| `version`    | string | いいえ | `3.1.0`    | インストールする arbitre のバージョン |
+| `config`     | string | いいえ | (空)       | arbitre の設定ファイルのパス          |
 
 ### `version`
 
-インストールする jactionlint のバージョンを指定します。
-jactionlint は [setup-tool](./20-setup-tool.ja.mdx) で `jdx/jactionlint` の GitHub Releases から取得します。
+インストールする arbitre のバージョンを指定します。
+arbitre は [setup-tool](./20-setup-tool.ja.mdx) で `jdx/arbitre` の GitHub Releases から取得します。
 
 ```yaml
 with:
-  version: "2.7.1"
+  version: "3.1.0"
 ```
 
 ### `config`
 
-jactionlint の設定ファイルのパスを指定します。
-省略した場合は、呼び出し元リポジトリの `configs/jactionlint.yaml` を使用します。
+arbitre の設定ファイルのパスを指定します。
+省略した場合は、呼び出し元リポジトリの `configs/arbitre.yaml` を使用します。
 そのファイルがない場合は、[aglabo/global-configs](https://github.com/aglabo/global-configs) の固定版タグ (`v0.0.1`) を使用します。
 固定版は `ca-checkout-configs` アクションが `configs/security-configs` に checkout します。
 
 ```yaml
 with:
-  config: ./.github/jactionlint.yaml
+  config: ./.github/arbitre.yaml
 ```
 
 補足:
@@ -79,11 +79,11 @@ with:
 
 1. 呼び出し元リポジトリを checkout します (`persist-credentials: false`)。
 2. [validate-environment](./10-validate-environment.ja.mdx) でランナー環境を検証します (`actions-type: read`)。
-3. [setup-tool](./20-setup-tool.ja.mdx) で jactionlint をインストールします。
+3. [setup-tool](./20-setup-tool.ja.mdx) で arbitre をインストールします。
 4. `ca-checkout-configs` で `aglabo/global-configs` を checkout します。
    最新版は `configs/global-configs`、固定版は `configs/security-configs` に配置します。
-5. `jactionlint --config-file <config>` を実行し、結果を `.github/report/jactionlint-report.txt` に保存します。
-6. jactionlint が失敗した場合は、レポートを artifact `jactionlint-report` としてアップロードします (保持期間 30 日)。
+5. `arbitre --config-file <config>` を実行し、結果を `.github/report/arbitre-report.txt` に保存します。
+6. arbitre が失敗した場合は、レポートを artifact `arbitre-report` としてアップロードします (保持期間 30 日)。
 
 ## 必要な権限
 
@@ -109,4 +109,4 @@ with:
 - [プラットフォーム概要](../user-guide/00-platform-overview.ja.mdx): Reusable Workflow と Composite Action の役割
 - [qa-ghalint リファレンス](./51-qa-ghalint.ja.mdx): ghalint によるポリシー検証
 - [qa-actions-lock リファレンス](./52-qa-actions-lock.ja.mdx): Action ロックファイルの検証
-- [setup-tool リファレンス](./20-setup-tool.ja.mdx): jactionlint のインストールに使用するアクション
+- [setup-tool リファレンス](./20-setup-tool.ja.mdx): arbitre のインストールに使用するアクション
