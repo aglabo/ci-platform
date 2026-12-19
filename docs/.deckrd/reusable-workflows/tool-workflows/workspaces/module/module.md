@@ -25,5 +25,5 @@ owns:
 - `secretlint`
 
 これらのワークフロー専用の ShellSpec テストはありません。
-検証は `jactionlint`、`ghalint`、`yq` による静的検査で行います。
+検証は `arbitre`、`ghalint`、`yq` による静的検査で行います。
 Composite Action 側のテストは `composite-action/` の各モジュールが所有します。
