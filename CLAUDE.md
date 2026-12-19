@@ -11,7 +11,7 @@ GitHub Actions と Git Hooks を統合した品質管理テンプレートを提
 **コア機能**:
 
 - ローカル品質管理: lefthook (betterleaks/secretlint/commitlint/AI コミットメッセージ)
-- CI/CD 基盤: GitHub Actions 再利用可能ワークフロー (jactionlint/ghalint/betterleaks)
+- CI/CD 基盤: GitHub Actions 再利用可能ワークフロー (arbitre/ghalint/betterleaks)
 - ドキュメント品質: textlint/markdownlint/dprint/cspell (CI の `ru-lint-documents` で実行)
 - テストフレームワーク: ShellSpec (Bash)
 - ドキュメントサイト: Docusaurus (`aglabo.github.io/`)
@@ -55,7 +55,7 @@ GitHub Actions と Git Hooks を統合した品質管理テンプレートを提
 
 **品質ツール**:
 
-- CI/セキュリティ: jactionlint, ghalint, betterleaks, secretlint
+- CI/セキュリティ: arbitre, ghalint, betterleaks, secretlint
 - ドキュメント: textlint, markdownlint, dprint, cspell, commitlint
 - シェル: shellcheck, shfmt
 

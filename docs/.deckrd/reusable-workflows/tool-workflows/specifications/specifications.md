@@ -1,7 +1,7 @@
 ---
 title: "Design Specification: Tool Workflows"
-version: 1.2.0
-based-on: requirements.md v1.0.0
+version: 1.3.0
+based-on: requirements.md v1.1.0
 status: Draft
 ---
 
@@ -53,7 +53,7 @@ target-checkout -> env-validation -> tool-install -> config-checkout
 
 | ジョブ             | 導入方法               | 設定の入力            | ローカル候補                      | グローバル候補                                   |
 | ------------------ | ---------------------- | --------------------- | --------------------------------- | ------------------------------------------------ |
-| `qa-actionlint`    | `ca-setup-tool`        | `config`              | `configs/jactionlint.yaml`        | `configs/security-configs/jactionlint.yaml`      |
+| `qa-actionlint`    | `ca-setup-tool`        | `config`              | `configs/arbitre.yaml`            | `configs/security-configs/arbitre.yaml`          |
 | `qa-ghalint`       | `ca-setup-tool`        | `config`              | `configs/ghalint.yaml`            | `configs/security-configs/ghalint.yaml`          |
 | `qa-actions-lock`  | `gh extension install` | なし                  | なし                              | なし                                             |
 | `scan-betterleaks` | `ca-setup-tool`        | `config`              | `configs/betterleaks.toml`        | `configs/security-configs/betterleaks.toml`      |
@@ -65,11 +65,11 @@ target-checkout -> env-validation -> tool-install -> config-checkout
 `config-checkout` は `ca-checkout-configs` を呼びます。
 既定ブランチは `configs/global-configs` に取得します。
 固定版タグ `v0.0.1` は `configs/security-configs` に取得します。
-セキュリティツール (jactionlint、ghalint、betterleaks) は固定版を、文書ツール (textlint、markdownlint、cspell) は最新版を読みます。
+セキュリティツール (arbitre、ghalint、betterleaks) は固定版を、文書ツール (textlint、markdownlint、cspell) は最新版を読みます。
 
 | ジョブ             | 実行内容                                             | レポート名            |
 | ------------------ | ---------------------------------------------------- | --------------------- |
-| `qa-actionlint`    | `jactionlint --config-file`                          | `jactionlint-report`  |
+| `qa-actionlint`    | `arbitre --config-file`                              | `arbitre-report`      |
 | `qa-ghalint`       | `ghalint run --config`                               | `ghalint-report`      |
 | `qa-actions-lock`  | `gh actions-lock --verify --no-interactive`          | `actions-lock-report` |
 | `scan-betterleaks` | `betterleaks git .` (JSON レポート、`--exit-code=1`) | `betterleaks-report`  |
@@ -127,7 +127,7 @@ target-checkout -> env-validation -> tool-install -> tool-version
 
 | 検査                          | 確認すること                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm run lint:gha:actions`   | jactionlint がエラーを出さない                                                   |
+| `pnpm run lint:gha:actions`   | arbitre がエラーを出さない                                                       |
 | `pnpm run lint:gha:workflows` | ghalint がエラーを出さない                                                       |
 | 静的な確認 (`yq` など)        | 権限、タイムアウト、ステップ ID の一意性と順序、ゲート条件、アクションの参照タグ |
 
@@ -138,3 +138,4 @@ target-checkout -> env-validation -> tool-install -> tool-version
 | 2026-12-01 | 1.0.0   | Consolidate actionlint, actions-lock, betterleaks, ghalint, lint-documents, secretlint documents                     |
 | 2026-12-12 | 1.1.0   | qa-ghalint reads its global config from the pinned security-configs via ca-checkout-configs                          |
 | 2026-12-13 | 1.2.0   | All tool workflows use ca-checkout-configs: security tools read security-configs, document tools read global-configs |
+| 2026-12-19 | 1.3.0   | qa-actionlint runs arbitre v3 and reads arbitre.yaml from security-configs v0.0.2                                    |

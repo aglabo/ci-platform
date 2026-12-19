@@ -2,7 +2,7 @@
 title: "Requirements: Tool Workflows"
 module: "reusable-workflows/tool-workflows"
 status: Draft
-version: 1.0.0
+version: 1.1.0
 created: "2026-12-01"
 ---
 
@@ -15,7 +15,7 @@ created: "2026-12-01"
 
 | ワークフロー             | ジョブ                                                             | ツール                         |
 | ------------------------ | ------------------------------------------------------------------ | ------------------------------ |
-| `ru-qa-actionlint.yml`   | `qa-actionlint`                                                    | jactionlint                    |
+| `ru-qa-actionlint.yml`   | `qa-actionlint`                                                    | arbitre                        |
 | `ru-qa-ghalint.yml`      | `qa-ghalint`                                                       | ghalint                        |
 | `ru-qa-actions-lock.yml` | `qa-actions-lock`                                                  | `gh actions-lock`              |
 | `ru-scan-secrets.yml`    | `scan-betterleaks`、`scan-secretlint`                              | betterleaks、secretlint        |
@@ -96,3 +96,4 @@ created: "2026-12-01"
 | Date       | Version | Description                                                                                      |
 | ---------- | ------- | ------------------------------------------------------------------------------------------------ |
 | 2026-12-01 | 1.0.0   | Consolidate actionlint, actions-lock, betterleaks, ghalint, lint-documents, secretlint documents |
+| 2026-12-19 | 1.1.0   | qa-actionlint runs arbitre v3 instead of jactionlint                                             |

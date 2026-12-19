@@ -51,7 +51,7 @@ Reusable Workflows および Composite Actions は次の方針で設計します
 **単一責任**: 1 つのコンポーネントは 1 つのツール・機能のみ担当する。
 
 ```text
-ru-qa-actionlint.yml → jactionlint のみ
+ru-qa-actionlint.yml → arbitre のみ
 ru-qa-ghalint.yml    → ghalint のみ
 ru-scan-secrets.yml  → シークレットスキャンのみ (betterleaks / secretlint)
 ```
@@ -86,7 +86,7 @@ inputs:
 jactionlint / ghalint / textlint / markdownlint の `runners/` ラッパーは `configs/` を優先します。
 `configs/` にない場合は `global-configs` の設定を使用します。
 CI の再利用可能ワークフローは、`ca-checkout-configs` で `aglabo/global-configs` を checkout します。
-セキュリティツール (jactionlint / ghalint / betterleaks) は、固定版を置く `configs/security-configs/` を参照します。
+セキュリティツール (arbitre / ghalint / betterleaks) は、固定版を置く `configs/security-configs/` を参照します。
 文書ツール (textlint / markdownlint / cspell) は、最新版を置く `configs/global-configs/` を参照します。
 
 | ファイル                         | 役割                             |

@@ -1,5 +1,5 @@
 # src: ./.github/workflows/ru-qa-actionlint.yml
-# @(#) : Reusable workflow for GitHub Actions workflow linting with jactionlint
+# @(#) : Reusable workflow for GitHub Actions workflow linting with arbitre
 #
 # @version : 0.9.4
 #
@@ -8,9 +8,9 @@
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 
-# cspell:words jactionlint jdx
+# cspell:words arbitre jdx
 
-name: "Reusable: QA by jactionlint"
+name: "Reusable: QA by arbitre"
 
 permissions:
   contents: read
@@ -23,12 +23,12 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Version of jactionlint to install"
+        description: "Version of arbitre to install"
         required: false
-        default: "2.7.1"
+        default: "3.1.0"
         type: string
       config:
-        description: "Path to the jactionlint configuration file (empty: use the security-configs file)"
+        description: "Path to the arbitre configuration file (empty: use the security-configs file)"
         required: false
         default: ""
         type: string
@@ -54,47 +54,50 @@ jobs:
         with:
           actions-type: read
 
-      - name: Install jactionlint
+      - name: Install arbitre
         id: tool-install
         if: steps.env-validation.outcome == 'success'
         uses: aglabo/ci-platform/.github/actions/ca-setup-tool@v0.9.4-pre
         with:
-          repo: jdx/jactionlint
+          repo: jdx/arbitre
           tool-version: ${{ inputs.version }}
 
-      - name: Checkout jactionlint config
+      - name: Checkout arbitre config
         id: config-checkout
         if: steps.tool-install.outcome == 'success'
         uses: aglabo/ci-platform/.github/actions/ca-checkout-configs@v0.9.4-pre
+        with:
+          # arbitre.yaml is not in v0.0.1, the default of the pinned action
+          security-configs-version: v0.0.2
 
-      - name: Resolve jactionlint config
+      - name: Resolve arbitre config
         id: resolve-config
         if: steps.config-checkout.outcome == 'success'
         uses: aglabo/ci-platform/.github/actions/_ca-resolve-config@v0.9.4-pre
         with:
           config: ${{ inputs.config }}
-          local-config: configs/jactionlint.yaml
-          global-config: configs/security-configs/jactionlint.yaml
+          local-config: configs/arbitre.yaml
+          global-config: configs/security-configs/arbitre.yaml
 
       - name: Prepare report directory
         id: prepare-report
         if: steps.resolve-config.outcome == 'success'
         run: mkdir -p .github/report
 
-      - name: Run jactionlint
+      - name: Run arbitre
         id: lint-execute
         if: steps.prepare-report.outcome == 'success'
         env:
           CONFIG_FILE: ${{ steps.resolve-config.outputs.config-file }}
         run: |
-          jactionlint --config-file "${CONFIG_FILE}" 2>&1 | tee .github/report/jactionlint-report.txt
+          arbitre --config-file "${CONFIG_FILE}" 2>&1 | tee .github/report/arbitre-report.txt
           exit "${PIPESTATUS[0]}"
 
-      - name: Upload jactionlint report
+      - name: Upload arbitre report
         id: report-upload
         if: failure() && steps.lint-execute.outcome == 'failure'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: jactionlint-report
-          path: .github/report/jactionlint-report.txt
+          name: arbitre-report
+          path: .github/report/arbitre-report.txt
           retention-days: 30
