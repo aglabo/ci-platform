@@ -77,19 +77,19 @@ _escape_lint_files() {
 # @stderr "Error: path not found: <path>" when a path does not exist and is not a glob
 # @stderr "Error: no files to lint" when no file is left
 # @exitcode 0 All checks passed
-# @exitcode 1 Lint error, or the arguments could not be resolved to at least one file
+# @exitcode 1 Lint error, a rejected config path, or no file resolved from the arguments
+# @exitcode 78 No config file
 main() {
   _parse_args "$@"
   local configFile
   # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs \
+  configFile="$(resolve_configs strict \
     configs/textlintrc.yaml \
     textlintrc.yaml \
     '${XDG_CONFIG_HOME}/global-configs/textlintrc.yaml' \
-    '${HOME}/.config/global-configs/textlintrc.yaml')" || configFile=''
+    '${HOME}/.config/global-configs/textlintrc.yaml')" || report_config_error $? textlintrc.yaml || return
 
-  local -a baseArgs=(--cache --cache-location .cache/textlint/textlintcache)
-  [[ -z $configFile ]] || baseArgs=(--config "$configFile" "${baseArgs[@]}")
+  local -a baseArgs=(--config "$configFile" --cache --cache-location .cache/textlint/textlintcache)
   if [[ " ${ARGS_REST[*]-} " == *' --stdin '* ]]; then
     textlint "${baseArgs[@]}" "${ARGS_REST[@]}"
     return

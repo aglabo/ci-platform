@@ -69,21 +69,21 @@ _parse_args() {
 #                and paths to scan (ignored with --staged and --outgoing)
 # @stderr "Error: --outgoing requires a remote name" when the remote is missing or empty
 # @exitcode 0 No leaks found
-# @exitcode 1 Leaks found
+# @exitcode 1 Leaks found, or a config path is rejected
+# @exitcode 78 No config file
 # @exitcode 2 Invalid option, such as --outgoing without a remote name
 # @exitcode * Any other betterleaks exit status, unchanged
 main() {
   _parse_args "$@" || return 2
   local configFile
   # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs \
+  configFile="$(resolve_configs strict \
     configs/betterleaks.toml \
     betterleaks.toml \
     '${XDG_CONFIG_HOME}/global-configs/betterleaks.toml' \
-    '${HOME}/.config/global-configs/betterleaks.toml')" || configFile=''
+    '${HOME}/.config/global-configs/betterleaks.toml')" || report_config_error $? betterleaks.toml || return
 
-  local -a commonOpts=(--no-banner --redact --exit-code=1)
-  [[ -z $configFile ]] || commonOpts=(--config "${configFile}" "${commonOpts[@]}")
+  local -a commonOpts=(--config "${configFile}" --no-banner --redact --exit-code=1)
   case "${OPTIONS[MODE]}" in
     staged) # pre-commit: staged changes
       git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ \

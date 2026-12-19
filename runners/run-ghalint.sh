@@ -50,22 +50,20 @@ _parse_args() {
 # @arg $1 string Subcommand: run (workflows) or act (actions)
 # @arg $@ string Remaining arguments forwarded to ghalint
 # @exitcode 0 All checks passed
-# @exitcode 1 Lint error or invalid subcommand
+# @exitcode 1 Lint error, invalid subcommand or a rejected config path
+# @exitcode 78 No config file
 main() {
   _parse_args "$@" || return 1
 
   local configFile
   # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs \
+  configFile="$(resolve_configs strict \
     configs/ghalint.yaml \
     ghalint.yaml \
     '${XDG_CONFIG_HOME}/global-configs/ghalint.yaml' \
-    '${HOME}/.config/global-configs/ghalint.yaml')" || configFile=''
+    '${HOME}/.config/global-configs/ghalint.yaml')" || report_config_error $? ghalint.yaml || return
 
-  local -a configOpts=()
-  [[ -z $configFile ]] || configOpts=(--config "$configFile")
-
-  ghalint "${OPTIONS[SUBCOMMAND]}" ${configOpts[@]+"${configOpts[@]}"} "${ARGS_REST[@]+"${ARGS_REST[@]}"}"
+  ghalint "${OPTIONS[SUBCOMMAND]}" --config "$configFile" "${ARGS_REST[@]+"${ARGS_REST[@]}"}"
 }
 
 if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then

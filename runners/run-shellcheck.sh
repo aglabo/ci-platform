@@ -51,7 +51,8 @@ _parse_args() {
 #              then the global config
 # @arg $@ string Options (--rcfile|-r <file>) and paths to check
 # @exitcode 0 All checks passed, or no .sh files found
-# @exitcode 1 Lint error or invalid option
+# @exitcode 1 Lint error, invalid option or a rejected config path
+# @exitcode 78 No config file
 main() {
   _parse_args "$@" || return 1
   if [[ ${OPTIONS[SHOW_HELP]} == true ]]; then
@@ -82,15 +83,13 @@ main() {
   fi
   if [[ -z $rcfile ]]; then
     # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-    rcfile="$(resolve_configs \
+    rcfile="$(resolve_configs strict \
       configs/shellcheckrc \
       shellcheckrc \
       '${XDG_CONFIG_HOME}/global-configs/shellcheckrc' \
-      '${HOME}/.config/global-configs/shellcheckrc')" || rcfile=''
+      '${HOME}/.config/global-configs/shellcheckrc')" || report_config_error $? shellcheckrc || return
   fi
-  local -a rcOpts=()
-  [[ -z $rcfile ]] || rcOpts=(--rcfile="$rcfile")
-  (shellcheck ${rcOpts[@]+"${rcOpts[@]}"} "${files[@]}")
+  (shellcheck --rcfile="$rcfile" "${files[@]}")
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   main "$@"

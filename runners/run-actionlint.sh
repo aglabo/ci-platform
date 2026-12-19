@@ -35,21 +35,20 @@ _parse_args() {
 # @description Run arbitre with the checked-in config,
 #              or with the global config when the checked-in one is absent
 # @arg $@ Arguments forwarded to arbitre
+# @exitcode 1 A config path is rejected
+# @exitcode 78 No config file
 # @exitcode Exit code of arbitre otherwise
 main() {
   _parse_args "$@"
   local configFile
   # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs \
+  configFile="$(resolve_configs strict \
     configs/arbitre.yaml \
     arbitre.yaml \
     '${XDG_CONFIG_HOME}/global-configs/arbitre.yaml' \
-    '${HOME}/.config/global-configs/arbitre.yaml')" || configFile=''
+    '${HOME}/.config/global-configs/arbitre.yaml')" || report_config_error $? arbitre.yaml || return
 
-  local -a configOpts=()
-  [[ -z $configFile ]] || configOpts=(--config-file "$configFile")
-
-  arbitre ${configOpts[@]+"${configOpts[@]}"} "${ARGS_REST[@]+"${ARGS_REST[@]}"}"
+  arbitre --config-file "$configFile" "${ARGS_REST[@]+"${ARGS_REST[@]}"}"
 }
 
 if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then

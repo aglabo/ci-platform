@@ -81,16 +81,17 @@ _native_path() {
 # @stderr "Error: path not found: <path>" when a path does not exist and is not a glob
 # @stderr "Error: no files to lint" when no file is left
 # @exitcode 0 All checks passed
-# @exitcode 1 Lint error, or the arguments could not be resolved to at least one file
+# @exitcode 1 Lint error, a rejected config path, or no file resolved from the arguments
+# @exitcode 78 No config file
 main() {
   _parse_args "$@"
   local configFile
   # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs \
+  configFile="$(resolve_configs strict \
     configs/.markdownlint-cli2.yaml \
     .markdownlint-cli2.yaml \
     '${XDG_CONFIG_HOME}/global-configs/.markdownlint-cli2.yaml' \
-    '${HOME}/.config/global-configs/.markdownlint-cli2.yaml')" || configFile=''
+    '${HOME}/.config/global-configs/.markdownlint-cli2.yaml')" || report_config_error $? .markdownlint-cli2.yaml || return
 
   _resolve_args ${ARGS_REST[@]+"${ARGS_REST[@]}"} || return 1
   local file
@@ -102,10 +103,7 @@ main() {
     args+=("$file")
   done
 
-  local -a configOpts=()
-  [[ -z $configFile ]] || configOpts=(--config "$configFile")
-
-  markdownlint ${configOpts[@]+"${configOpts[@]}"} "${args[@]}"
+  markdownlint --config "$configFile" "${args[@]}"
 }
 
 if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
