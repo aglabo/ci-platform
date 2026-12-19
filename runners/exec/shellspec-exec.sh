@@ -14,6 +14,10 @@ set -euo pipefail
 # shellcheck source=runners/libs/init-vars.lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../libs/init-vars.lib.sh"
 
+# load argument parser library
+# shellcheck source=runners/libs/args.lib.sh
+. "${_AGLA_LIB_DIR}/args.lib.sh"
+
 SHELLSPEC="${SHELLSPEC:-${PROJECT_ROOT}/.tools/shellspec/shellspec}"
 
 # Valid test type identifiers
@@ -25,7 +29,7 @@ readonly DEFAULT_TEST_TYPE='all'
 # Directory name that roots every spec tree (runners/__tests__/unit/... etc.)
 readonly TESTS_DIR='__tests__'
 
-# Arguments left over after parse_options() consumed the flags it owns.
+# Arguments left over after _parse_args() consumed the flags it owns.
 # Both of these are outputs: a function that sets SKIP_INTEGRATION_TESTS cannot
 # return its result on stdout, because reading stdout would put it in a subshell
 # and the flag assignment would be lost when that subshell exits.
@@ -48,7 +52,7 @@ SKIP_INTEGRATION_TESTS="${SKIP_INTEGRATION_TESTS:-1}"
 SPEC_SEARCH_ROOT="${SPEC_SEARCH_ROOT:-${PROJECT_ROOT}}"
 
 # shellcheck source=runners/libs/get-filelist.lib.sh
-. "${SCRIPT_ROOT}/../libs/get-filelist.lib.sh"
+. "${_AGLA_LIB_DIR}/get-filelist.lib.sh"
 
 #
 # @description Check if argument is a valid test type
@@ -94,7 +98,7 @@ is_spec_glob() {
 expand_spec_glob() {
   local pattern="$1"
   local norm_pattern
-  norm_pattern=$(normalize_path "$pattern")
+  norm_pattern=$(to_slash_path "$pattern")
 
   local -a matches
   # Use compgen -G for glob expansion (handles no-match gracefully)
@@ -104,7 +108,7 @@ expand_spec_glob() {
 
   local f path
   for f in ${matches[@]+"${matches[@]}"}; do
-    path=$(normalize_path "$f")
+    path=$(to_slash_path "$f")
     # Slashes on both ends let the first and last elements match as whole elements
     [[ "/${path}/" == */node_modules/* ]] && continue
     printf '%s\n' "$path"
@@ -139,17 +143,23 @@ get_spec_files() {
 # @arg $@ Command line arguments
 # @sideeffect Sets PARSED_ARGS to the remaining arguments (without --integration)
 # @sideeffect Sets SKIP_INTEGRATION_TESTS=0 if --integration found
+# @stderr Parse error message
+# @exitcode 0 Parsed, 1 Parse error
 #
-parse_options() {
-  PARSED_ARGS=()
-  local arg
-  for arg in "$@"; do
-    if [[ $arg == "--integration" ]]; then
-      SKIP_INTEGRATION_TESTS=0
-    else
-      PARSED_ARGS+=("$arg")
-    fi
-  done
+_parse_args() {
+  args_init
+  args_passthrough
+  args_flag INTEGRATION --integration
+  if ! parse_args "$@"; then
+    echo "Error: ${ARGS_ERROR}" >&2
+    return 1
+  fi
+
+  PARSED_ARGS=("${ARGS_REST[@]+"${ARGS_REST[@]}"}")
+  # shellcheck disable=SC2153
+  if [[ ${OPTIONS[INTEGRATION]} == true ]]; then
+    SKIP_INTEGRATION_TESTS=0
+  fi
 }
 
 #
@@ -237,14 +247,14 @@ _drop_empty_mapfile() {
 #
 # @description Run ShellSpec with normalized path arguments
 # @arg $@ Spec file paths followed by ShellSpec options (options pass through
-#         normalize_path unchanged unless they contain backslashes)
+#         to_slash_path unchanged unless they contain backslashes)
 # @exitcode Exit code from ShellSpec
 #
 run_shellspec() {
   local -a normalized_args=()
   local arg
   for arg in "$@"; do
-    normalized_args+=("$(normalize_path "$arg")")
+    normalized_args+=("$(to_slash_path "$arg")")
   done
 
   # Run ShellSpec from project root using subshell
@@ -268,9 +278,9 @@ run_shellspec() {
 #   main test.spec.sh --repair        # Run with ShellSpec options
 #
 main() {
-  # Called in this shell, not through a pipe or $(): parse_options() reports its
+  # Called in this shell, not through a pipe or $(): _parse_args() reports its
   # result in PARSED_ARGS precisely so that SKIP_INTEGRATION_TESTS survives
-  parse_options "$@"
+  _parse_args "$@" || exit 1
 
   # Targets come first, so everything from the first option onward is a
   # ShellSpec option (its values must not be mistaken for targets)
