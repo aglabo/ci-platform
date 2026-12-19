@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate environment
-        uses: aglabo/ci-platform/.github/actions/ca-validate-environment@v0.9.4-pre
+        uses: aglabo/ci-platform/.github/actions/ca-validate-environment@v0.10.0-pre
         with:
           actions-type: read
 
@@ -83,7 +83,7 @@ jobs:
         working-directory: aglabo.github.io
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5.0.0
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: aglabo.github.io/build
 
