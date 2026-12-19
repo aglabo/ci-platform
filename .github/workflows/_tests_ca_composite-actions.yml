@@ -324,7 +324,7 @@ jobs:
 
   # system test: run ca-checkout-configs for real on GitHub Actions with contents: read
   # only. It checks out global-configs (latest) into configs/global-configs and
-  # security-configs (default v0.0.1) into configs/security-configs, via the
+  # security-configs (default v0.0.2) into configs/security-configs, via the
   # internal _ca-checkout-repos called as $/.github/actions/_ca-checkout-repos.
   test-checkout-configs:
     name: Test ca-checkout-configs
@@ -370,14 +370,14 @@ jobs:
             _expect "git checkout ${_dir}" "${_inside}" "true"
           done
 
-          # fetch-depth 1 leaves no local tags, and v0.0.1 is an annotated tag:
+          # fetch-depth 1 leaves no local tags, and v0.0.2 is an annotated tag:
           # resolve the peeled commit (^{}) remotely
-          _expected=$(git ls-remote https://github.com/aglabo/global-configs "refs/tags/v0.0.1^{}" | cut -f1)
+          _expected=$(git ls-remote https://github.com/aglabo/global-configs "refs/tags/v0.0.2^{}" | cut -f1)
           _actual=$(git -C configs/security-configs rev-parse HEAD)
           _expect "security-configs HEAD" "${_actual}" "${_expected}"
 
           _expect "global-configs output" "${OUT_GLOBAL}" "aglabo/global-configs@latest / configs/global-configs"
-          _expect "security-configs output" "${OUT_SECURITY}" "aglabo/global-configs@v0.0.1 / configs/security-configs"
+          _expect "security-configs output" "${OUT_SECURITY}" "aglabo/global-configs@v0.0.2 / configs/security-configs"
 
           exit "${_failed}"
 
