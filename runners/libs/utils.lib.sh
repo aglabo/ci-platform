@@ -44,7 +44,7 @@ readonly EXIT_CONFIG_NOT_FOUND=78
 # @exitcode 78 (EXIT_CONFIG_NOT_FOUND) No file found
 #
 resolve_configs() {
-  local __mode="${1-}" __candidate __expanded __path
+  local __mode="${1-}" __candidate __path
 
   case $__mode in
     skip | strict) shift ;;
@@ -56,10 +56,7 @@ resolve_configs() {
 
   for __candidate in "$@"; do
     # A candidate built on a variable that is not available does not apply here
-    if [[ -n $__candidate ]]; then
-      __expanded="$(_resolve_environ "$__candidate")" || continue
-      _anchor_path "$__expanded" > /dev/null || continue
-    fi
+    _path_resolve_environ "$__candidate" > /dev/null || continue
     if [[ $__mode == strict ]]; then
       __path="$(normalize_path "$__candidate")" || return 1
     else
@@ -85,4 +82,27 @@ resolve_configs() {
 report_config_error() {
   [[ $1 != "$EXIT_CONFIG_NOT_FOUND" ]] || echo "Error: config file not found: $2" >&2
   return "$1"
+}
+
+#
+# @description Print the config file of a runner: the checked-in one in configs/ or the project root,
+#              else the global one. A runner calls it as:
+#              configFile="$(resolve_runner_config <name>)" || return
+# @arg $1 string Config file name, such as ghalint.yaml
+# @stdout Normalized path of the first existing file; an empty string when there is none;
+#         nothing on error
+# @stderr "Error: config file not found: <name>" when there is no file
+# @stderr The message of normalize_path() for a rejected path
+# @exitcode 0 File found
+# @exitcode 1 A rejected path
+# @exitcode 78 (EXIT_CONFIG_NOT_FOUND) No file found
+#
+resolve_runner_config() {
+  local __name="$1"
+  # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
+  resolve_configs strict \
+    "configs/${__name}" \
+    "$__name" \
+    '${XDG_CONFIG_HOME}/global-configs/'"$__name" \
+    '${HOME}/.config/global-configs/'"$__name" || report_config_error $? "$__name"
 }
