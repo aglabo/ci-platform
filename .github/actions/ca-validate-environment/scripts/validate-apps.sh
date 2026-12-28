@@ -291,18 +291,19 @@ check_version() {
 # @arg $1 string Command name
 # @exitcode 0 Version retrieved successfully
 # @exitcode 1 Command failed or version unavailable
-# @stdout Full version string (e.g., "git version 2.52.0")
+# @stdout First line of the `--version` output (e.g., "git version 2.52.0")
 get_app_version() {
   local cmd="$1"
 
-  # Get full version string
+  # Capture the whole output: piping into an early-exiting reader (head)
+  # can kill the command with SIGPIPE, which pipefail reports as a failure
   local version_output
-  if ! version_output=$("$cmd" --version 2>&1 | head -1); then
+  if ! version_output=$("$cmd" --version 2>&1); then
     return 1
   fi
 
-  # Output version string to stdout
-  echo "$version_output"
+  # Output the first line (version string) to stdout
+  echo "${version_output%%$'\n'*}"
   return 0
 }
 
