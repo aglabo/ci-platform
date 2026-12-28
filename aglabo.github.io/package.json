@@ -43,13 +43,13 @@
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "http-proxy-middleware": "4.2.2",
     "js-yaml": "4.3.2",
     "typescript": "~6.0.3",
     "webpack-dev-server": "5.2.6"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=24.0",
     "pnpm": ">=12.4.2"

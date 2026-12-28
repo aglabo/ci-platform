@@ -65,4 +65,54 @@ SCRIPT
       The output should include "line one version 1.2.3"
     End
   End
+
+  Context 'with large multi-line output command'
+    # Output far exceeds the pipe buffer, so a reader that stops after the first line
+    # breaks the pipe. The large write is the last step so its failure is the exit status.
+    setup_large_output_cmd() {
+      TMPDIR_LARGE=$(mktemp -d)
+      cat > "${TMPDIR_LARGE}/large-version" << 'SCRIPT'
+#!/bin/sh
+echo "line one version 1.2.3"
+awk 'BEGIN { for (i = 0; i < 20000; i++) print "filler line to exceed the pipe buffer ..........." }'
+SCRIPT
+      chmod +x "${TMPDIR_LARGE}/large-version"
+      PATH="${TMPDIR_LARGE}:${PATH}"
+    }
+    teardown_large_output_cmd() {
+      rm -rf "$TMPDIR_LARGE"
+    }
+    BeforeEach 'setup_large_output_cmd'
+    AfterEach 'teardown_large_output_cmd'
+
+    It '[Normal] T-VEN-GAV-07: returns only first line for large output'
+      When call get_app_version "large-version"
+      The status should be success
+      The output should equal "line one version 1.2.3"
+    End
+  End
+
+  Context 'with command that prints and then fails'
+    setup_failing_cmd() {
+      TMPDIR_FAILING=$(mktemp -d)
+      cat > "${TMPDIR_FAILING}/failing-version" << 'SCRIPT'
+#!/bin/sh
+echo "line one version 1.2.3"
+exit 1
+SCRIPT
+      chmod +x "${TMPDIR_FAILING}/failing-version"
+      PATH="${TMPDIR_FAILING}:${PATH}"
+    }
+    teardown_failing_cmd() {
+      rm -rf "$TMPDIR_FAILING"
+    }
+    BeforeEach 'setup_failing_cmd'
+    AfterEach 'teardown_failing_cmd'
+
+    It '[Error] T-VEN-GAV-08: returns failure without output when command exits non-zero'
+      When call get_app_version "failing-version"
+      The status should be failure
+      The output should be blank
+    End
+  End
 End

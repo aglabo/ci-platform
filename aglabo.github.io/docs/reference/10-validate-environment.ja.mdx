@@ -141,6 +141,14 @@ additional-apps: |
   curl|curl|auto|7.0
 ```
 
+:::warning
+
+アクションは `--version` の出力をすべて読み込んでから、1 行目を使います。
+`--version` が出力し続けるコマンドを指定すると、検証が終了しません。
+`additional-apps` には、`--version` を出力してすぐに終了するコマンドを指定してください。
+
+:::
+
 ### `require-github-hosted`
 
 GitHub ホステッドランナーか否かを `RUNNER_ENVIRONMENT` 環境変数で判定します。
