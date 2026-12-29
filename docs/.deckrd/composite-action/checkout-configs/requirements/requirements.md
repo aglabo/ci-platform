@@ -2,7 +2,7 @@
 title: "Requirements: checkout-configs"
 module: "composite-action/checkout-configs"
 status: Draft
-version: 1.0.0
+version: 1.0.1
 created: "2026-12-12"
 generated_by: "deckrd rev"
 ---
@@ -109,7 +109,7 @@ Source: specifications.md#R-003, `.github/actions/ca-checkout-configs/action.yml
 ```text
 GIVEN 利用者が入力を省略する
   WHERE repo と security-configs-version に既定値がある
-THEN the system SHALL repo に aglabo/global-configs を、security-configs-version に v0.0.1 を使う.
+THEN the system SHALL repo に aglabo/global-configs を、security-configs-version に v0.0.2 を使う.
 ```
 
 **Rationale**: 利用者が引数なしで呼び出せるようにするためです [INFERRED]。
@@ -217,7 +217,7 @@ Scenario: 入力なしで最新の設定が取得される
 Scenario: 既定のバージョンで固定バージョンが取得される
   Given 入力を何も指定しない
   When  アクションを呼び出す
-  Then  configs/security-configs に v0.0.1 の内容が置かれる
+  Then  configs/security-configs に v0.0.2 の内容が置かれる
 
 # AC-003: 形式が不正なバージョンでアクションが失敗する
 # Requirement: REQ-F-004
@@ -239,7 +239,7 @@ Scenario: 成功時に 2 つの出力が期待どおりの内容になる
   Given 入力を何も指定しない
   When  アクションが成功する
   Then  global-configs 出力は "aglabo/global-configs@latest / configs/global-configs" になる
-  And   security-configs 出力は "aglabo/global-configs@v0.0.1 / configs/security-configs" になる
+  And   security-configs 出力は "aglabo/global-configs@v0.0.2 / configs/security-configs" になる
 ```
 
 Source: implementation.md#Phase 4 Commit 2, Commit 3, `.github/actions/_ca-checkout-repos/action.yml:74-75`
@@ -288,6 +288,7 @@ Source: specifications.md#7 Open Questions
 
 ## 11. Change History
 
-| Date       | Version | Description                       |
-| ---------- | ------- | --------------------------------- |
-| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev |
+| Date       | Version | Description                                        |
+| ---------- | ------- | -------------------------------------------------- |
+| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev                  |
+| 2026-12-29 | 1.0.1   | Correct the default security-configs tag to v0.0.2 |
