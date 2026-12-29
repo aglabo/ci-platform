@@ -33,11 +33,17 @@ repo
 version
 version-required"
 # The expected runs step names in file order; used by the step order case
-_ACT_STEP_NAMES='validate-inputs checkout report'
+_ACT_STEP_NAMES='validate-inputs checkout checkout-error report'
 # The expected value of the checked-out output
 _ACT_CHECKED_OUT_VALUE='${{ steps.report.outputs.checked-out }}'
 # The only command of the validate-inputs step; inputs arrive only through env
 _ACT_VALIDATE_RUN='bash "${GITHUB_ACTION_PATH}/scripts/validate-inputs.sh"'
+# The if: of the checkout-error step: only a failed checkout of a given version
+_ACT_CHECKOUT_ERROR_IF="failure() && steps.checkout.outcome == 'failure' && inputs.version != ''"
+# The with.ref of the checkout step: the version; else the default branch, only
+# for the workflow's own repository (actions/checkout would take the triggering
+# ref there); else empty
+_ACT_CHECKOUT_REF="\${{ inputs.version || (inputs.repo == github.repository && github.event.repository.default_branch) || '' }}"
 # The pinned uses: ref of the checkout step (actions/checkout v7.0.1, full SHA)
 _ACT_CHECKOUT_USES='actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 
@@ -427,6 +433,20 @@ _act_run_report_in() {
   )
 }
 
+##
+# Run the run: body of the checkout-error step (read from action.yml) with
+# bash -e, as a step does, with the inputs passed through the INPUT_* env vars.
+# @arg $1 repo — value of INPUT_REPO
+# @arg $2 version — value of INPUT_VERSION
+# @stdout the stdout of the run body
+# @return the exit status of the run body, 0 when the step has no run:, 1 when
+#   the step cannot be read
+_act_run_checkout_error() {
+  local _body
+  _body=$(ys_step_run checkout-error "$_ACT_YML") || return 1
+  INPUT_REPO="$1" INPUT_VERSION="$2" bash -eo pipefail -c "$_body"
+}
+
 # 変異テスト用 (test support)
 ##
 # Write a copy of the real action.yml, changed by a sed script, into the
@@ -477,23 +497,23 @@ _act_mutant_set_with() {
 ##
 # action.yml of the internal composite action _ca-checkout-repos.
 # Static checks on the metadata, inputs, outputs and runs steps.
-Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
+Describe 'T-CCR-ACTCCR: _ca-checkout-repos/action.yml'
   ##
   # The real action.yml, read as text.
   Describe 'Given: _ca-checkout-repos/action.yml is read as static text'
     Describe 'When: the top-level metadata is inspected'
       Describe 'Then: [N-013-01:T-01-01] - name, description and runs.using identify an internal composite action'
-        It '[Normal] T-CCR-ACT-01: name は _ca-checkout-repos である'
+        It '[Normal] T-CCR-ACTCCR-01: name は _ca-checkout-repos である'
           When call _act_top_value name
           The output should equal '_ca-checkout-repos'
         End
 
-        It '[Normal] T-CCR-ACT-02: description は空でない'
+        It '[Normal] T-CCR-ACTCCR-02: description は空でない'
           When call _act_top_value description
           The output should not be blank
         End
 
-        It '[Normal] T-CCR-ACT-03: runs.using は composite である'
+        It '[Normal] T-CCR-ACTCCR-03: runs.using は composite である'
           When call _act_runs_using
           The output should equal 'composite'
         End
@@ -502,74 +522,74 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the top-level inputs section is inspected'
       Describe 'Then: [N-013-01:T-01-02] - inputs declares repo and path as required and version and version-required as optional inputs'
-        It '[Normal] T-CCR-ACT-04: inputs は path, repo, version, version-required の 4 つである'
+        It '[Normal] T-CCR-ACTCCR-04: inputs は path, repo, version, version-required の 4 つである'
           When call _act_input_names
           The output should equal "$_ACT_INPUT_NAMES"
         End
 
-        It '[Normal] T-CCR-ACT-05: repo と path 以外の input は required: false である'
+        It '[Normal] T-CCR-ACTCCR-05: repo と path 以外の input は required: false である'
           When call _act_inputs_not_equal required false
           The status should be success
           The output should equal "$(printf 'path\nrepo')"
         End
 
-        It '[Normal] T-CCR-ACT-06: どの input も空でない description を持つ'
+        It '[Normal] T-CCR-ACTCCR-06: どの input も空でない description を持つ'
           When call _act_inputs_without_description
           The status should be success
           The output should be blank
         End
 
-        It '[Normal] T-CCR-ACT-07: version-required の default の生テキストは "false" である'
+        It '[Normal] T-CCR-ACTCCR-07: version-required の default の生テキストは "false" である'
           When call _act_input_raw_field version-required default
           The output should equal '"false"'
         End
 
-        It '[Normal] T-CCR-ACT-08: version の description は v<X>.<Y>.<Z> タグであることを示す'
+        It '[Normal] T-CCR-ACTCCR-08: version の description は v<X>.<Y>.<Z> タグであることを示す'
           When call _act_input_field version description
           The output should include 'v<X>.<Y>.<Z>'
         End
 
-        It '[Normal] T-CCR-ACT-09: version の description は空ならデフォルトブランチであることを示す'
+        It '[Normal] T-CCR-ACTCCR-09: version の description は空ならデフォルトブランチであることを示す'
           When call _act_input_field version description
           The output should include 'default branch'
         End
 
-        It '[Normal] T-CCR-ACT-10: path の description はワークスペース相対パスのみであることを示す'
+        It '[Normal] T-CCR-ACTCCR-10: path の description はワークスペース相対パスのみであることを示す'
           When call _act_input_field path description
           The output should include 'workspace-relative'
         End
       End
 
       Describe 'Then: [N-013-01:T-01-03] - repo and path are required without a default; version defaults to an explicit empty string'
-        It '[Edge] T-CCR-ACT-11: repo は required: true で default を持たない'
+        It '[Edge] T-CCR-ACTCCR-11: repo は required: true で default を持たない'
           When call _act_input_field repo required
           The output should equal 'true'
         End
 
-        It '[Edge] T-CCR-ACT-12: version の default の生テキストは "" である'
+        It '[Edge] T-CCR-ACTCCR-12: version の default の生テキストは "" である'
           When call _act_input_raw_field version default
           The output should equal '""'
         End
 
-        It '[Edge] T-CCR-ACT-13: path は required: true で default を持たない'
+        It '[Edge] T-CCR-ACTCCR-13: path は required: true で default を持たない'
           When call _act_input_field path required
           The output should equal 'true'
         End
 
-        It '[Edge] T-CCR-ACT-13b: path は default を持たない'
+        It '[Edge] T-CCR-ACTCCR-77: path は default を持たない'
           When call _act_input_raw_field path default
           The output should be blank
         End
       End
 
       Describe 'Then: [N-013-01:T-01-04] - inputs declares no legacy security-version / latest-version input'
-        It '[Error] T-CCR-ACT-14: security-version input は存在しない'
+        It '[Error] T-CCR-ACTCCR-14: security-version input は存在しない'
           When call _act_input_block security-version
           The status should be success
           The output should be blank
         End
 
-        It '[Error] T-CCR-ACT-15: latest-version input は存在しない'
+        It '[Error] T-CCR-ACTCCR-15: latest-version input は存在しない'
           When call _act_input_block latest-version
           The status should be success
           The output should be blank
@@ -579,18 +599,18 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the top-level outputs section is inspected'
       Describe 'Then: [N-013-01:T-01-05] - outputs exposes checked-out from the report step'
-        It '[Normal] T-CCR-ACT-16: outputs は checked-out を含む'
+        It '[Normal] T-CCR-ACTCCR-16: outputs は checked-out を含む'
           When call _act_has_output checked-out
           The output should equal 'present'
         End
 
-        It '[Normal] T-CCR-ACT-17: checked-out は空でない description を持つ'
+        It '[Normal] T-CCR-ACTCCR-17: checked-out は空でない description を持つ'
           When call _act_output_field checked-out description
           The output should not be blank
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-18: checked-out の value は ${{ steps.report.outputs.checked-out }} である'
+        It '[Normal] T-CCR-ACTCCR-18: checked-out の value は ${{ steps.report.outputs.checked-out }} である'
           When call _act_output_field checked-out value
           The output should equal "$_ACT_CHECKED_OUT_VALUE"
         End
@@ -598,30 +618,30 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
     End
 
     Describe 'When: the runs steps are inspected'
-      Describe 'Then: [N-013-01:T-01-06] - steps run in the order validate-inputs, checkout, report'
-        It '[Normal] T-CCR-ACT-19: runs.steps の name はファイル順に validate-inputs, checkout, report である'
+      Describe 'Then: [N-013-01:T-01-06] - steps run in the order validate-inputs, checkout, checkout-error, report'
+        It '[Normal] T-CCR-ACTCCR-19: runs.steps の name はファイル順に validate-inputs, checkout, checkout-error, report である'
           When call _act_step_names
           The output should equal "$_ACT_STEP_NAMES"
         End
 
-        It '[Normal] T-CCR-ACT-20: 最初の step は validate-inputs である'
+        It '[Normal] T-CCR-ACTCCR-20: 最初の step は validate-inputs である'
           When call _act_first_step
           The output should equal 'validate-inputs'
         End
       End
 
       Describe 'Then: [N-013-02:T-01-01] - validate-inputs has id validate-inputs, shell bash and runs only validate-inputs.sh'
-        It '[Normal] T-CCR-ACT-21: validate-inputs の id は validate-inputs である'
+        It '[Normal] T-CCR-ACTCCR-21: validate-inputs の id は validate-inputs である'
           When call ys_step_value id validate-inputs "$_ACT_YML"
           The output should equal 'validate-inputs'
         End
 
-        It '[Normal] T-CCR-ACT-22: validate-inputs の shell は bash である'
+        It '[Normal] T-CCR-ACTCCR-22: validate-inputs の shell は bash である'
           When call ys_step_value shell validate-inputs "$_ACT_YML"
           The output should equal 'bash'
         End
 
-        It '[Normal] T-CCR-ACT-23: validate-inputs の run は validate-inputs.sh の呼び出しだけである'
+        It '[Normal] T-CCR-ACTCCR-23: validate-inputs の run は validate-inputs.sh の呼び出しだけである'
           When call ys_step_run validate-inputs "$_ACT_YML"
           The output should equal "$_ACT_VALIDATE_RUN"
         End
@@ -629,25 +649,25 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
       Describe 'Then: [N-013-02:T-01-02] - validate-inputs receives each input through env'
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-24: validate-inputs の env INPUT_REPO は ${{ inputs.repo }} である'
+        It '[Normal] T-CCR-ACTCCR-24: validate-inputs の env INPUT_REPO は ${{ inputs.repo }} である'
           When call ys_step_env INPUT_REPO validate-inputs "$_ACT_YML"
           The output should equal '${{ inputs.repo }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-25: validate-inputs の env INPUT_VERSION は ${{ inputs.version }} である'
+        It '[Normal] T-CCR-ACTCCR-25: validate-inputs の env INPUT_VERSION は ${{ inputs.version }} である'
           When call ys_step_env INPUT_VERSION validate-inputs "$_ACT_YML"
           The output should equal '${{ inputs.version }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-26: validate-inputs の env INPUT_PATH は ${{ inputs.path }} である'
+        It '[Normal] T-CCR-ACTCCR-26: validate-inputs の env INPUT_PATH は ${{ inputs.path }} である'
           When call ys_step_env INPUT_PATH validate-inputs "$_ACT_YML"
           The output should equal '${{ inputs.path }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-27: validate-inputs の env INPUT_VERSION_REQUIRED は ${{ inputs.version-required }} である'
+        It '[Normal] T-CCR-ACTCCR-27: validate-inputs の env INPUT_VERSION_REQUIRED は ${{ inputs.version-required }} である'
           When call ys_step_env INPUT_VERSION_REQUIRED validate-inputs "$_ACT_YML"
           The output should equal '${{ inputs.version-required }}'
         End
@@ -655,30 +675,30 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
       Describe 'Then: [N-013-02:T-01-03] - validate-inputs has no inline inputs expression and no continue-on-error'
         # shellcheck disable=SC2016
-        It '[Error] T-CCR-ACT-28: validate-inputs の run に ${{ inputs. の直接展開がない'
+        It '[Error] T-CCR-ACTCCR-28: validate-inputs の run に ${{ inputs. の直接展開がない'
           When call ys_step_run validate-inputs "$_ACT_YML"
           The status should be success
           The output should not include '${{ inputs.'
         End
 
-        It '[Error] T-CCR-ACT-29: validate-inputs に continue-on-error キーがない'
+        It '[Error] T-CCR-ACTCCR-29: validate-inputs に continue-on-error キーがない'
           When call ys_step_has_key continue-on-error validate-inputs "$_ACT_YML"
           The status should equal 1
         End
       End
 
       Describe 'Then: [N-013-03:T-01-01] - checkout is the second step and is pinned to actions/checkout v7.0.1 by full SHA'
-        It '[Normal] T-CCR-ACT-32: 2 番目の step の name は checkout である'
+        It '[Normal] T-CCR-ACTCCR-32: 2 番目の step の name は checkout である'
           When call _act_step_name_at 2
           The output should equal 'checkout'
         End
 
-        It '[Normal] T-CCR-ACT-33: checkout の id は checkout である'
+        It '[Normal] T-CCR-ACTCCR-33: checkout の id は checkout である'
           When call ys_step_value id checkout "$_ACT_YML"
           The output should equal 'checkout'
         End
 
-        It '[Normal] T-CCR-ACT-34: checkout の uses は末尾コメントを除くと actions/checkout の SHA 固定参照である'
+        It '[Normal] T-CCR-ACTCCR-34: checkout の uses は末尾コメントを除くと actions/checkout の SHA 固定参照である'
           When call _act_uses_ref checkout
           The output should equal "$_ACT_CHECKOUT_USES"
         End
@@ -686,64 +706,104 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
       Describe 'Then: [N-013-03:T-01-02] - checkout with: passes the inputs and fixed safe settings'
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-35: checkout の with.repository は ${{ inputs.repo }} である'
+        It '[Normal] T-CCR-ACTCCR-35: checkout の with.repository は ${{ inputs.repo }} である'
           When call _act_step_with repository checkout
           The output should equal '${{ inputs.repo }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-36: checkout の with.ref は ${{ inputs.version }} そのものである'
+        It '[Normal] T-CCR-ACTCCR-36: checkout の with.ref は version、自リポジトリなら default branch、それ以外は空の順である'
           When call _act_step_with ref checkout
-          The output should equal '${{ inputs.version }}'
+          The output should equal "$_ACT_CHECKOUT_REF"
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-37: checkout の with.path は ${{ inputs.path }} である'
+        It '[Normal] T-CCR-ACTCCR-37: checkout の with.path は ${{ inputs.path }} である'
           When call _act_step_with path checkout
           The output should equal '${{ inputs.path }}'
         End
 
-        It '[Normal] T-CCR-ACT-38: checkout の with.fetch-depth は 1 である'
+        It '[Normal] T-CCR-ACTCCR-38: checkout の with.fetch-depth は 1 である'
           When call _act_step_with fetch-depth checkout
           The output should equal '1'
         End
 
-        It '[Normal] T-CCR-ACT-39: checkout の with.persist-credentials は false である'
+        It '[Normal] T-CCR-ACTCCR-39: checkout の with.persist-credentials は false である'
           When call _act_step_with persist-credentials checkout
           The output should equal 'false'
         End
       End
 
       Describe 'Then: [N-013-03:T-01-03] - checkout has no token, no error suppression and no forced run; it is the only uses step'
-        It '[Error] T-CCR-ACT-40: checkout に with.token がない'
+        It '[Error] T-CCR-ACTCCR-40: checkout に with.token がない'
           When call _act_step_with token checkout
           The status should be success
           The output should be blank
         End
 
-        It '[Error] T-CCR-ACT-41: checkout に continue-on-error キーがない'
+        It '[Error] T-CCR-ACTCCR-41: checkout に continue-on-error キーがない'
           When call ys_step_has_key continue-on-error checkout "$_ACT_YML"
           The status should equal 1
         End
 
-        It '[Error] T-CCR-ACT-42: checkout の if: は step の実行を強制しない'
+        It '[Error] T-CCR-ACTCCR-42: checkout の if: は step の実行を強制しない'
           When call _act_if_forces_run checkout
           The output should equal 'not-forced'
         End
 
-        It '[Error] T-CCR-ACT-43: uses: を持つ step は checkout だけである'
+        It '[Error] T-CCR-ACTCCR-43: uses: を持つ step は checkout だけである'
           When call _act_uses_steps
           The output should equal 'checkout'
         End
       End
 
+      Describe 'Then: [N-028-01:T-01-01] - checkout-error reports the tag and repository of a failed checkout'
+        It '[Normal] T-CCR-ACTCCR-78: checkout-error の shell は bash である'
+          When call ys_step_value shell checkout-error "$_ACT_YML"
+          The output should equal 'bash'
+        End
+
+        # shellcheck disable=SC2016
+        It '[Normal] T-CCR-ACTCCR-79: checkout-error の env INPUT_REPO は ${{ inputs.repo }} である'
+          When call ys_step_env INPUT_REPO checkout-error "$_ACT_YML"
+          The output should equal '${{ inputs.repo }}'
+        End
+
+        # shellcheck disable=SC2016
+        It '[Normal] T-CCR-ACTCCR-80: checkout-error の env INPUT_VERSION は ${{ inputs.version }} である'
+          When call ys_step_env INPUT_VERSION checkout-error "$_ACT_YML"
+          The output should equal '${{ inputs.version }}'
+        End
+      End
+
+      Describe 'Then: [N-028-01:T-01-02] - checkout-error has no inline inputs expression and no continue-on-error'
+        # shellcheck disable=SC2016
+        It '[Error] T-CCR-ACTCCR-84: checkout-error の run に ${{ inputs. の直接展開がない'
+          When call ys_step_run checkout-error "$_ACT_YML"
+          The status should be success
+          The output should not include '${{ inputs.'
+        End
+
+        It '[Error] T-CCR-ACTCCR-85: checkout-error に continue-on-error キーがない'
+          When call ys_step_has_key continue-on-error checkout-error "$_ACT_YML"
+          The status should equal 1
+        End
+      End
+
+      Describe 'Then: [N-028-01:T-01-03] - checkout-error is skipped for an empty version (default branch)'
+        It '[Edge] T-CCR-ACTCCR-86: checkout-error の if: は checkout の失敗かつ version が空でない場合だけを指す'
+          When call ys_step_value if checkout-error "$_ACT_YML"
+          The output should equal "$_ACT_CHECKOUT_ERROR_IF"
+        End
+      End
+
       Describe 'Then: [N-013-04:T-01-01] - report has id report and shell bash'
-        It '[Normal] T-CCR-ACT-53: report の id は report である'
+        It '[Normal] T-CCR-ACTCCR-53: report の id は report である'
           When call ys_step_value id report "$_ACT_YML"
           The output should equal 'report'
         End
 
-        It '[Normal] T-CCR-ACT-54: report の shell は bash である'
+        It '[Normal] T-CCR-ACTCCR-54: report の shell は bash である'
           When call ys_step_value shell report "$_ACT_YML"
           The output should equal 'bash'
         End
@@ -751,19 +811,19 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
       Describe 'Then: [N-013-04:T-01-02] - report receives repo, version and path only through env'
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-55: report の env INPUT_REPO は ${{ inputs.repo }} である'
+        It '[Normal] T-CCR-ACTCCR-55: report の env INPUT_REPO は ${{ inputs.repo }} である'
           When call ys_step_env INPUT_REPO report "$_ACT_YML"
           The output should equal '${{ inputs.repo }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-56: report の env INPUT_VERSION は ${{ inputs.version }} である'
+        It '[Normal] T-CCR-ACTCCR-56: report の env INPUT_VERSION は ${{ inputs.version }} である'
           When call ys_step_env INPUT_VERSION report "$_ACT_YML"
           The output should equal '${{ inputs.version }}'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACT-57: report の env INPUT_PATH は ${{ inputs.path }} である'
+        It '[Normal] T-CCR-ACTCCR-57: report の env INPUT_PATH は ${{ inputs.path }} である'
           When call ys_step_env INPUT_PATH report "$_ACT_YML"
           The output should equal '${{ inputs.path }}'
         End
@@ -771,13 +831,13 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
       Describe 'Then: [N-013-04:T-01-03] - report has no inline inputs expression and no continue-on-error'
         # shellcheck disable=SC2016
-        It '[Error] T-CCR-ACT-58: report の run に ${{ inputs. の直接展開がない'
+        It '[Error] T-CCR-ACTCCR-58: report の run に ${{ inputs. の直接展開がない'
           When call ys_step_run report "$_ACT_YML"
           The status should be success
           The output should not include '${{ inputs.'
         End
 
-        It '[Error] T-CCR-ACT-59: report に continue-on-error キーがない'
+        It '[Error] T-CCR-ACTCCR-59: report に continue-on-error キーがない'
           When call ys_step_has_key continue-on-error report "$_ACT_YML"
           The status should equal 1
         End
@@ -794,13 +854,13 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: a non-empty version is given'
       Describe 'Then: [N-013-04:T-01-04] - report writes and logs <repo>@<version> / <path>'
-        It '[Normal] T-CCR-ACT-60: GITHUB_OUTPUT に checked-out=<repo>@<version> / <path> が書かれる'
+        It '[Normal] T-CCR-ACTCCR-60: GITHUB_OUTPUT に checked-out=<repo>@<version> / <path> が書かれる'
           When call _act_report_output aglabo/global-configs v0.0.1 configs/security-configs
           The status should be success
           The output should equal 'checked-out=aglabo/global-configs@v0.0.1 / configs/security-configs'
         End
 
-        It '[Normal] T-CCR-ACT-61: 標準出力は <repo>@<version> / <path> の 1 行だけである'
+        It '[Normal] T-CCR-ACTCCR-61: 標準出力は <repo>@<version> / <path> の 1 行だけである'
           When call _act_run_report aglabo/global-configs v0.0.1 configs/security-configs
           The status should be success
           The lines of output should equal 1
@@ -811,13 +871,13 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: version is empty (default branch)'
       Describe 'Then: [N-013-05:T-01-01] - report uses latest as the tag'
-        It '[Normal] T-CCR-ACT-63: version が空なら GITHUB_OUTPUT に checked-out=<repo>@latest / <path> が書かれる'
+        It '[Normal] T-CCR-ACTCCR-63: version が空なら GITHUB_OUTPUT に checked-out=<repo>@latest / <path> が書かれる'
           When call _act_report_output aglabo/global-configs '' configs/global-configs
           The status should be success
           The output should equal 'checked-out=aglabo/global-configs@latest / configs/global-configs'
         End
 
-        It '[Normal] T-CCR-ACT-64: version が空なら標準出力は <repo>@latest / <path> の 1 行だけである'
+        It '[Normal] T-CCR-ACTCCR-64: version が空なら標準出力は <repo>@latest / <path> の 1 行だけである'
           When call _act_run_report aglabo/global-configs '' configs/global-configs
           The status should be success
           The lines of output should equal 1
@@ -831,10 +891,26 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
       AfterEach '_act_cwd_teardown'
 
       Describe 'Then: [N-013-04:T-01-05] - path is reported as given, not as an absolute path'
-        It '[Edge] T-CCR-ACT-62: 別の cwd と GITHUB_WORKSPACE があっても path は入力のまま報告される'
+        It '[Edge] T-CCR-ACTCCR-62: 別の cwd と GITHUB_WORKSPACE があっても path は入力のまま報告される'
           When call _act_run_report_in "$_ACT_CWD" aglabo/global-configs v0.0.1 configs/security-configs
           The status should be success
           The output should equal 'aglabo/global-configs@v0.0.1 / configs/security-configs'
+        End
+      End
+    End
+  End
+
+  ##
+  # The run: body of the checkout-error step, read from the real action.yml and
+  # run with bash.
+  Describe 'Given: the checkout-error step run body is executed with env'
+    Describe 'When: the checkout of a non-existent tag has failed'
+      Describe 'Then: [N-028-01:T-01-01] - checkout-error reports the tag and repository of a failed checkout'
+        It '[Normal] T-CCR-ACTCCR-81: タグ名と repo を含む ::error:: 行を 1 行だけ出力して exit 1 する'
+          When call _act_run_checkout_error aglabo/global-configs v999.999.999
+          The status should equal 1
+          The lines of output should equal 1
+          The output should equal "::error::version: could not check out tag 'v999.999.999' of aglabo/global-configs. Check that the tag exists and the repository is readable."
         End
       End
     End
@@ -849,20 +925,20 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the validate-inputs step checks run against a broken copy'
       Describe 'Then: [N-013-02:T-01-04] - the static readers turn RED when the step is broken'
-        It '[Error] T-CCR-ACT-30: validate-inputs に continue-on-error: true を足したコピーは検出される'
+        It '[Error] T-CCR-ACTCCR-30: validate-inputs に continue-on-error: true を足したコピーは検出される'
           _mut=$(ys_mutant_add_key continue-on-error validate-inputs true "$_ACT_YML")
           When call ys_step_value continue-on-error validate-inputs "$_mut"
           The status should be success
           The output should equal 'true'
         End
 
-        It '[Error] T-CCR-ACT-74: validate-inputs に値が空の continue-on-error: を足したコピーも検出される'
+        It '[Error] T-CCR-ACTCCR-74: validate-inputs に値が空の continue-on-error: を足したコピーも検出される'
           _mut=$(ys_mutant_add_key continue-on-error validate-inputs '' "$_ACT_YML")
           When call ys_step_has_key continue-on-error validate-inputs "$_mut"
           The status should be success
         End
 
-        It '[Error] T-CCR-ACT-31: env INPUT_PATH を消したコピーは env の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-31: env INPUT_PATH を消したコピーは env の検査と一致しない'
           _mut=$(ys_mutant_del_env INPUT_PATH validate-inputs "$_ACT_YML")
           When call ys_step_env INPUT_PATH validate-inputs "$_mut"
           The status should be success
@@ -871,7 +947,7 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
       End
 
       Describe 'Then: [N-013-06:T-01-03] - the env and run checks no longer match a broken validate-inputs step'
-        It '[Error] T-CCR-ACT-68: validate-inputs の env INPUT_VERSION を消したコピーは env の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-68: validate-inputs の env INPUT_VERSION を消したコピーは env の検査と一致しない'
           _mut=$(ys_mutant_del_env INPUT_VERSION validate-inputs "$_ACT_YML")
           When call ys_step_env INPUT_VERSION validate-inputs "$_mut"
           The status should be success
@@ -879,7 +955,7 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
         End
 
         # shellcheck disable=SC2016
-        It '[Error] T-CCR-ACT-69: validate-inputs の run が別のスクリプトを呼ぶコピーは run 行の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-69: validate-inputs の run が別のスクリプトを呼ぶコピーは run 行の検査と一致しない'
           _mut=$(_act_mutant_copy 's/scripts\/validate-inputs\.sh/scripts\/other.sh/')
           When call ys_step_run validate-inputs "$_mut"
           The status should be success
@@ -891,7 +967,7 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the step order reader runs against a copy with the runs section indented deeper'
       Describe 'Then: [N-013-07:T-01-01] - the step order does not depend on the runs indentation'
-        It '[Edge] T-CCR-ACT-72: runs を 2 スペース深くインデントしたコピーでも step 順は validate-inputs, checkout, report である'
+        It '[Edge] T-CCR-ACTCCR-72: runs を 2 スペース深くインデントしたコピーでも step 順は validate-inputs, checkout, checkout-error, report である'
           _mut=$(ys_mutant_reindent "$_ACT_YML")
           When call _act_step_names "$_mut"
           The status should be success
@@ -903,26 +979,26 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the checkout step readers run against boundary-form copies'
       Describe 'Then: [N-013-03:T-01-04] - the readers handle the uses comment and if: expression forms'
-        It '[Edge] T-CCR-ACT-44: uses の末尾コメントを消したコピーでも SHA 固定参照と一致する'
+        It '[Edge] T-CCR-ACTCCR-44: uses の末尾コメントを消したコピーでも SHA 固定参照と一致する'
           _mut=$(_act_mutant_copy 's/^\(      uses: [^ ]*\) # v7\.0\.1$/\1/')
           When call _act_uses_ref checkout "$_mut"
           The output should equal "$_ACT_CHECKOUT_USES"
         End
 
         # shellcheck disable=SC2016
-        It '[Edge] T-CCR-ACT-45: checkout に if: ${{ always() }} を足したコピーは実行強制と判定される'
+        It '[Edge] T-CCR-ACTCCR-45: checkout に if: ${{ always() }} を足したコピーは実行強制と判定される'
           _mut=$(ys_mutant_add_key if checkout '${{ always() }}' "$_ACT_YML")
           When call _act_if_forces_run checkout "$_mut"
           The output should equal 'forced'
         End
 
-        It '[Edge] T-CCR-ACT-46: checkout に if: failure() を足したコピーは実行強制と判定される'
+        It '[Edge] T-CCR-ACTCCR-46: checkout に if: failure() を足したコピーは実行強制と判定される'
           _mut=$(ys_mutant_add_key if checkout 'failure()' "$_ACT_YML")
           When call _act_if_forces_run checkout "$_mut"
           The output should equal 'forced'
         End
 
-        It '[Edge] T-CCR-ACT-47: checkout に if: success() を足したコピーは実行強制と判定されない'
+        It '[Edge] T-CCR-ACTCCR-47: checkout に if: success() を足したコピーは実行強制と判定されない'
           _mut=$(ys_mutant_add_key if checkout 'success()' "$_ACT_YML")
           When call _act_if_forces_run checkout "$_mut"
           The output should equal 'not-forced'
@@ -930,9 +1006,9 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
       End
 
       Describe 'Then: [N-013-07:T-01-02] - the exact pin check ignores only whitespace and a trailing # comment'
-        # Unlike T-CCR-ACT-44, the separating space stays: the uses: line ends
+        # Unlike T-CCR-ACTCCR-44, the separating space stays: the uses: line ends
         # in trailing whitespace after the SHA.
-        It '[Edge] T-CCR-ACT-73: uses のコメント文字列 # v7.0.1 だけを消した (末尾空白が残る) コピーでも SHA 固定参照と一致する'
+        It '[Edge] T-CCR-ACTCCR-73: uses のコメント文字列 # v7.0.1 だけを消した (末尾空白が残る) コピーでも SHA 固定参照と一致する'
           _mut=$(_act_mutant_copy 's/# v7\.0\.1$//')
           When call _act_uses_ref checkout "$_mut"
           The status should be success
@@ -945,41 +1021,61 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
     Describe 'When: the checkout step checks run against a broken copy'
       Describe 'Then: [N-013-03:T-01-05] - the static readers turn RED when the checkout step is broken'
         # shellcheck disable=SC2016
-        It "[Error] T-CCR-ACT-48: checkout の ref を \${{ inputs.version || 'main' }} にしたコピーは検出される"
+        It "[Error] T-CCR-ACTCCR-48: checkout の ref を \${{ inputs.version || 'main' }} にしたコピーは検出される"
           _mut=$(_act_mutant_set_with ref checkout "\${{ inputs.version || 'main' }}" "$_ACT_YML")
           When call _act_step_with ref checkout "$_mut"
           The status should be success
-          The output should include '||'
+          The output should not equal "$_ACT_CHECKOUT_REF"
+          The output should equal "\${{ inputs.version || 'main' }}"
         End
 
         # shellcheck disable=SC2016
-        It '[Error] T-CCR-ACT-49: checkout の with: に token を足したコピーは検出される'
+        It '[Error] T-CCR-ACTCCR-87: ref から自リポジトリの条件を消したコピーは ref の検査と一致しない'
+          _mut=$(_act_mutant_copy 's/inputs\.repo == github\.repository && //')
+          When call _act_step_with ref checkout "$_mut"
+          The status should be success
+          The output should not equal "$_ACT_CHECKOUT_REF"
+          The output should equal "\${{ inputs.version || (github.event.repository.default_branch) || '' }}"
+        End
+
+        # shellcheck disable=SC2016
+        It '[Error] T-CCR-ACTCCR-88: ref を ${{ inputs.version }} だけに戻したコピーは ref の検査と一致しない'
+          _mut=$(_act_mutant_copy 's/^\(        ref: \${{ inputs\.version\) || .* }}$/\1 }}/')
+          When call _act_step_with ref checkout "$_mut"
+          The status should be success
+          The output should not equal "$_ACT_CHECKOUT_REF"
+          The output should equal '${{ inputs.version }}'
+          The contents of file "$_ACT_YML" should include "ref: ${_ACT_CHECKOUT_REF}"
+        End
+
+        # shellcheck disable=SC2016
+        It '[Error] T-CCR-ACTCCR-49: checkout の with: に token を足したコピーは検出される'
           _mut=$(_act_mutant_set_with token checkout '${{ github.token }}' "$_ACT_YML")
           When call _act_step_with token checkout "$_mut"
           The status should be success
           The output should equal '${{ github.token }}'
         End
 
-        It '[Error] T-CCR-ACT-50: checkout に continue-on-error: true を足したコピーは検出される'
+        It '[Error] T-CCR-ACTCCR-50: checkout に continue-on-error: true を足したコピーは検出される'
           _mut=$(ys_mutant_add_key continue-on-error checkout true "$_ACT_YML")
           When call ys_step_value continue-on-error checkout "$_mut"
           The status should be success
           The output should equal 'true'
         End
 
-        It '[Error] T-CCR-ACT-75: checkout に値が空の continue-on-error: を足したコピーも検出される'
+        It '[Error] T-CCR-ACTCCR-75: checkout に値が空の continue-on-error: を足したコピーも検出される'
           _mut=$(ys_mutant_add_key continue-on-error checkout '' "$_ACT_YML")
           When call ys_step_has_key continue-on-error checkout "$_mut"
           The status should be success
         End
 
-        It '[Error] T-CCR-ACT-51: checkout に if: always() を足したコピーは検出される'
+        It '[Error] T-CCR-ACTCCR-51: checkout に if: always() を足したコピーは検出される'
           _mut=$(ys_mutant_add_key if checkout 'always()' "$_ACT_YML")
           When call _act_if_forces_run checkout "$_mut"
           The output should equal 'forced'
         End
 
-        It '[Error] T-CCR-ACT-52: report に uses: を足したコピーは uses step が 2 つと検出される'
+        It '[Error] T-CCR-ACTCCR-52: report に uses: を足したコピーは uses step が 2 つと検出される'
           _mut=$(ys_mutant_add_key uses report "$_ACT_CHECKOUT_USES" "$_ACT_YML")
           When call _act_uses_steps "$_mut"
           The output should equal 'checkout report'
@@ -987,14 +1083,14 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
       End
 
       Describe 'Then: [N-013-06:T-01-02] - the exact SHA pin check no longer matches a copy with a changed checkout ref'
-        It '[Error] T-CCR-ACT-66: actions/checkout@v4 に戻したコピーは SHA 固定参照の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-66: actions/checkout@v4 に戻したコピーは SHA 固定参照の検査と一致しない'
           _mut=$(_act_mutant_copy 's/actions\/checkout@[0-9a-f]\{40\}/actions\/checkout@v4/')
           When call _act_uses_ref checkout "$_mut"
           The output should not equal "$_ACT_CHECKOUT_USES"
           The output should equal 'actions/checkout@v4'
         End
 
-        It '[Error] T-CCR-ACT-67: SHA の後に @v4 を足したコピーは SHA 固定参照の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-67: SHA の後に @v4 を足したコピーは SHA 固定参照の検査と一致しない'
           _mut=$(_act_mutant_copy 's/\(actions\/checkout@[0-9a-f]\{40\}\)/\1@v4/')
           When call _act_uses_ref checkout "$_mut"
           The output should not equal "$_ACT_CHECKOUT_USES"
@@ -1003,9 +1099,28 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
       End
     End
 
+    Describe 'When: the checkout-error step checks run against a broken copy'
+      Describe 'Then: [N-028-01:T-01-02] - the static readers no longer match a broken checkout-error step'
+        It '[Error] T-CCR-ACTCCR-82: checkout-error の if: を消したコピーは if の検査と一致しない'
+          _mut=$(_act_mutant_copy '/^      id: checkout-error$/,/^      shell:/{/^      if:/d;}')
+          When call ys_step_value if checkout-error "$_mut"
+          The status should be success
+          The output should be blank
+          The contents of file "$_ACT_YML" should include "if: ${_ACT_CHECKOUT_ERROR_IF}"
+        End
+
+        It '[Error] T-CCR-ACTCCR-83: checkout-error の env INPUT_VERSION を消したコピーは env の検査と一致しない'
+          _mut=$(ys_mutant_del_env INPUT_VERSION checkout-error "$_ACT_YML")
+          When call ys_step_env INPUT_VERSION checkout-error "$_mut"
+          The status should be success
+          The output should be blank
+        End
+      End
+    End
+
     Describe 'When: the inputs section check runs against a broken copy'
       Describe 'Then: [N-013-06:T-01-01] - the input-set check no longer matches a copy with an input removed'
-        It '[Error] T-CCR-ACT-65: path input を消したコピーは input 集合の検査と一致しない'
+        It '[Error] T-CCR-ACTCCR-65: path input を消したコピーは input 集合の検査と一致しない'
           _mut=$(_act_mutant_copy '/^  path:$/,/^    required: true$/d')
           When call _act_input_names "$_mut"
           The status should be success
@@ -1017,21 +1132,21 @@ Describe 'T-CCR-ACT: _ca-checkout-repos/action.yml'
 
     Describe 'When: the report step checks run against a broken copy'
       Describe 'Then: [N-013-06:T-01-04] - the report step checks detect a broken copy'
-        It '[Error] T-CCR-ACT-70: report に continue-on-error: true を足したコピーは検出される'
+        It '[Error] T-CCR-ACTCCR-70: report に continue-on-error: true を足したコピーは検出される'
           _mut=$(ys_mutant_add_key continue-on-error report true "$_ACT_YML")
           When call ys_step_value continue-on-error report "$_mut"
           The status should be success
           The output should equal 'true'
         End
 
-        It '[Error] T-CCR-ACT-76: report に値が空の continue-on-error: を足したコピーも検出される'
+        It '[Error] T-CCR-ACTCCR-76: report に値が空の continue-on-error: を足したコピーも検出される'
           _mut=$(ys_mutant_add_key continue-on-error report '' "$_ACT_YML")
           When call ys_step_has_key continue-on-error report "$_mut"
           The status should be success
         End
 
         # shellcheck disable=SC2016
-        It '[Error] T-CCR-ACT-71: report の run に ${{ inputs.version }} を書いたコピーは直接展開と検出される'
+        It '[Error] T-CCR-ACTCCR-71: report の run に ${{ inputs.version }} を書いたコピーは直接展開と検出される'
           _mut=$(_act_mutant_copy 's/tag="\${INPUT_VERSION:-latest}"/tag="${{ inputs.version }}"/')
           When call ys_step_run report "$_mut"
           The status should be success

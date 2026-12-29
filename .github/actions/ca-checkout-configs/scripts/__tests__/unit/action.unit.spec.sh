@@ -186,117 +186,141 @@ _wf_step() {
   '
 }
 
+##
+# Print the run: body lines of one step of a job.
+# @arg $1 job — job id, $2 step — step name
+# @stdout the body lines (blank when the step or its run: | is absent)
+_wf_step_run() {
+  _wf_step "$1" "$2" | awk '
+    in_run && /^      [^ ]/ { in_run = 0 }
+    in_run { print }
+    /^        run: \|/ { in_run = 1 }
+  '
+}
+
+##
+# Succeed when both steps exist in the job and the first one comes earlier.
+# @arg $1 job — job id, $2 first — step name, $3 second — step name
+# @return 0 when first precedes second, 1 otherwise (a missing step included)
+_wf_step_precedes() {
+  _wf_job "$1" | awk -v first="      - name: $2" -v second="      - name: $3" '
+    $0 == first { a = NR }
+    $0 == second { b = NR }
+    END { exit !(a && b && a < b) }
+  '
+}
+
 # --- テスト本体 ---
 ##
 # action.yml of the public composite action ca-checkout-configs.
 # Static checks on the metadata, inputs, outputs and runs steps.
-Describe 'T-CGC-ACT: ca-checkout-configs/action.yml'
+Describe 'T-CGC-ACTCGC: ca-checkout-configs/action.yml'
   Describe 'Given: ca-checkout-configs/action.yml is read as static text'
     Describe 'When: the top-level metadata is inspected'
-      It '[Normal] T-CGC-ACT-01: name は checkout-configs である'
+      It '[Normal] T-CGC-ACTCGC-01: name は checkout-configs である'
         When call _act_top_value name
         The output should equal 'checkout-configs'
       End
 
-      It '[Normal] T-CGC-ACT-02: runs.using は composite である'
+      It '[Normal] T-CGC-ACTCGC-02: runs.using は composite である'
         When call _act_runs_using
         The output should equal 'composite'
       End
     End
 
     Describe 'When: the inputs section is inspected'
-      It '[Normal] T-CGC-ACT-03: inputs は repo と security-configs-version である'
+      It '[Normal] T-CGC-ACTCGC-03: inputs は repo と security-configs-version である'
         When call _act_child_names inputs
         The output should equal "$(printf 'repo\nsecurity-configs-version')"
       End
 
-      It '[Normal] T-CGC-ACT-28: repo の default の生テキストは "aglabo/global-configs" である'
+      It '[Normal] T-CGC-ACTCGC-28: repo の default の生テキストは "aglabo/global-configs" である'
         When call _act_child_raw_field inputs repo default
         The output should equal '"aglabo/global-configs"'
       End
 
-      It '[Normal] T-CGC-ACT-30: repo は required: false である'
+      It '[Normal] T-CGC-ACTCGC-30: repo は required: false である'
         When call _act_child_field inputs repo required
         The output should equal 'false'
       End
 
-      It '[Normal] T-CGC-ACT-29: repo は空でない description を持つ'
+      It '[Normal] T-CGC-ACTCGC-29: repo は空でない description を持つ'
         When call _act_child_field inputs repo description
         The output should not be blank
       End
 
-      It '[Normal] T-CGC-ACT-04: security-configs-version は required: false である'
+      It '[Normal] T-CGC-ACTCGC-04: security-configs-version は required: false である'
         When call _act_child_field inputs security-configs-version required
         The output should equal 'false'
       End
 
-      It '[Normal] T-CGC-ACT-05: security-configs-version の default の生テキストは "v0.0.2" である'
+      It '[Normal] T-CGC-ACTCGC-05: security-configs-version の default の生テキストは "v0.0.2" である'
         When call _act_child_raw_field inputs security-configs-version default
         The output should equal '"v0.0.2"'
       End
 
-      It '[Normal] T-CGC-ACT-06: security-configs-version は空でない description を持つ'
+      It '[Normal] T-CGC-ACTCGC-06: security-configs-version は空でない description を持つ'
         When call _act_child_field inputs security-configs-version description
         The output should not be blank
       End
     End
 
     Describe 'When: the outputs section is inspected'
-      It '[Normal] T-CGC-ACT-07: outputs は global-configs と security-configs である'
+      It '[Normal] T-CGC-ACTCGC-07: outputs は global-configs と security-configs である'
         When call _act_child_names outputs
         The output should equal "$(printf 'global-configs\nsecurity-configs')"
       End
 
-      It '[Normal] T-CGC-ACT-08: global-configs の value は steps.global-configs の checked-out である'
+      It '[Normal] T-CGC-ACTCGC-08: global-configs の value は steps.global-configs の checked-out である'
         When call _act_child_field outputs global-configs value
         The output should equal '${{ steps.global-configs.outputs.checked-out }}'
       End
 
-      It '[Normal] T-CGC-ACT-09: security-configs の value は steps.security-configs の checked-out である'
+      It '[Normal] T-CGC-ACTCGC-09: security-configs の value は steps.security-configs の checked-out である'
         When call _act_child_field outputs security-configs value
         The output should equal '${{ steps.security-configs.outputs.checked-out }}'
       End
     End
 
     Describe 'When: the runs steps are inspected'
-      It '[Normal] T-CGC-ACT-10: runs.steps の name はファイル順に global-configs, security-configs である'
+      It '[Normal] T-CGC-ACTCGC-10: runs.steps の name はファイル順に global-configs, security-configs である'
         When call _act_step_names
         The output should equal "$_ACT_STEP_NAMES"
       End
 
-      It '[Normal] T-CGC-ACT-11: uses: を持つ step は 2 つとも _ca-checkout-repos である'
+      It '[Normal] T-CGC-ACTCGC-11: uses: を持つ step は 2 つとも _ca-checkout-repos である'
         When call _act_uses_steps
         The output should equal "$_ACT_STEP_NAMES"
       End
 
-      It '[Normal] T-CGC-ACT-12: global-configs の uses は $/ 形式の _ca-checkout-repos である'
+      It '[Normal] T-CGC-ACTCGC-12: global-configs の uses は $/ 形式の _ca-checkout-repos である'
         When call ys_step_value uses global-configs "$_ACT_YML"
         The output should equal "$_ACT_REPOS_USES"
       End
 
-      It '[Normal] T-CGC-ACT-13: security-configs の uses は $/ 形式の _ca-checkout-repos である'
+      It '[Normal] T-CGC-ACTCGC-13: security-configs の uses は $/ 形式の _ca-checkout-repos である'
         When call ys_step_value uses security-configs "$_ACT_YML"
         The output should equal "$_ACT_REPOS_USES"
       End
     End
 
     Describe 'When: the global-configs (latest) step with: is inspected'
-      It '[Normal] T-CGC-ACT-14: with.repo は ${{ inputs.repo }} である'
+      It '[Normal] T-CGC-ACTCGC-14: with.repo は ${{ inputs.repo }} である'
         When call _act_step_with repo global-configs
         The output should equal '${{ inputs.repo }}'
       End
 
-      It '[Normal] T-CGC-ACT-15: with.version は空文字 "" である (デフォルトブランチ)'
+      It '[Normal] T-CGC-ACTCGC-15: with.version は空文字 "" である (デフォルトブランチ)'
         When call _act_step_with version global-configs
         The output should equal '""'
       End
 
-      It '[Normal] T-CGC-ACT-16: with.path は configs/global-configs である'
+      It '[Normal] T-CGC-ACTCGC-16: with.path は configs/global-configs である'
         When call _act_step_with path global-configs
         The output should equal 'configs/global-configs'
       End
 
-      It '[Error] T-CGC-ACT-17: with.version-required を持たない (version は任意)'
+      It '[Error] T-CGC-ACTCGC-17: with.version-required を持たない (version は任意)'
         When call _act_step_with version-required global-configs
         The status should be success
         The output should be blank
@@ -304,39 +328,39 @@ Describe 'T-CGC-ACT: ca-checkout-configs/action.yml'
     End
 
     Describe 'When: the security-configs (versioned) step with: is inspected'
-      It '[Normal] T-CGC-ACT-18: with.repo は ${{ inputs.repo }} である'
+      It '[Normal] T-CGC-ACTCGC-18: with.repo は ${{ inputs.repo }} である'
         When call _act_step_with repo security-configs
         The output should equal '${{ inputs.repo }}'
       End
 
-      It '[Normal] T-CGC-ACT-19: with.version は ${{ inputs.security-configs-version }} である'
+      It '[Normal] T-CGC-ACTCGC-19: with.version は ${{ inputs.security-configs-version }} である'
         When call _act_step_with version security-configs
         The output should equal '${{ inputs.security-configs-version }}'
       End
 
-      It '[Normal] T-CGC-ACT-20: with.version-required は "true" である'
+      It '[Normal] T-CGC-ACTCGC-20: with.version-required は "true" である'
         When call _act_step_with version-required security-configs
         The output should equal '"true"'
       End
 
-      It '[Normal] T-CGC-ACT-21: with.path は configs/security-configs である'
+      It '[Normal] T-CGC-ACTCGC-21: with.path は configs/security-configs である'
         When call _act_step_with path security-configs
         The output should equal 'configs/security-configs'
       End
     End
 
     Describe 'When: the steps are checked for unsafe settings'
-      It '[Error] T-CGC-ACT-22: global-configs に continue-on-error キーがない'
+      It '[Error] T-CGC-ACTCGC-22: global-configs に continue-on-error キーがない'
         When call ys_step_has_key continue-on-error global-configs "$_ACT_YML"
         The status should equal 1
       End
 
-      It '[Error] T-CGC-ACT-23: security-configs に continue-on-error キーがない'
+      It '[Error] T-CGC-ACTCGC-23: security-configs に continue-on-error キーがない'
         When call ys_step_has_key continue-on-error security-configs "$_ACT_YML"
         The status should equal 1
       End
 
-      It '[Error] T-CGC-ACT-24: どちらの step にも with.token がない'
+      It '[Error] T-CGC-ACTCGC-24: どちらの step にも with.token がない'
         When call _act_tokens
         The status should be success
         The output should be blank
@@ -352,21 +376,21 @@ Describe 'T-CGC-ACT: ca-checkout-configs/action.yml'
     AfterEach 'ys_mutant_teardown'
 
     Describe 'When: a check runs against a broken copy'
-      It '[Error] T-CGC-ACT-25: default を v0.0.1 に変えたコピーは default の検査と一致しない'
+      It '[Error] T-CGC-ACTCGC-25: default を v0.0.1 に変えたコピーは default の検査と一致しない'
         _mut=$(_act_mutant_copy 's/default: "v0.0.2"/default: "v0.0.1"/')
         When call _act_default_of "$_mut"
         The output should not equal '"v0.0.2"'
         The output should equal '"v0.0.1"'
       End
 
-      It '[Error] T-CGC-ACT-26: version-required を消したコピーは検査と一致しない'
+      It '[Error] T-CGC-ACTCGC-26: version-required を消したコピーは検査と一致しない'
         _mut=$(_act_mutant_copy '/version-required: "true"/d')
         When call _act_step_with version-required security-configs "$_mut"
         The status should be success
         The output should be blank
       End
 
-      It '[Error] T-CGC-ACT-27: security-configs に continue-on-error: true を足したコピーは検出される'
+      It '[Error] T-CGC-ACTCGC-27: security-configs に continue-on-error: true を足したコピーは検出される'
         _mut=$(ys_mutant_add_key continue-on-error security-configs true "$_ACT_YML")
         When call ys_step_value continue-on-error security-configs "$_mut"
         The status should be success
@@ -380,28 +404,28 @@ End
 # The invalid-version contract, read from action.yml: the version reaches the
 # versioned checkout unchanged and required, so a malformed or nonexistent
 # version fails instead of falling back.
-Describe 'T-CGC-VER: invalid version handling (static)'
+Describe 'T-CGC-VERCGC: invalid version handling (static)'
   BeforeEach 'ys_mutant_setup'
   AfterEach 'ys_mutant_teardown'
 
-  It '[Error] T-CGC-VER-01: security-configs の with.version に || によるフォールバックがない'
+  It '[Error] T-CGC-VERCGC-01: security-configs の with.version に || によるフォールバックがない'
     When call _act_step_with version security-configs
     The output should not include '||'
   End
 
-  It '[Error] T-CGC-VER-02: security-configs の with.version は空でも空文字リテラルでもない'
+  It '[Error] T-CGC-VERCGC-02: security-configs の with.version は空でも空文字リテラルでもない'
     When call _act_step_with version security-configs
     The output should not equal '""'
     The output should not be blank
   End
 
-  It '[Error] T-CGC-VER-03: version にフォールバックを足したコピーは検出される'
+  It '[Error] T-CGC-VERCGC-03: version にフォールバックを足したコピーは検出される'
     _mut=$(_act_mutant_copy "s/version: \${{ inputs.security-configs-version }}/version: \${{ inputs.security-configs-version || 'v0.0.1' }}/")
     When call _act_step_with version security-configs "$_mut"
     The output should include '||'
   End
 
-  It '[Error] T-CGC-VER-04: security-configs の version を "" にしたコピーは検出される'
+  It '[Error] T-CGC-VERCGC-04: security-configs の version を "" にしたコピーは検出される'
     _mut=$(_act_mutant_copy 's/version: ${{ inputs.security-configs-version }}/version: ""/')
     When call _act_step_with version security-configs "$_mut"
     The output should equal '""'
@@ -449,5 +473,81 @@ Describe 'T-CGC-WF: test-checkout-configs job in _tests_ca_composite-actions.yml
     The output should include '      - test-checkout-configs'
     The output should include 'needs.test-checkout-configs.result'
     The output should include '"${RESULT_CHECKOUT_CONFIGS}" = "success"'
+  End
+
+  It '[Normal] T-CGC-WF-08: 既定以外の repo のケースは actions/checkout と v7.0.1 を渡す'
+    When call _wf_step "$_WF_JOB" 'Test ca-checkout-configs (repo=actions/checkout)'
+    The output should include 'uses: $/.github/actions/ca-checkout-configs'
+    The output should include 'repo: actions/checkout'
+    The output should include 'security-configs-version: v7.0.1'
+    The output should include "if: steps.checkout.outcome == 'success'"
+  End
+
+  It '[Normal] T-CGC-WF-09: 既定以外の repo の検証 step は両方の出力が指定 repo を指すことを要求する'
+    When call _wf_step "$_WF_JOB" 'Verify non-default repo'
+    The output should include "if: steps.test-custom-repo.outcome == 'success'"
+    The output should include 'steps.test-custom-repo.outputs.global-configs'
+    The output should include 'steps.test-custom-repo.outputs.security-configs'
+    The output should include 'actions/checkout@latest / configs/global-configs'
+    The output should include 'actions/checkout@v7.0.1 / configs/security-configs'
+  End
+
+  It '[Normal] T-CGC-WF-13: 既定以外の repo の検証 step は両方の取得元 URL と security-configs の HEAD を照合する'
+    When call _wf_step_run "$_WF_JOB" 'Verify non-default repo'
+    The output should include 'for _dir in configs/global-configs configs/security-configs; do'
+    The output should include 'git -C "${_dir}" remote get-url origin'
+    The output should include '"https://github.com/actions/checkout"'
+    # peeled line for an annotated tag, the tag line itself for a lightweight one
+    The output should include 'git ls-remote https://github.com/actions/checkout "refs/tags/v7.0.1" "refs/tags/v7.0.1^{}"'
+    The output should include 'git -C configs/security-configs rev-parse HEAD'
+    The output should include '"security-configs HEAD"'
+  End
+
+  It '[Normal] T-CGC-WF-14: 自リポジトリのケースは github.repository と v0.10.0 を渡す'
+    When call _wf_step "$_WF_JOB" 'Test ca-checkout-configs (repo=own)'
+    The output should include 'uses: $/.github/actions/ca-checkout-configs'
+    The output should include 'repo: ${{ github.repository }}'
+    The output should include 'security-configs-version: v0.10.0'
+    The output should include "if: steps.checkout.outcome == 'success'"
+  End
+
+  It '[Normal] T-CGC-WF-15: 自リポジトリの検証 step は global-configs の HEAD が default branch の HEAD であることを要求する'
+    When call _wf_step "$_WF_JOB" 'Verify own repo'
+    The output should include "if: steps.test-own-repo.outcome == 'success'"
+    The output should include 'DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}'
+    The output should include '"refs/heads/${DEFAULT_BRANCH}"'
+    The output should include 'git -C configs/global-configs rev-parse HEAD'
+    The output should include '"global-configs HEAD"'
+  End
+
+  It '[Error] T-CGC-WF-16: 自リポジトリの検証 step の run に ${{ }} の直接展開がない'
+    When call _wf_step_run "$_WF_JOB" 'Verify own repo'
+    The output should not be blank
+    The output should not include '${{'
+  End
+
+  It '[Error] T-CGC-WF-10: 空バージョンのケースは "" を渡し continue-on-error: true である'
+    When call _wf_step "$_WF_JOB" 'Test ca-checkout-configs (version=empty)'
+    The output should include 'uses: $/.github/actions/ca-checkout-configs'
+    The output should include 'security-configs-version: ""'
+    The output should include 'continue-on-error: true'
+    The output should include "if: steps.checkout.outcome == 'success'"
+  End
+
+  It '[Error] T-CGC-WF-11: 検証 step は空バージョンのケースの outcome が failure であることを要求する'
+    When call _wf_step "$_WF_JOB" 'Verify invalid versions'
+    The output should include 'steps.test-empty-version.outcome'
+    The output should include '"version=empty/outcome" "${OUTCOME_EMPTY}" "failure"'
+  End
+
+  It '[Edge] T-CGC-WF-12: 既定以外の repo の呼び出しは既定の呼び出しの検証より後にある'
+    When call _wf_step_precedes "$_WF_JOB" 'Verify checkouts and outputs' 'Test ca-checkout-configs (repo=actions/checkout)'
+    The status should be success
+  End
+
+  # the own-repo call overwrites configs/: after the actions/checkout verification
+  It '[Edge] T-CGC-WF-17: 自リポジトリの呼び出しは既定以外の repo の検証より後にある'
+    When call _wf_step_precedes "$_WF_JOB" 'Verify non-default repo' 'Test ca-checkout-configs (repo=own)'
+    The status should be success
   End
 End

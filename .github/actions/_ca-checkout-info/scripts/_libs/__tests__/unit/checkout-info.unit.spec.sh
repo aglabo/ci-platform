@@ -33,7 +33,7 @@ _RRN_OWNER_39="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 ##
 # checkout-info.lib.sh: helper functions for the _ca-checkout-info composite action.
 # Assigned test IDs: T-CI-RRN-01 .. T-CI-RRN-06, T-CI-RFD-01 .. T-CI-RFD-11,
-#                    T-CI-RHS-01 .. T-CI-RHS-07, T-CI-EO-01 .. T-CI-EO-09
+#                    T-CI-RHS-01 .. T-CI-RHS-07, T-CI-EOCI-01 .. T-CI-EOCI-09
 Describe 'checkout-info.lib.sh'
   ##
   # resolve_repo_name: print the owner/repo string unchanged after checking it
@@ -318,7 +318,7 @@ Describe 'checkout-info.lib.sh'
   #            nothing and returns non-zero with an ::error:: line;
   #            a repo name, dir name or sha containing CR or LF writes nothing
   #            (no partial output) and returns non-zero with an ::error:: line.
-  Describe 'T-CI-EO: emit_outputs'
+  Describe 'T-CI-EOCI: emit_outputs'
     BeforeEach 'gf_setup'
     AfterEach 'gf_cleanup'
 
@@ -333,7 +333,7 @@ Describe 'checkout-info.lib.sh'
           cat -- "$_file"
         }
 
-        It '[Normal] T-CI-EO-01: repo_name / dir_name / sha の 3 行を順に書き込み 0 を返す'
+        It '[Normal] T-CI-EOCI-01: repo_name / dir_name / sha の 3 行を順に書き込み 0 を返す'
           When call _eo_emit_and_dump "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should equal 0
           The lines of stdout should equal 3
@@ -369,28 +369,28 @@ Describe 'checkout-info.lib.sh'
 
       # 異常系: nothing is written and an ::error:: line is reported
       Context 'When: 異常系'
-        It '[Error] T-CI-EO-02: 空のパスは何も書かず非 0 を返す'
+        It '[Error] T-CI-EOCI-02: 空のパスは何も書かず非 0 を返す'
           When call _eo_emit_error "" "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal ""
           The stderr should include "::error::GITHUB_OUTPUT: is not a writable file"
         End
 
-        It '[Error] T-CI-EO-03: 親ディレクトリのないパスは何も作らず非 0 を返す'
+        It '[Error] T-CI-EOCI-03: 親ディレクトリのないパスは何も作らず非 0 を返す'
           When call _eo_emit_error "${GF_TMP_ROOT}/no-such-dir/github_output" "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal ""
           The stderr should include "::error::GITHUB_OUTPUT: is not a writable file"
         End
 
-        It '[Error] T-CI-EO-04: 改行を含む repo 名は何も書かず非 0 を返す'
+        It '[Error] T-CI-EOCI-04: 改行を含む repo 名は何も書かず非 0 を返す'
           When call _eo_emit_error_to_empty_file $'x\nevil=1' "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal ""
           The stderr should include "::error::repo_name: must not contain CR or LF"
         End
 
-        It '[Error] T-CI-EO-05: 復帰文字を含む dir 名は何も書かず非 0 を返す'
+        It '[Error] T-CI-EOCI-05: 復帰文字を含む dir 名は何も書かず非 0 を返す'
           When call _eo_emit_error_to_empty_file "aglabo/ci-platform" $'d\rx' "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal ""
@@ -398,7 +398,7 @@ Describe 'checkout-info.lib.sh'
         End
 
         # sha が最後に書かれる値でも、先の 2 値を書く前に検査される (部分出力なし)
-        It '[Error] T-CI-EO-06: 改行を含む sha は何も書かず非 0 を返す'
+        It '[Error] T-CI-EOCI-06: 改行を含む sha は何も書かず非 0 を返す'
           When call _eo_emit_error_to_empty_file "aglabo/ci-platform" "security-configs" $'abc\nsha=forged'
           The status should not equal 0
           The stdout should equal ""
@@ -424,21 +424,21 @@ Describe 'checkout-info.lib.sh'
 
       # 異常系: a write that fails after validation is reported with the failing key and stops there
       Context 'When: 検査後の書き込み失敗'
-        It '[Error] T-CI-EO-07: repo_name の書き込み失敗は ::error:: で報告し何も書かない'
+        It '[Error] T-CI-EOCI-07: repo_name の書き込み失敗は ::error:: で報告し何も書かない'
           When call _eo_emit_write_fail repo_name "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal ""
           The stderr should include "::error::repo_name: failed to write"
         End
 
-        It '[Error] T-CI-EO-08: dir_name の書き込み失敗は ::error:: で報告し repo_name までを残す'
+        It '[Error] T-CI-EOCI-08: dir_name の書き込み失敗は ::error:: で報告し repo_name までを残す'
           When call _eo_emit_write_fail dir_name "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal "repo_name=aglabo/ci-platform"
           The stderr should include "::error::dir_name: failed to write"
         End
 
-        It '[Error] T-CI-EO-09: sha の書き込み失敗は ::error:: で報告し repo_name と dir_name を残す'
+        It '[Error] T-CI-EOCI-09: sha の書き込み失敗は ::error:: で報告し repo_name と dir_name を残す'
           When call _eo_emit_write_fail sha "aglabo/ci-platform" "security-configs" "0123456789abcdef0123456789abcdef01234567"
           The status should not equal 0
           The stdout should equal "repo_name=aglabo/ci-platform

@@ -110,17 +110,6 @@ _PPT_CRLF_TEXT=$'*.sh\r\n'
 _PPT_BAD_UTF8_TEXT=$'\xff.sh'
 # Valid pattern line followed by a line with an invalid UTF-8 byte; used by T-FF-PPT-12
 _PPT_BAD_UTF8_SECOND_LINE_TEXT=$'*.sh\nx\xff'
-# Locale set by the caller of check_byte_limit in the UTF-8 cases;
-# used by T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
-_CBL_UTF8_LOCALE="C.UTF-8"
-# ASCII text of exactly 120000 bytes ("a" x 120000); used by T-FF-CBLFF-02
-printf -v _CBL_ASCII_MAX_TEXT 'a%.0s' {1..120000}
-# ASCII text of 120001 bytes ("a" x 120001); used by T-FF-CBLFF-04, T-FF-CBLFF-05
-printf -v _CBL_ASCII_OVER_TEXT 'a%.0s' {1..120001}
-# "あ" (3 bytes in UTF-8) x 40001 = 120003 bytes; used by T-FF-CBLFF-06
-printf -v _CBL_KANA_OVER_TEXT 'あ%.0s' {1..40001}
-# "あ" x 40000 = 120000 bytes; used by T-FF-CBLFF-07
-printf -v _CBL_KANA_MAX_TEXT 'あ%.0s' {1..40000}
 # files lines of exactly FF_MAX_FILES (3000) lines ("a.sh" each, no trailing
 # LF); used by T-FF-CLL-02
 printf -v _CLL_FILES_MAX_LINES 'a.sh\n%.0s' {1..3000}
@@ -309,30 +298,6 @@ _fe_source_isolated_copy() {
     unset FILTER_FILES_LIB_LOADED OUTPUT_LIB_LOADED VALIDATION_LIB_LOADED ERROR_LIB_LOADED
     . "$1"
   ' _ "${_copy_dir}/filter-files.lib.sh"
-}
-
-##
-# Run check_byte_limit with the caller's LC_ALL set to _CBL_UTF8_LOCALE
-# (function-local, so it never leaks between examples); used by
-# T-FF-CBLFF-06, T-FF-CBLFF-07.
-# @arg $@ arguments passed to check_byte_limit as is
-# @return check_byte_limit's exit code
-_cbl_check_in_utf8() {
-  local LC_ALL="$_CBL_UTF8_LOCALE"
-  check_byte_limit "$@"
-}
-
-##
-# With the caller's LC_ALL set to _CBL_UTF8_LOCALE (function-local), call
-# check_byte_limit files a.sh "$FF_MAX_FILES_BYTES" and print LC_ALL as seen
-# by the caller afterwards; used by T-FF-CBLFF-08.
-# @stdout the caller's LC_ALL after the call
-# @return check_byte_limit's exit code
-_cbl_lc_all_after_check() {
-  local LC_ALL="$_CBL_UTF8_LOCALE" _rc=0
-  check_byte_limit files a.sh "$FF_MAX_FILES_BYTES" || _rc=$?
-  printf '%s' "$LC_ALL"
-  return "$_rc"
 }
 
 ##
@@ -526,7 +491,7 @@ _eo_run_with_existing() {
 # filter-files.lib.sh: helper functions for the _ca-filter-files composite action.
 # Assigned test IDs: T-FF-FE-01 .. T-FF-FE-13, T-FF-CLE-01 .. T-FF-CLE-09,
 #                    T-FF-PFL-01 .. T-FF-PFL-19, T-FF-PPT-01 .. T-FF-PPT-12,
-#                    T-FF-CBLFF-01 .. T-FF-CBLFF-08, T-FF-CLL-01 .. T-FF-CLL-08,
+#                    T-FF-MBY-01, T-FF-CLL-01 .. T-FF-CLL-08,
 #                    T-FF-CP-01 .. T-FF-CP-12, T-FF-GTR-01 .. T-FF-GTR-40,
 #                    T-FF-FF-01 .. T-FF-FF-20, T-FF-EOFF-01 .. T-FF-EOFF-13
 Describe 'filter-files.lib.sh'
@@ -1162,94 +1127,18 @@ Describe 'filter-files.lib.sh'
   End
 
   ##
-  # check_byte_limit: check that one input (files or patterns) is within its
-  # byte limit, counted in bytes before conversion or splitting.
-  # Assigned test IDs: T-FF-CBLFF-01, T-FF-CBLFF-02, T-FF-CBLFF-03, T-FF-CBLFF-04,
-  #                    T-FF-CBLFF-05, T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
-  # Scenarios: the byte-limit constants FF_MAX_FILES_BYTES and
-  #            FF_MAX_PATTERNS_BYTES are both 120000 and readonly
-  #            (status 0, empty stderr); a files value of exactly
-  #            FF_MAX_FILES_BYTES bytes is accepted (status 0, empty stderr);
-  #            a small files value (a.sh) is accepted (status 0, empty stderr);
-  #            a files value of FF_MAX_FILES_BYTES + 1 bytes is rejected
-  #            (status 1, one ::error::files: line with the byte count);
-  #            a patterns value of FF_MAX_PATTERNS_BYTES + 1 bytes is
-  #            rejected under its own name (status 1, one ::error::patterns:
-  #            line); with the caller's LC_ALL set to C.UTF-8, a files value
-  #            of 40001 "あ" is counted as 120003 bytes, not 40001 characters,
-  #            and rejected (status 1, ::error::files: line with 120003);
-  #            with the caller's LC_ALL set to C.UTF-8, a files value of
-  #            40000 "あ" (exactly 120000 bytes) is accepted (status 0,
-  #            empty stderr); with the caller's LC_ALL set to C.UTF-8, the
-  #            caller's LC_ALL is still C.UTF-8 after the check (status 0,
-  #            empty stderr).
-  Describe 'T-FF-CBLFF: check_byte_limit'
-    # 正常系: CBL-01 the byte-limit constants are 120000 and readonly,
-    #         CBL-02 a value of exactly the limit is accepted,
-    #         CBL-03 a small value is accepted
+  # byte-limit constants of filter-files. check_byte_limit itself is tested by
+  # T-GCF-CBL (_libs/__tests__/unit/check-byte-limit.unit.spec.sh).
+  # Assigned test IDs: T-FF-MBY-01
+  # Scenarios: FF_MAX_FILES_BYTES and FF_MAX_PATTERNS_BYTES are both 120000 and
+  #            readonly (status 0, empty stderr).
+  Describe 'T-FF-MBY: byte-limit constants'
     Context 'When: 正常系'
-      It '[Normal] T-FF-CBLFF-01: バイト数の上限の定数は 120000'
+      It '[Normal] T-FF-MBY-01: バイト数の上限の定数は 120000'
         When call declare -p FF_MAX_FILES_BYTES FF_MAX_PATTERNS_BYTES
         The status should equal 0
         The line 1 of output should equal 'declare -r FF_MAX_FILES_BYTES="120000"'
         The line 2 of output should equal 'declare -r FF_MAX_PATTERNS_BYTES="120000"'
-        The stderr should equal ''
-      End
-
-      It '[Normal] T-FF-CBLFF-02: 上限ちょうどを受け付ける'
-        When call check_byte_limit files "$_CBL_ASCII_MAX_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-
-      It '[Normal] T-FF-CBLFF-03: 小さい値を受け付ける'
-        When call check_byte_limit files a.sh "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-    End
-
-    # 異常系: CBL-04 a files value one byte over the limit is reported
-    #         (nothing is printed to stdout),
-    #         CBL-05 a patterns value over the limit is reported as patterns
-    Context 'When: 異常系'
-      It '[Error] T-FF-CBLFF-04: files が 120001 バイトならエラー'
-        When call check_byte_limit files "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 1
-        The stderr should equal "::error::files: exceeds the limit of 120000 bytes (got: '120001')"
-        The output should equal ''
-      End
-
-      It '[Error] T-FF-CBLFF-05: patterns が 120001 バイトならエラー'
-        When call check_byte_limit patterns "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_PATTERNS_BYTES"
-        The status should equal 1
-        The stderr should start with "::error::patterns: exceeds the limit of 120000 bytes"
-        The lines of stderr should equal 1
-      End
-    End
-
-    # エッジケース: CBL-06 multibyte text in a UTF-8 caller locale is counted
-    #               in bytes, not characters,
-    #               CBL-07 multibyte text of exactly the limit in bytes is accepted,
-    #               CBL-08 the caller's LC_ALL is not changed by the check
-    Context 'When: エッジケース'
-      It '[Edge] T-FF-CBLFF-06: 日本語 40001 字 (120003 バイト) はエラー'
-        When call _cbl_check_in_utf8 files "$_CBL_KANA_OVER_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 1
-        The stderr should include "(got: '120003')"
-        The stderr should start with "::error::files:"
-      End
-
-      It '[Edge] T-FF-CBLFF-07: 日本語 40000 字 (120000 バイト) は受け付ける'
-        When call _cbl_check_in_utf8 files "$_CBL_KANA_MAX_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-
-      It '[Edge] T-FF-CBLFF-08: 呼び出し元のロケールを変えない'
-        When call _cbl_lc_all_after_check
-        The status should equal 0
-        The output should equal 'C.UTF-8'
         The stderr should equal ''
       End
     End
