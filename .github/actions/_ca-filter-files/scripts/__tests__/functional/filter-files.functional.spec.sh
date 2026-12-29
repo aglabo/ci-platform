@@ -185,7 +185,6 @@ _mainf_dir_entries() {
 # filter-files.sh: entry point of the _ca-filter-files composite action; reads
 # the files / patterns inputs from the environment and writes the kept files
 # and their count to GITHUB_OUTPUT.
-# Assigned test IDs: T-FF-MAINFF-01 .. T-FF-MAINFF-36
 Describe 'filter-files.sh'
   BeforeEach '_mainf_setup'
   AfterEach '_mainf_teardown'

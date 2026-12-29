@@ -25,12 +25,12 @@ _ACT_YML="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-checkout-info/action.yml
 
 # --- 内部ヘルパー ---
 # 定数
-# The expected outputs names, sorted, one per line; used by T-CI-ACT-03
+# The expected outputs names, sorted, one per line; used by T-CI-ACTCI-03
 _ACT_OUTPUT_NAMES="dir-name
 repo-name
 sha"
 
-# The expected inputs names, sorted, one per line; used by T-CI-ACT-14
+# The expected inputs names, sorted, one per line; used by T-CI-ACTCI-14
 _ACT_INPUT_NAMES="path
 repo"
 
@@ -430,20 +430,18 @@ _act_mutant_call() {
 ##
 # action.yml of the internal composite action _ca-checkout-info.
 # Static checks on the YAML sections, extracted section by section.
-# Test IDs: T-CI-ACT-01 .. T-CI-ACT-45
-Describe 'T-CI-ACT: action.yml'
+Describe 'T-CI-ACTCI: action.yml'
   ##
   # Inputs contract.
   # Verifies each input is required, read only from that input's own block.
-  # Test IDs: T-CI-ACT-01
   Describe '入力の契約'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-01: repo は必須で既定値を持たない'
+      It '[Normal] T-CI-ACTCI-01: repo は必須で既定値を持たない'
         When call _act_input_contract repo
         The output should equal 'repo required=true default='
       End
 
-      It '[Normal] T-CI-ACT-02: path は必須で既定値を持たない'
+      It '[Normal] T-CI-ACTCI-02: path は必須で既定値を持たない'
         When call _act_input_contract path
         The output should equal 'path required=true default='
       End
@@ -454,30 +452,29 @@ Describe 'T-CI-ACT: action.yml'
   # Mapping of outputs to step outputs.
   # Verifies the outputs section declares exactly the three kebab-case outputs
   # and each reads its matching step output.
-  # Test IDs: T-CI-ACT-03
   Describe '出力の対応付け'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-03: outputs は kebab-case の 3 つである'
+      It '[Normal] T-CI-ACTCI-03: outputs は kebab-case の 3 つである'
         When call _act_output_names
         The output should equal "$_ACT_OUTPUT_NAMES"
       End
 
-      It '[Normal] T-CI-ACT-04: repo-name は step 出力 repo_name を読む'
+      It '[Normal] T-CI-ACTCI-04: repo-name は step 出力 repo_name を読む'
         When call _act_output_line repo-name
         The output should equal 'repo-name: ${{ steps.checkout-info.outputs.repo_name }}'
       End
 
-      It '[Normal] T-CI-ACT-05: dir-name は step 出力 dir_name を読む'
+      It '[Normal] T-CI-ACTCI-05: dir-name は step 出力 dir_name を読む'
         When call _act_output_line dir-name
         The output should equal 'dir-name: ${{ steps.checkout-info.outputs.dir_name }}'
       End
 
-      It '[Normal] T-CI-ACT-06: sha は step 出力 sha を読む'
+      It '[Normal] T-CI-ACTCI-06: sha は step 出力 sha を読む'
         When call _act_output_line sha
         The output should equal 'sha: ${{ steps.checkout-info.outputs.sha }}'
       End
 
-      It '[Normal] T-CI-ACT-07: すべての output が空でない description を持つ'
+      It '[Normal] T-CI-ACTCI-07: すべての output が空でない description を持つ'
         When call _act_outputs_without_description
         The status should be success
         The output should be blank
@@ -488,15 +485,14 @@ Describe 'T-CI-ACT: action.yml'
   ##
   # The single bash step of the runs section.
   # Verifies its step ID and shell.
-  # Test IDs: T-CI-ACT-08
   Describe 'step の id と shell'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-08: step の id は checkout-info である'
+      It '[Normal] T-CI-ACTCI-08: step の id は checkout-info である'
         When call _act_step_ids
         The output should equal 'checkout-info'
       End
 
-      It '[Normal] T-CI-ACT-09: step の shell は bash である'
+      It '[Normal] T-CI-ACTCI-09: step の shell は bash である'
         When call _act_step_shell 1
         The output should equal 'bash'
       End
@@ -507,20 +503,19 @@ Describe 'T-CI-ACT: action.yml'
   # Entry script and env pass-through of the bash step.
   # Verifies the run command executes the entry script via GITHUB_ACTION_PATH
   # and the inputs reach the script only through env.
-  # Test IDs: T-CI-ACT-10
   Describe 'スクリプトの実行と環境変数'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-10: run は GITHUB_ACTION_PATH 経由で checkout-info.sh を実行する'
+      It '[Normal] T-CI-ACTCI-10: run は GITHUB_ACTION_PATH 経由で checkout-info.sh を実行する'
         When call _act_step_run 1
         The output should equal 'bash "${GITHUB_ACTION_PATH}/scripts/checkout-info.sh"'
       End
 
-      It '[Normal] T-CI-ACT-11: INPUT_REPO は inputs.repo を読む'
+      It '[Normal] T-CI-ACTCI-11: INPUT_REPO は inputs.repo を読む'
         When call _act_step_env_line 1 INPUT_REPO
         The output should equal 'INPUT_REPO: ${{ inputs.repo }}'
       End
 
-      It '[Normal] T-CI-ACT-12: INPUT_PATH は inputs.path を読む'
+      It '[Normal] T-CI-ACTCI-12: INPUT_PATH は inputs.path を読む'
         When call _act_step_env_line 1 INPUT_PATH
         The output should equal 'INPUT_PATH: ${{ inputs.path }}'
       End
@@ -530,10 +525,9 @@ Describe 'T-CI-ACT: action.yml'
   ##
   # Dangling output references.
   # Verifies no output value references a step ID that no step declares.
-  # Test IDs: T-CI-ACT-13
   Describe '未宣言 step への参照'
     Context 'When: 異常系'
-      It '[Error] T-CI-ACT-13: outputs の値は実在する step ID だけを参照する'
+      It '[Error] T-CI-ACTCI-13: outputs の値は実在する step ID だけを参照する'
         When call _act_dangling_output_refs
         The status should be success
         The output should be blank
@@ -544,10 +538,9 @@ Describe 'T-CI-ACT: action.yml'
   ##
   # Exact input set.
   # Verifies the inputs section declares exactly repo and path.
-  # Test IDs: T-CI-ACT-14
   Describe '入力の集合'
     Context 'When: エッジケース'
-      It '[Edge] T-CI-ACT-14: inputs は repo と path のみである'
+      It '[Edge] T-CI-ACTCI-14: inputs は repo と path のみである'
         When call _act_input_names
         The output should equal "$_ACT_INPUT_NAMES"
       End
@@ -558,27 +551,26 @@ Describe 'T-CI-ACT: action.yml'
   # Structure of the action.
   # Verifies it is a composite action with exactly one step whose script exists,
   # and that its top-level name and description are not empty.
-  # Test IDs: T-CI-ACT-15 .. T-CI-ACT-18
   Describe 'action の構造'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-15: runs.using は composite である'
+      It '[Normal] T-CI-ACTCI-15: runs.using は composite である'
         When call _act_runs_using
         The output should equal 'composite'
       End
 
-      It '[Normal] T-CI-ACT-16: step は 1 つだけである'
+      It '[Normal] T-CI-ACTCI-16: step は 1 つだけである'
         When call _act_step_count
         The output should equal '1'
       End
 
-      It '[Normal] T-CI-ACT-17: run が指す scripts/checkout-info.sh が存在する'
+      It '[Normal] T-CI-ACTCI-17: run が指す scripts/checkout-info.sh が存在する'
         When call _act_script_state
         The output should equal 'exists'
       End
     End
 
     Context 'When: エッジケース'
-      It '[Edge] T-CI-ACT-18: name と description が空でない'
+      It '[Edge] T-CI-ACTCI-18: name と description が空でない'
         _act_name_and_description() {
           [ -n "$(_act_top_text name)" ] && [ -n "$(_act_top_text description)" ] && echo present
         }
@@ -592,21 +584,20 @@ Describe 'T-CI-ACT: action.yml'
   # Static conventions of an internal action.
   # Verifies every input has a description, the name starts with _ca-, and no
   # step uses `uses:` (script-only composite).
-  # Test IDs: T-CI-ACT-34 .. T-CI-ACT-36
   Describe '内部 action の規約'
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-34: すべての input が空でない description を持つ'
+      It '[Normal] T-CI-ACTCI-34: すべての input が空でない description を持つ'
         When call _act_inputs_without_description
         The status should be success
         The output should be blank
       End
 
-      It '[Normal] T-CI-ACT-35: name は _ca- で始まる'
+      It '[Normal] T-CI-ACTCI-35: name は _ca- で始まる'
         When call _act_name_prefix_state
         The output should equal 'internal'
       End
 
-      It '[Normal] T-CI-ACT-36: どの step も uses: を持たない'
+      It '[Normal] T-CI-ACTCI-36: どの step も uses: を持たない'
         When call _act_steps_with_uses
         The status should be success
         The output should be blank
@@ -618,13 +609,12 @@ Describe 'T-CI-ACT: action.yml'
   # Mutation guards.
   # Verifies the static checks above detect a broken copy of action.yml: each
   # case breaks one thing in a temp copy and points _ACT_YML at the copy.
-  # Test IDs: T-CI-ACT-19 .. T-CI-ACT-33, T-CI-ACT-37 .. T-CI-ACT-45
   Describe '変異の検出'
     BeforeEach '_act_mutant_setup'
     AfterEach '_act_mutant_teardown'
 
     Context 'When: 正常系'
-      It '[Normal] T-CI-ACT-19: 変更しないコピーは禁止 permissions を含まない'
+      It '[Normal] T-CI-ACTCI-19: 変更しないコピーは禁止 permissions を含まない'
         When call _act_mutant_call '' _act_forbidden_permissions
         The status should be success
         The output should be blank
@@ -632,107 +622,107 @@ Describe 'T-CI-ACT: action.yml'
     End
 
     Context 'When: 異常系'
-      It '[Error] T-CI-ACT-20: repo-name を消すと outputs は dir-name と sha だけになる'
+      It '[Error] T-CI-ACTCI-20: repo-name を消すと outputs は dir-name と sha だけになる'
         When call _act_mutant_call '/^  repo-name:/,/^    value:/d' _act_output_names
         The output should equal 'dir-name
 sha'
       End
 
-      It '[Error] T-CI-ACT-21: dir-name を消すと outputs は repo-name と sha だけになる'
+      It '[Error] T-CI-ACTCI-21: dir-name を消すと outputs は repo-name と sha だけになる'
         When call _act_mutant_call '/^  dir-name:/,/^    value:/d' _act_output_names
         The output should equal 'repo-name
 sha'
       End
 
-      It '[Error] T-CI-ACT-22: sha を消すと outputs は dir-name と repo-name だけになる'
+      It '[Error] T-CI-ACTCI-22: sha を消すと outputs は dir-name と repo-name だけになる'
         When call _act_mutant_call '/^  sha:/,/^    value:/d' _act_output_names
         The output should equal 'dir-name
 repo-name'
       End
 
-      It '[Error] T-CI-ACT-23: repo-name の値が steps.wrong-id を読むと未宣言 step として検出される'
+      It '[Error] T-CI-ACTCI-23: repo-name の値が steps.wrong-id を読むと未宣言 step として検出される'
         When call _act_mutant_call 's/steps\.checkout-info\.outputs\.repo_name/steps.wrong-id.outputs.repo_name/' _act_dangling_output_refs
         The output should equal 'wrong-id'
       End
 
-      It '[Error] T-CI-ACT-24: shell: bash を消すと step の shell は空になる'
+      It '[Error] T-CI-ACTCI-24: shell: bash を消すと step の shell は空になる'
         When call _act_mutant_call '/^      shell: bash$/d' _act_step_shell 1
         The output should be blank
       End
 
-      It '[Error] T-CI-ACT-25: run が other.sh を呼ぶと checkout-info.sh の呼び出しと一致しない'
+      It '[Error] T-CI-ACTCI-25: run が other.sh を呼ぶと checkout-info.sh の呼び出しと一致しない'
         When call _act_mutant_call 's|scripts/checkout-info\.sh|scripts/other.sh|' _act_step_run 1
         The output should equal 'bash "${GITHUB_ACTION_PATH}/scripts/other.sh"'
       End
 
-      It '[Error] T-CI-ACT-26: contents: write を足すと禁止 permissions として検出される'
+      It '[Error] T-CI-ACTCI-26: contents: write を足すと禁止 permissions として検出される'
         When call _act_mutant_call 's/^runs:/permissions:\
   contents: write\
 runs:/' _act_forbidden_permissions
         The output should equal 'contents: write'
       End
 
-      It '[Error] T-CI-ACT-27: id-token: write を足すと禁止 permissions として検出される'
+      It '[Error] T-CI-ACTCI-27: id-token: write を足すと禁止 permissions として検出される'
         When call _act_mutant_call 's/^runs:/permissions:\
   id-token: write\
 runs:/' _act_forbidden_permissions
         The output should equal 'id-token: write'
       End
 
-      It '[Error] T-CI-ACT-29: 引用符付きの contents: "write" も検出される'
+      It '[Error] T-CI-ACTCI-29: 引用符付きの contents: "write" も検出される'
         When call _act_mutant_call 's/^runs:/permissions:\
   contents: "write"\
 runs:/' _act_forbidden_permissions
         The output should equal 'contents: "write"'
       End
 
-      It '[Error] T-CI-ACT-30: 行末コメント付きの contents: write # x も検出される'
+      It '[Error] T-CI-ACTCI-30: 行末コメント付きの contents: write # x も検出される'
         When call _act_mutant_call 's/^runs:/permissions:\
   contents: write # x\
 runs:/' _act_forbidden_permissions
         The output should equal 'contents: write # x'
       End
 
-      It '[Error] T-CI-ACT-31: flow style の permissions: { id-token: write } も検出される'
+      It '[Error] T-CI-ACTCI-31: flow style の permissions: { id-token: write } も検出される'
         When call _act_mutant_call 's/^runs:/permissions: { id-token: write }\
 runs:/' _act_forbidden_permissions
         The output should equal 'permissions: { id-token: write }'
       End
 
-      It '[Error] T-CI-ACT-32: permissions: write-all も検出される'
+      It '[Error] T-CI-ACTCI-32: permissions: write-all も検出される'
         When call _act_mutant_call 's/^runs:/permissions: write-all\
 runs:/' _act_forbidden_permissions
         The output should equal 'permissions: write-all'
       End
 
-      It '[Error] T-CI-ACT-37: repo の description 行を消すと description 欠落として検出される'
+      It '[Error] T-CI-ACTCI-37: repo の description 行を消すと description 欠落として検出される'
         When call _act_mutant_call '/^  repo:/,/^    required:/{/^    description:/d;}' _act_inputs_without_description
         The output should equal 'repo'
       End
 
-      It '[Error] T-CI-ACT-38: name の _ca- 接頭辞を消すと internal として検出されない'
+      It '[Error] T-CI-ACTCI-38: name の _ca- 接頭辞を消すと internal として検出されない'
         When call _act_mutant_call 's/^name: "_ca-/name: "ca-/' _act_name_prefix_state
         The output should equal 'not internal'
       End
 
-      It '[Error] T-CI-ACT-39: uses: の step を足すと uses: として検出される'
+      It '[Error] T-CI-ACTCI-39: uses: の step を足すと uses: として検出される'
         When call _act_mutant_call '$a\
     - uses: actions/checkout@v4' _act_steps_with_uses
         The output should equal 'actions/checkout@v4'
       End
 
-      # 回帰ガード: 既存ヘルパー (T-CI-ACT-07) は実装済みのため、このテストは追加時点で green
-      It '[Error] T-CI-ACT-42: sha の description 行を消すと description 欠落として検出される'
+      # 回帰ガード: 既存ヘルパー (T-CI-ACTCI-07) は実装済みのため、このテストは追加時点で green
+      It '[Error] T-CI-ACTCI-42: sha の description 行を消すと description 欠落として検出される'
         When call _act_mutant_call '/^  sha:/,/^    value:/{/^    description:/d;}' _act_outputs_without_description
         The output should equal 'sha'
       End
 
-      It '[Error] T-CI-ACT-43: description が本文なしのブロックスカラーだと description 欠落として検出される'
+      It '[Error] T-CI-ACTCI-43: description が本文なしのブロックスカラーだと description 欠落として検出される'
         When call _act_mutant_call 's/^    description: "Checkout path.*$/    description: |/' _act_inputs_without_description
         The output should equal 'path'
       End
 
-      It '[Error] T-CI-ACT-44: step の 2 つ目以降のキーとしての uses: も検出される'
+      It '[Error] T-CI-ACTCI-44: step の 2 つ目以降のキーとしての uses: も検出される'
         When call _act_mutant_call '$a\
       uses: actions/checkout@v4' _act_steps_with_uses
         The output should equal 'actions/checkout@v4'
@@ -740,14 +730,14 @@ runs:/' _act_forbidden_permissions
     End
 
     Context 'When: エッジケース'
-      It '[Edge] T-CI-ACT-28: repo-name を repo_name に改名すると期待する出力名と一致しない'
+      It '[Edge] T-CI-ACTCI-28: repo-name を repo_name に改名すると期待する出力名と一致しない'
         When call _act_mutant_call 's/^  repo-name:/  repo_name:/' _act_output_names
         The output should equal 'dir-name
 repo_name
 sha'
       End
 
-      It '[Edge] T-CI-ACT-33: contents: read は禁止 permissions として検出されない'
+      It '[Edge] T-CI-ACTCI-33: contents: read は禁止 permissions として検出されない'
         When call _act_mutant_call 's/^runs:/permissions:\
   contents: read\
 runs:/' _act_forbidden_permissions
@@ -755,12 +745,12 @@ runs:/' _act_forbidden_permissions
         The output should be blank
       End
 
-      It '[Edge] T-CI-ACT-40: path の description が空文字列だと description 欠落として検出される'
+      It '[Edge] T-CI-ACTCI-40: path の description が空文字列だと description 欠落として検出される'
         When call _act_mutant_call 's/^    description: "Checkout path.*$/    description: ""/' _act_inputs_without_description
         The output should equal 'path'
       End
 
-      It '[Edge] T-CI-ACT-41: コメントアウトされた uses: 行は検出されない'
+      It '[Edge] T-CI-ACTCI-41: コメントアウトされた uses: 行は検出されない'
         When call _act_mutant_call '$a\
     # uses: actions/checkout@v4\
       # uses: actions/checkout@v4' _act_steps_with_uses
@@ -768,7 +758,7 @@ runs:/' _act_forbidden_permissions
         The output should be blank
       End
 
-      It '[Edge] T-CI-ACT-45: 本文を持つブロックスカラーの description は欠落とみなされない'
+      It '[Edge] T-CI-ACTCI-45: 本文を持つブロックスカラーの description は欠落とみなされない'
         When call _act_mutant_call 's/^    description: "Checkout path.*$/    description: |\
       Checkout path./' _act_inputs_without_description
         The status should be success

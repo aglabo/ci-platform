@@ -2,7 +2,7 @@
 title: "Design Specification: _ca-filter-files (Index)"
 based-on: requirements.md v1.6.0
 status: approved
-version: 1.6.1
+version: 1.6.2
 created: "2026-10-27"
 ---
 
@@ -270,8 +270,8 @@ No reordering is permitted. 各 Step でエラーが起きた場合は、後続�
 ### 3.5 Function List
 
 <!-- impl-note: public function list and test ID abbreviations
-  関数の一覧 (テストの略語・シグネチャ・所在・担当分割ファイル) は、
-  workspaces/module/module.md の「関数一覧」を正とし、本書では再掲しない。
+  関数の一覧 (シグネチャ・所在・担当分割ファイル) は workspaces/module/module.md の「関数一覧」を、
+  テストの略語は同じく「テスト対象の略語」を正とし、本書では再掲しない。
   テスト ID は T-FF-<略語>-NN とし、略語は綴り全体で 1 個とする (main の functional テストは MAINFF)。
 
   - files と patterns は検査と正規化が異なる (R-IN-002, R-IN-003, R-IN-012) ため、行の分割と正規化を PFL と PPT に分ける。
@@ -372,3 +372,4 @@ spec で決める項目は、すべて各分割ファイルで決定した。imp
 | 2026-10-29 | 1.5.0   | Follow requirements v1.4.0: last match wins keep rule, check_patterns only validates, MAIN passes pattern lines to FF as is (DR-19)             |
 | 2026-10-31 | 1.6.0   | Follow requirements v1.6.0: set the load guard first and return 1 on a failed library load, no declare -F check (REQ-C-006)                     |
 | 2026-10-31 | 1.6.1   | Note that CBL now lives in the shared _libs/validation.lib.sh (moved by get-changed-files); this module still adds only VOF and WMO (REQ-C-007) |
+| 2026-12-29 | 1.6.2   | Point test abbreviations at the module.md abbreviation table                                                                                    |

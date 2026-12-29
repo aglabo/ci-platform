@@ -15,7 +15,7 @@ source: specifications-index.md v2.2.2, specifications-diff.md v2.2.2, implement
 
 ## Conventions
 
-- Task ID (`T-XX-YY-ZZ`) は本書内の作業単位の ID とする。テストコードのケース名には、各タスクの `Test ID` (`T-GCF-<略語>-NN`) を埋め込む。略語は `workspaces/module/module.md` の「関数一覧」に従う (DD-IDX-03)。
+- Task ID (`T-XX-YY-ZZ`) は本書内の作業単位の ID とする。テストコードのケース名には、各タスクの `Test ID` (`T-GCF-<略語>-NN`) を埋め込む。略語は `workspaces/module/module.md` の「テスト対象の略語」に従う (DD-IDX-03)。
 - テストコードの分類 prefix は、`[正常]` → `[Normal]`、`[異常]` → `[Error]`、`[エッジケース]` → `[Edge]` と読み替える。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない。
 - 本 Action のスクリプトが出すエラー (R-DIF-002〜R-DIF-016) は、spec の「エラーの文言」が定める英語の文言まで含めて確かめる (DR-14)。値は §3.3 のエンコード後の形で比べる。

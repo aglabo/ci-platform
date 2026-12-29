@@ -19,19 +19,19 @@ SHA の解決を `_ca-resolve-sha` (#135)、glob による絞り込みを `_ca-f
 
 ## 関数一覧
 
-本モジュールの公開関数・テスト対象と、テスト ID に使う略語の一覧とする。
+本モジュールの公開関数・テスト対象の一覧とする。テスト ID に使う略語は「テスト対象の略語」に置く。
 spec と impl はこの一覧を参照し、関数名・シグネチャ・所在を再掲しない。
 
-| テストの略語 | 関数                                       | 所在                                                          | 担当仕様                 |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------- | ------------------------ |
-| `LCF`        | `list_changed_files <before> <after>`      | `ca-get-changed-files/scripts/_libs/get-changed-files.lib.sh` | specifications-diff.md   |
-| `MAINGCF`    | `main` (functional テスト)                 | `ca-get-changed-files/scripts/get-changed-files.sh`           | specifications-diff.md   |
-| `RUNF`       | 3 つのスクリプトの連鎖 (functional テスト) | `ca-get-changed-files/action.yml` の step 順                  | specifications-action.md |
-| `GACT`       | `action.yml` と配下の静的検査              | `ca-get-changed-files/action.yml`                             | specifications-action.md |
-| `GE`         | `gha_error <target> [<problem> <value>]`   | `_libs/error.lib.sh`                                          | (共通化、仕様変更なし)   |
-| `ELG`        | `error.lib.sh` のロードガードと定数        | `_libs/error.lib.sh`                                          | (共通化、仕様変更なし)   |
-| `CBL`        | `check_byte_limit <target> <text> <max>`   | `_libs/validation.lib.sh`                                     | (共通化、仕様変更なし)   |
-| `CLG`        | `constants.lib.sh` のガードと共通定数      | `_libs/constants.lib.sh`                                      | (共通化、仕様変更なし)   |
+| 関数                                       | 所在                                                          | 担当仕様                 |
+| ------------------------------------------ | ------------------------------------------------------------- | ------------------------ |
+| `list_changed_files <before> <after>`      | `ca-get-changed-files/scripts/_libs/get-changed-files.lib.sh` | specifications-diff.md   |
+| `main` (functional テスト)                 | `ca-get-changed-files/scripts/get-changed-files.sh`           | specifications-diff.md   |
+| 3 つのスクリプトの連鎖 (functional テスト) | `ca-get-changed-files/action.yml` の step 順                  | specifications-action.md |
+| `action.yml` と配下の静的検査              | `ca-get-changed-files/action.yml`                             | specifications-action.md |
+| `gha_error <target> [<problem> <value>]`   | `_libs/error.lib.sh`                                          | (共通化、仕様変更なし)   |
+| `error.lib.sh` のロードガードと定数        | `_libs/error.lib.sh`                                          | (共通化、仕様変更なし)   |
+| `check_byte_limit <target> <text> <max>`   | `_libs/validation.lib.sh`                                     | (共通化、仕様変更なし)   |
+| `constants.lib.sh` のガードと共通定数      | `_libs/constants.lib.sh`                                      | (共通化、仕様変更なし)   |
 
 - 略語は綴り全体で 1 個とする。
 - 旧テスト (`T-gcf-*`・`T-rsv-*`・`T-rsl-*`・`T-wrt-*`) は削除し、上の略語で書き直す。

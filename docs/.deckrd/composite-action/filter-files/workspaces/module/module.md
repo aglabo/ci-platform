@@ -17,25 +17,25 @@ owns:
 
 ## 関数一覧
 
-本モジュールの公開関数・テスト対象と、テスト ID に使う略語の一覧とする。
+本モジュールの公開関数・テスト対象の一覧とする。テスト ID に使う略語は「テスト対象の略語」に置く。
 spec と impl はこの一覧を参照し、関数名・シグネチャ・所在を再掲しない。
 
-| テストの略語 | 関数                                              | 所在                                                 | 担当仕様                     |
-| ------------ | ------------------------------------------------- | ---------------------------------------------------- | ---------------------------- |
-| `VOF`        | `validate_output_file <file>`                     | `.github/actions/_libs/output.lib.sh`                | specifications-output.md     |
-| `WMO`        | `write_multiline_output <file> <key> [<line>...]` | `.github/actions/_libs/output.lib.sh`                | specifications-output.md     |
-| `FE`         | `ff_error <target> <problem> [<value>]`           | `_ca-filter-files/scripts/_libs/filter-files.lib.sh` | specifications-index.md §3.3 |
-| `CBLFF`      | `check_byte_limit <target> <text> <max>`          | `.github/actions/_libs/validation.lib.sh`            | specifications-input.md      |
-| `CLE`        | `check_line_endings <target> <text>`              | `_ca-filter-files/scripts/_libs/filter-files.lib.sh` | specifications-input.md      |
-| `PFL`        | `parse_filelist <text>`                           | 同上                                                 | specifications-input.md      |
-| `PPT`        | `parse_patterns <text>`                           | 同上                                                 | specifications-input.md      |
-| `CLL`        | `check_line_limit <target> <lines> <max>`         | 同上                                                 | specifications-input.md      |
-| `CP`         | `check_patterns <lines>`                          | 同上                                                 | specifications-input.md      |
-| `GTR`        | `glob_to_regex <glob>`                            | 同上                                                 | specifications-matching.md   |
-| `FF`         | `filter_files <files> <patterns>`                 | 同上                                                 | specifications-matching.md   |
-| `EOFF`       | `emit_outputs <file> <kept>`                      | 同上                                                 | specifications-output.md     |
-| `MAINFF`     | `main` (functional テスト)                        | `_ca-filter-files/scripts/filter-files.sh`           | specifications-output.md     |
-| `ACTFF`      | `action.yml` の静的検査                           | `_ca-filter-files/action.yml`                        | specifications-index.md §3.1 |
+| 関数                                              | 所在                                                 | 担当仕様                     |
+| ------------------------------------------------- | ---------------------------------------------------- | ---------------------------- |
+| `validate_output_file <file>`                     | `.github/actions/_libs/output.lib.sh`                | specifications-output.md     |
+| `write_multiline_output <file> <key> [<line>...]` | `.github/actions/_libs/output.lib.sh`                | specifications-output.md     |
+| `ff_error <target> <problem> [<value>]`           | `_ca-filter-files/scripts/_libs/filter-files.lib.sh` | specifications-index.md §3.3 |
+| `check_byte_limit <target> <text> <max>`          | `.github/actions/_libs/validation.lib.sh`            | specifications-input.md      |
+| `check_line_endings <target> <text>`              | `_ca-filter-files/scripts/_libs/filter-files.lib.sh` | specifications-input.md      |
+| `parse_filelist <text>`                           | 同上                                                 | specifications-input.md      |
+| `parse_patterns <text>`                           | 同上                                                 | specifications-input.md      |
+| `check_line_limit <target> <lines> <max>`         | 同上                                                 | specifications-input.md      |
+| `check_patterns <lines>`                          | 同上                                                 | specifications-input.md      |
+| `glob_to_regex <glob>`                            | 同上                                                 | specifications-matching.md   |
+| `filter_files <files> <patterns>`                 | 同上                                                 | specifications-matching.md   |
+| `emit_outputs <file> <kept>`                      | 同上                                                 | specifications-output.md     |
+| `main` (functional テスト)                        | `_ca-filter-files/scripts/filter-files.sh`           | specifications-output.md     |
+| `action.yml` の静的検査                           | `_ca-filter-files/action.yml`                        | specifications-index.md §3.1 |
 
 - 略語は綴り全体で 1 個とする。`main` は functional テストだけで検証するため、略語は `MAINFF` とする。
 - 次の関数にはテスト ID を割り当てない。
@@ -57,7 +57,7 @@ spec と impl はこの一覧を参照し、関数名・シグネチャ・所在
 | `CLE`    | check_line_endings (_ca-filter-files/scripts/_libs/filter-files.lib.sh) |
 | `PFL`    | parse_filelist (_ca-filter-files/scripts/_libs/filter-files.lib.sh)     |
 | `PPT`    | parse_patterns (_ca-filter-files/scripts/_libs/filter-files.lib.sh)     |
-| `CBLFF`  | check_byte_limit (.github/actions/_libs/validation.lib.sh)              |
+| `MBY`    | byte-limit constants FF_MAX_FILES_BYTES / FF_MAX_PATTERNS_BYTES         |
 | `CLL`    | check_line_limit (_ca-filter-files/scripts/_libs/filter-files.lib.sh)   |
 | `CP`     | check_patterns (_ca-filter-files/scripts/_libs/filter-files.lib.sh)     |
 | `GTR`    | glob_to_regex (_ca-filter-files/scripts/_libs/filter-files.lib.sh)      |

@@ -35,7 +35,7 @@ _CBL_MAX_BYTES=120000
 printf -v _CBL_ASCII_MAX_TEXT 'a%.0s' {1..120000}
 # 'a' x 120001 (one byte over the limit); used by T-GCF-CBL-04
 printf -v _CBL_ASCII_OVER_TEXT 'a%.0s' {1..120001}
-# Caller's locale in the multibyte examples; used by T-GCF-CBL-07 .. T-GCF-CBL-09
+# Caller's locale in the multibyte examples
 _CBL_UTF8_LOCALE="C.UTF-8"
 # 'あ' x 40001 (120003 bytes in UTF-8, one character over); used by T-GCF-CBL-07
 printf -v _CBL_KANA_OVER_TEXT 'あ%.0s' {1..40001}

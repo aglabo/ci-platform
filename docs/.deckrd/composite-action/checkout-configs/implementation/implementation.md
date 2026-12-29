@@ -2,7 +2,7 @@
 title: "Implementation Plan: checkout-configs"
 based-on: tasks/tasks.md v1.0.0
 status: Draft
-version: 1.0.0
+version: 1.0.1
 created: "2026-12-12"
 module: "composite-action/checkout-configs"
 generated_by: "deckrd rev"
@@ -22,7 +22,7 @@ generated_by: "deckrd rev"
 
 公開 composite action `ca-checkout-configs` (`checkout-configs`) の実装を、コードから逆算した 4 フェーズに整理する。
 アクションは設定リポジトリ (既定 `aglabo/global-configs`) を 2 回チェックアウトする。
-最新 (デフォルトブランチ) を `configs/global-configs` に、固定バージョンのタグ (既定 `v0.0.1`) を `configs/security-configs` に置く。
+最新 (デフォルトブランチ) を `configs/global-configs` に、固定バージョンのタグ (既定 `v0.0.2`) を `configs/security-configs` に置く。
 
 - フェーズ構成は、ファイルの責務の境界 (`action.yml` / 静的テスト / システムテスト) から導いた。
 - 実際のコミット履歴は入力にない。そのため、コミット単位はファイルのまとまりから推定したもので、各コミット見出しに `[INFERRED]` を付けた。
@@ -36,7 +36,7 @@ Source: `.github/actions/ca-checkout-configs/action.yml:11-16`, tasks/tasks.md#C
 - Specifications: なし。`specifications.md` はこの rev チェーンにまだ存在しない。
 - Source Document: `tasks/tasks.md` (tasks/tasks.md#Task Summary)
 - 依存 (範囲外): 内部アクション `_ca-checkout-repos` が、入力の検証 (`validate-inputs`)、`fetch-depth: 1`、`persist-credentials: false`、`checked-out` 出力の生成を担う。本書はその振る舞いを扱わず、呼び出し側の配線だけを扱う。
-  Source: `.github/actions/_ca-checkout-repos/action.yml:41-77`, tasks/tasks.md#Conventions
+  Source: `.github/actions/_ca-checkout-repos/action.yml:41-94`, tasks/tasks.md#Conventions
 
 ---
 
@@ -59,7 +59,7 @@ Source: `.github/actions/ca-checkout-configs/action.yml:11-16`, tasks/tasks.md#C
   Source: `.github/actions/ca-checkout-configs/action.yml:18-26`, tasks/tasks.md#T-01-02
 - `repo` は `required: false` で、既定値は `"aglabo/global-configs"` にする。
   Source: `.github/actions/ca-checkout-configs/action.yml:19-22`, tasks/tasks.md#T-01-02
-- `security-configs-version` は `required: false` で、既定値は `"v0.0.1"` にする。2 つの input とも空でない description を持つ。
+- `security-configs-version` は `required: false` で、既定値は `"v0.0.2"` にする。2 つの input とも空でない description を持つ。
   Source: `.github/actions/ca-checkout-configs/action.yml:20,23-26`, tasks/tasks.md#T-01-02
 
 #### Commit 3: [INFERRED] feat(ca-checkout-configs): add outputs global-configs and security-configs
@@ -121,30 +121,30 @@ Source: `.github/actions/ca-checkout-configs/action.yml:11-16`, tasks/tasks.md#C
 - step の走査は、`ca-setup-repo` のヘルパー `yaml-step.sh` を `Include` で再利用する。この依存は本アクションの外にある。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:22`
 
-#### Commit 2: [INFERRED] test(ca-checkout-configs): add T-CGC-ACT static checks for action.yml
+#### Commit 2: [INFERRED] test(ca-checkout-configs): add T-CGC-ACTCGC static checks for action.yml
 
-- メタデータと inputs の検査 (`T-CGC-ACT-01`〜`06`, `28`〜`30`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:196-241`, tasks/tasks.md#T-01-01, tasks/tasks.md#T-01-02
-- outputs の検査 (`T-CGC-ACT-07`〜`09`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:245-258`, tasks/tasks.md#T-01-03
-- steps と `uses` の検査 (`T-CGC-ACT-10`〜`13`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:262-280`, tasks/tasks.md#T-01-04
-- 2 つの step の `with` の検査 (`T-CGC-ACT-14`〜`21`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:284-325`, tasks/tasks.md#T-01-05, tasks/tasks.md#T-01-06
-- 安全でない設定がないことの検査 (`T-CGC-ACT-22`〜`24`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:329-343`, tasks/tasks.md#T-01-07
+- メタデータと inputs の検査 (`T-CGC-ACTCGC-01`〜`06`, `28`〜`30`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:256-301`, tasks/tasks.md#T-01-01, tasks/tasks.md#T-01-02
+- outputs の検査 (`T-CGC-ACTCGC-07`〜`09`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:305-318`, tasks/tasks.md#T-01-03
+- steps と `uses` の検査 (`T-CGC-ACTCGC-10`〜`13`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:322-340`, tasks/tasks.md#T-01-04
+- 2 つの step の `with` の検査 (`T-CGC-ACTCGC-14`〜`21`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:344-385`, tasks/tasks.md#T-01-05, tasks/tasks.md#T-01-06
+- 安全でない設定がないことの検査 (`T-CGC-ACTCGC-22`〜`24`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:389-403`, tasks/tasks.md#T-01-07
 
 #### Commit 3: [INFERRED] test(ca-checkout-configs): add mutation and invalid-version checks
 
-- 変異コピーで検査が RED になることの確認 (`T-CGC-ACT-25`〜`27`)。元の `action.yml` は変更しない。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:350-376`, tasks/tasks.md#T-01-08
-- 不正バージョンの扱いの静的検査 (`T-CGC-VER-01`〜`04`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:383-409`, tasks/tasks.md#T-02-01
+- 変異コピーで検査が RED になることの確認 (`T-CGC-ACTCGC-25`〜`27`)。元の `action.yml` は変更しない。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:410-436`, tasks/tasks.md#T-01-08
+- 不正バージョンの扱いの静的検査 (`T-CGC-VERCGC-01`〜`04`)。
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:443-469`, tasks/tasks.md#T-02-01
 
 #### Commit 4: [INFERRED] test(ca-checkout-configs): add T-CGC-WF static checks for the test workflow
 
 - `test-checkout-configs` job と summary の配線を、テキストとして検査する (`T-CGC-WF-01`〜`05`, `07`)。
-  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:414-453`, tasks/tasks.md#T-03-01
+  Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:474-512`, tasks/tasks.md#T-03-01
 - `T-CGC-WF-06` は欠番である (Open Questions 参照)。
 
 ### Phase 4: システムテスト job と summary の配線
@@ -154,66 +154,61 @@ Source: `.github/actions/ca-checkout-configs/action.yml:11-16`, tasks/tasks.md#C
 #### Commit 1: [INFERRED] ci(ca-checkout-configs): add test-checkout-configs job with defaults call
 
 - job `test-checkout-configs` を追加する。`runs-on: ubuntu-latest`、`timeout-minutes: 10`、`needs: setup-foundation`、`permissions: contents: read` だけにする。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:329-336`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:333-340`, tasks/tasks.md#T-03-01
 - リポジトリを `persist-credentials: false` でチェックアウトし、step `Test ca-checkout-configs (defaults)` で引数なしにアクションを `$/` 形式で呼ぶ。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:338-347`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:342-351`, tasks/tasks.md#T-03-01
 
 #### Commit 2: [INFERRED] ci(ca-checkout-configs): verify checkouts and outputs
 
 - step `Verify checkouts and outputs` で、次の 4 点を確認する。
   - 2 つのディレクトリが git の作業ツリーになっている。
-  - `configs/security-configs` の HEAD が、リモートの `v0.0.1^{}` (annotated tag を peel したコミット) と一致する。
+  - `configs/security-configs` の HEAD が、リモートの `v0.0.2^{}` (annotated tag を peel したコミット) と一致する。
   - output `global-configs` が `aglabo/global-configs@latest / configs/global-configs` に等しい。
-  - output `security-configs` が `aglabo/global-configs@v0.0.1 / configs/security-configs` に等しい。
+  - output `security-configs` が `aglabo/global-configs@v0.0.2 / configs/security-configs` に等しい。
 
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:349-382`, tasks/tasks.md#T-04-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:353-386`, tasks/tasks.md#T-04-01
 
 #### Commit 3: [INFERRED] ci(ca-checkout-configs): verify invalid versions fail
 
 - step `Test ca-checkout-configs (version=malformed)` で `security-configs-version: not-a-version` を渡し、`continue-on-error: true` にする。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:386-392`, tasks/tasks.md#T-04-02
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:499-505`, tasks/tasks.md#T-04-02
 - step `Test ca-checkout-configs (version=nonexistent)` で `security-configs-version: v999.999.999` を渡し、`continue-on-error: true` にする。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:395-401`, tasks/tasks.md#T-04-02
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:508-514`, tasks/tasks.md#T-04-02
 - step `Verify invalid versions` で、2 つの step の outcome がどちらも `failure` であることを要求する。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:403-425`, tasks/tasks.md#T-04-02
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:525-549`, tasks/tasks.md#T-04-02
 
 #### Commit 4: [INFERRED] ci(ca-checkout-configs): wire test-checkout-configs into summary
 
 - `summary` job の `needs` に `test-checkout-configs` を追加する。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:989`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:1113`, tasks/tasks.md#T-03-01
 - 結果を env `RESULT_CHECKOUT_CONFIGS` で受ける。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:1003`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:1128`, tasks/tasks.md#T-03-01
 - summary の表に行を出す。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:1024`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:1150`, tasks/tasks.md#T-03-01
 - 結果が `success` でなければ `_failed=1` にする。
-  Source: `.github/workflows/_tests_ca_composite-actions.yml:1035`, tasks/tasks.md#T-03-01
+  Source: `.github/workflows/_tests_ca_composite-actions.yml:1162`, tasks/tasks.md#T-03-01
 
 ---
 
 ## 3. Change History
 
-| Date       | Version | Description                       |
-| ---------- | ------- | --------------------------------- |
-| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev |
+| Date       | Version | Description                                                                                                                                         |
+| ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev                                                                                                                   |
+| 2026-12-29 | 1.0.1   | Rename test IDs, correct the default security-configs tag to v0.0.2, recompute source line citations, remove closed open questions and mismatch M-1 |
 
 ---
 
 ## Mismatches
 
-コードと入力文書の食い違いです。コードを正としました。
-
-| #   | 入力文書の記述                                                                                                           | コードの実際                                                                                                             | 扱い                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| M-1 | tasks/tasks.md#T-03-01 の T-03-01-06 は、`= "success"` の判定の根拠を `_tests_ca_composite-actions.yml` の 1024 行とする | 判定は 1035 行 (`[ "${RESULT_CHECKOUT_CONFIGS}" = "success" ] \|\| _failed=1`) にある。1024 行は状態を表に出すだけである | Phase 4 Commit 4 では 1035 行を根拠にした。tasks.md の修正は別途必要である |
+コードと入力文書の食い違いはありません。
 
 ## Open Questions
 
-- module.md の `test_scope` と test ID の接頭辞の不一致: `module.md` の `test_scope` は `CC` だが、spec のヘッダーと test ID は `CGC` を使っている。入力にその決定の根拠がなく、本書は決めていない。
 - `T-CGC-WF-06` の欠番: ShellSpec の test ID に `WF-06` がない (`WF-05` の次が `WF-07`)。欠番の理由を示す根拠 (削除の記録など) が入力にない。
-- **`$/` の外部リポジトリからの解決** [INFERRED]: 外部リポジトリから `aglabo/ci-platform/.github/actions/ca-checkout-configs@<ref>` を呼んだとき、`$/` が同じ ref に解決されるかは未検証である。既存テストは同一リポジトリ内の呼び出しだけである (`.github/workflows/_tests_ca_composite-actions.yml:347`)。tasks/tasks.md#T-05-01 の T-05-01-01 に対応する。
-- **`repo` を既定値以外にしたときの実動作** [INFERRED]: `${{ inputs.repo }}` が渡されることは静的に確認できる (`.github/actions/ca-checkout-configs/action.yml:44,53`)。しかし、別リポジトリでの実行テストはない。tasks/tasks.md#T-05-01 の T-05-01-02 に対応する。
+- **`$/` の外部リポジトリからの解決** [INFERRED]: 外部リポジトリから `aglabo/ci-platform/.github/actions/ca-checkout-configs@<ref>` を呼んだとき、`$/` が同じ ref に解決されるかは未検証である。既存テストは同一リポジトリ内の呼び出しだけである (`.github/workflows/_tests_ca_composite-actions.yml:351`)。tasks/tasks.md#T-05-01 の T-05-01-01 に対応する。
 - コミット分割の根拠: 本書のコミット単位はファイルのまとまりからの推定で、実際の履歴ではない。履歴から確認できたのは、直近のコミットが名前変更 (`f69133d`、`0221d1e`) と文書追加 (`89e3332`、`a8e961b`) であることだけである。アクション本体を追加したコミットの履歴は入力にない。
 - `latest` を「デフォルトブランチ」とする決定: DR に決定が残っていない (tasks/tasks.md#Open Questions)。コードのコメントは `an empty version checks out the default branch` と述べるだけである (`.github/actions/ca-checkout-configs/action.yml:39`)。
-- `contents: read` だけで動くことの根拠: 根拠はテスト job の `permissions` だけである (`.github/workflows/_tests_ca_composite-actions.yml:335-336`)。composite action 自体は permissions を持てない。
+- `contents: read` だけで動くことの根拠: 根拠はテスト job の `permissions` だけである (`.github/workflows/_tests_ca_composite-actions.yml:339-340`)。composite action 自体は permissions を持てない。
 - 入力名の変遷: Issue #256 の元の案は入力が `version` と `path` だった。実装は `repo` と `security-configs-version` で、パスは固定である。変更の経緯を示す根拠は入力にない (tasks/tasks.md#Open Questions)。
 - ヘルパーの共有: spec が `ca-setup-repo` の `yaml-step.sh` に依存している (`.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:22`)。これを共有ライブラリへ移す計画の有無は、入力から分からない。

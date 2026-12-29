@@ -65,7 +65,6 @@ _vif_run() {
 
 ##
 # validate-inputs.sh: entry point that validates the _ca-checkout-repos inputs.
-# Assigned test IDs: T-CCR-VIF-01 .. T-CCR-VIF-19
 Describe 'validate-inputs.sh'
   BeforeEach '_vif_setup'
   AfterEach '_vif_cleanup'

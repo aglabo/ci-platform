@@ -507,7 +507,7 @@ _lcf_run_add_index_file() {
 # Write each <path> to ${GF_TMP_ROOT}/paths.txt (terminated by NUL) in the
 # given order and build expected.txt from it; then before: base.md / after:
 # the paths added in that order (registered in the index directly). Used by
-# T-GCF-LCF-06 and by T-GCF-LCF-16 to T-GCF-LCF-19 (a path with a double
+# T-GCF-LCF-06 and by the special-character path cases (a path with a double
 # quote, a backslash, a TAB and an LF).
 # @arg $@ paths — paths added by the after commit, in the order of addition
 _lcf_run_add_paths() {

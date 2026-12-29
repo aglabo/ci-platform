@@ -30,7 +30,7 @@ jobs:
   qa-actionlint:
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-qa-actionlint.yml@v0.9.0
+    uses: aglabo/ci-platform/.github/workflows/ru-qa-actionlint.yml@v0.10.0
 ```
 
 > 実際に使用する際には最新バージョンのタグを指定し、`gh actions-lock` でロックファイルを更新してください。
@@ -39,7 +39,7 @@ jobs:
 
 | パラメーター | 型     | 必須   | デフォルト | 説明                                  |
 | ------------ | ------ | ------ | ---------- | ------------------------------------- |
-| `version`    | string | いいえ | `3.1.0`    | インストールする arbitre のバージョン |
+| `version`    | string | いいえ | `3.2.0`    | インストールする arbitre のバージョン |
 | `config`     | string | いいえ | (空)       | arbitre の設定ファイルのパス          |
 
 ### `version`
@@ -49,14 +49,14 @@ arbitre は [setup-tool](./20-setup-tool.ja.mdx) で `jdx/arbitre` の GitHub Re
 
 ```yaml
 with:
-  version: "3.1.0"
+  version: "3.2.0"
 ```
 
 ### `config`
 
 arbitre の設定ファイルのパスを指定します。
 省略した場合は、呼び出し元リポジトリの `configs/arbitre.yaml` を使用します。
-そのファイルがない場合は、[aglabo/global-configs](https://github.com/aglabo/global-configs) の固定版タグ (`v0.0.1`) を使用します。
+そのファイルがない場合は、[aglabo/global-configs](https://github.com/aglabo/global-configs) の固定版タグ (`v0.0.2`) を使用します。
 固定版は `ca-checkout-configs` アクションが `configs/security-configs` に checkout します。
 
 ```yaml

@@ -47,7 +47,7 @@ _RE_INJECTED_VALUE=$'x\n::add-mask::secret'
 _RE_CR_VALUE=$'a\rb'
 # Value with an LF between two characters; used by T-RS-RE-08
 _RE_LF_VALUE=$'a\nb'
-# Valid 40-digit lowercase hex OID; used by T-RS-VOV-02 .. T-RS-VOV-10, T-RS-VOV-13 .. T-RS-VOV-15
+# Valid 40-digit lowercase hex OID; used by the validate_override cases
 _VOV_OID_A="0123456789abcdef0123456789abcdef01234567"
 # Valid 40-digit lowercase hex OID different from _VOV_OID_A; used by T-RS-VOV-02, T-RS-VOV-12
 _VOV_OID_B="89abcdef0123456789abcdef0123456789abcdef"
@@ -80,9 +80,9 @@ _RHN_MOCK_CALL_LOG="rhn-git-calls.log"
 _RHN_MOCK_UNEXPECTED_LOG="rhn-git-unexpected.log"
 # Exit code of _rhn_run_mocked when the git mock was misused; no T-RS-RHN case expects it
 _RHN_MOCK_MISUSED=97
-# Valid 40-digit lowercase hex OID used as the before value; used by T-RS-EO-01 .. T-RS-EO-04, T-RS-EO-06 .. T-RS-EO-10, T-RS-EO-12 .. T-RS-EO-16, T-RS-EO-18
+# Valid 40-digit lowercase hex OID used as the before value in the emit_outputs cases
 _EO_OID_BEFORE="0123456789abcdef0123456789abcdef01234567"
-# Valid 40-digit lowercase hex OID used as the after value; used by T-RS-EO-01 .. T-RS-EO-05, T-RS-EO-07 .. T-RS-EO-18
+# Valid 40-digit lowercase hex OID used as the after value in the emit_outputs cases
 _EO_OID_AFTER="89abcdef0123456789abcdef0123456789abcdef"
 # Pre-existing line placed in the output file before emit_outputs runs; used by T-RS-EO-02, T-RS-EO-16
 _EO_EXISTING_LINE="existing=1"
@@ -92,10 +92,10 @@ _EO_VALUE_LF=$'a\nb'
 _EO_VALUE_CR=$'a\rb'
 # Known resolution followed by a trailing LF, rejected before the first write; used by T-RS-EO-13
 _EO_RESOLUTION_LF=$'event\n'
-# Path of resolve-sha.lib.sh, sourced in a fresh bash process; used by T-RS-RLG-01 .. T-RS-RLG-04
+# Path of resolve-sha.lib.sh, sourced in a fresh bash process; used by the load guard cases
 _RLG_LIB_PATH="${SHELLSPEC_PROJECT_ROOT}/.github/actions/_ca-resolve-sha/scripts/_libs/resolve-sha.lib.sh"
 # Directory name (under GF_TMP_ROOT) of the throwaway repository used as the cwd
-# when a fixture is called with an empty path; used by T-RS-GF-01 .. T-RS-GF-04
+# when a fixture is called with an empty path; used by the git-fixture cases
 # (T-RS-GF-05 occupies it with a regular file so _gfg_setup cannot build it)
 _GFG_HOST_NAME="host"
 # Printed by _gfg_host_allow_filter when uploadpack.allowFilter is not set; used by T-RS-GF-01, T-RS-GF-02
@@ -361,8 +361,7 @@ _ipc_build_unreadable_config() {
 
 ##
 # Build a 2-commit linear repository, then run <fn> <sha> [args...] in it with
-# gf_run_in; used by T-RS-IC-01 .. T-RS-IC-06 (is_commit) and T-RS-VC-01 ..
-# T-RS-VC-06 (verify_commit). A <sha> of the form "@<rev>" is replaced by the
+# gf_run_in; used by the is_commit and verify_commit cases. A <sha> of the form "@<rev>" is replaced by the
 # OID of <rev> in the repository (e.g. @HEAD, '@HEAD^{tree}'), which is only
 # known after the build, so it is resolved inside `When`. Any other <sha>
 # (including an empty one) is passed as is. A build or "@<rev>" resolution
@@ -404,8 +403,8 @@ _ic_run_non_git() {
 
 ##
 # Build the fixture with <builder> [args...], then run resolve_head_n <n> in the
-# directory it built (_rhn_dir) with gf_run_in; used by T-RS-RHN-01 ..
-# T-RS-RHN-14, and by T-RS-RHN-17 through _run_untrusted. It is called by `When
+# directory it built (_rhn_dir) with gf_run_in; used by the resolve_head_n
+# cases (T-RS-RHN-17 through _run_untrusted). It is called by `When
 # call` (no subshell), so the expected OIDs the builder sets (_rhn_head /
 # _rhn_before) are visible to the assertions that follow. The variables are
 # reset first so a half-run builder cannot leave stale values.
@@ -635,7 +634,7 @@ _rhn_build_merge_shallow() {
 ##
 # Build the fixture with <builder> [builder-args...], then run resolve_sha with
 # the arguments after "--" in the directory it built (_rsh_dir) with gf_run_in;
-# used by T-RS-RSH-01 .. T-RS-RSH-39 (T-RS-RSH-35, T-RS-RSH-36 through
+# used by the resolve_sha cases (T-RS-RSH-35, T-RS-RSH-36 through
 # _run_untrusted). Each argument of the form "@<rev>" is replaced by the commit
 # OID of <rev> in _rsh_dir before the call. It is called by `When call` (no
 # subshell), so _rsh_dir is visible to the assertions that follow (_rsh_oid).
@@ -676,8 +675,8 @@ _rsh_run() {
 
 ##
 # Print the commit OID of <rev> in the fixture repository (_rsh_dir); used by
-# _rsh_run to resolve "@<rev>" arguments and by the T-RS-RSH-01 .. T-RS-RSH-08,
-# T-RS-RSH-27 .. T-RS-RSH-30, T-RS-RSH-33, T-RS-RSH-34 assertions to build the expected output.
+# _rsh_run to resolve "@<rev>" arguments and by the resolve_sha assertions to
+# build the expected output.
 # Requires: _rsh_dir has been set by an _rsh_build_* builder.
 # @arg $1 rev — revision to resolve
 # @stdout the commit OID as one line
@@ -687,8 +686,7 @@ _rsh_oid() {
 }
 
 ##
-# Build a <count>-commit linear repository; used by T-RS-RSH-01 .. T-RS-RSH-13, T-RS-RSH-17 .. T-RS-RSH-36,
-# T-RS-RSH-38, T-RS-RSH-39.
+# Build a <count>-commit linear repository; used by the resolve_sha cases.
 # Sets: _rsh_dir — the repository path. Prints nothing on stdout.
 # @arg $1 count — number of commits
 # @return 0 on success, 1 when the fixture step fails
@@ -735,7 +733,7 @@ _rsh_build_non_git() {
 
 ##
 # Create a per-example GF_TMP_ROOT and an empty output file in it; used as the
-# BeforeEach of the emit_outputs group (T-RS-EO-01 .. T-RS-EO-19).
+# BeforeEach of the emit_outputs group.
 # Sets: _eo_file — the empty output file path (${GF_TMP_ROOT}/github_output);
 #       _eo_missing_dir — a directory path under GF_TMP_ROOT that is never
 #       created; _eo_missing_file — an output file path inside _eo_missing_dir
@@ -890,7 +888,7 @@ _rlg_source_isolated_copy() {
 }
 
 ##
-# BeforeEach of the git-fixture group (T-RS-GF-01 .. T-RS-GF-05): create the
+# BeforeEach of the git-fixture group: create the
 # temporary root (gf_setup) and an empty throwaway repository that stands in for
 # the host repository as the cwd of the fixture under test.
 # Sets: _gfg_host — the throwaway repository path.
@@ -908,8 +906,8 @@ _gfg_setup() {
 ##
 # Run a command with the throwaway repository (_gfg_host) as the working
 # directory (gf_run_in), so a fixture that falls back to the cwd acts on
-# _gfg_host, never on the real ci-platform checkout. Used by T-RS-GF-01 ..
-# T-RS-GF-04, T-RS-GF-09.
+# _gfg_host, never on the real ci-platform checkout. Used by the git-fixture
+# cases.
 # Requires: _gfg_setup has been called (BeforeEach).
 # @arg $@ command and its arguments (e.g. gf_git "" config ...)
 # @stdout / @stderr the command's output
@@ -974,11 +972,6 @@ _gfg_leaky_setup() {
 
 ##
 # resolve-sha.lib.sh: helper functions for the _ca-resolve-sha composite action.
-# Assigned test IDs: T-RS-RE-01 .. T-RS-RE-09, T-RS-NCC-01 .. T-RS-NCC-09,
-#                    T-RS-VOV-01 .. T-RS-VOV-18, T-RS-IPC-01 .. T-RS-IPC-14,
-#                    T-RS-IC-01 .. T-RS-IC-07, T-RS-VC-01 .. T-RS-VC-06,
-#                    T-RS-RHN-01 .. T-RS-RHN-17, T-RS-RSH-01 .. T-RS-RSH-39,
-#                    T-RS-EO-01 .. T-RS-EO-19, T-RS-RLG-01 .. T-RS-RLG-04
 Describe 'resolve-sha.lib.sh'
   ##
   # rs_error: emit one "::error::" annotation line to stderr, in the normal form
@@ -1566,7 +1559,6 @@ Describe 'resolve-sha.lib.sh'
   # resolve_head_n: resolve the HEAD~N range of the repository of the current
   # working directory and print "<before> <after> <resolution>" on stdout as one
   # line (after is the HEAD OID resolved once; only the first-parent chain counts).
-  # Assigned test IDs: T-RS-RHN-01 .. T-RS-RHN-17.
   # Each fixture example builds a real repository under its own GF_TMP_ROOT,
   # inside `When call` via _rhn_run (or _run_untrusted _rhn_run), so a fixture failure
   # surfaces as status 98. `When call` runs without a subshell, so the expected
@@ -1738,7 +1730,6 @@ Describe 'resolve-sha.lib.sh'
   ##
   # resolve_sha: resolve the before / after commit range for the triggering
   # event and print "<before> <after> <resolution>" on stdout as one line.
-  # Assigned test IDs: T-RS-RSH-01 .. T-RS-RSH-39.
   # Each example builds a real repository under its own GF_TMP_ROOT inside
   # `When call` via _rsh_run, so a fixture failure surfaces as status 98;
   # "@<rev>" arguments are resolved to commit OIDs in that repository, and the
@@ -2093,7 +2084,6 @@ Describe 'resolve-sha.lib.sh'
   ##
   # emit_outputs: append before_sha / after_sha / resolution to the output file
   # (GITHUB_OUTPUT) in this order.
-  # Assigned test IDs: T-RS-EO-01 .. T-RS-EO-19.
   # Scenarios: valid values are written as exactly 3 lines and succeed; existing
   # contents of the output file are kept and the 3 lines are appended after them;
   # an empty output file path and an output file path that is a directory are
@@ -2297,7 +2287,6 @@ Describe 'resolve-sha.lib.sh'
   # validation.lib.sh and output.lib.sh. Every example sources the library in a
   # fresh bash process (via the _rlg_* helpers), because the spec shell has
   # already loaded it via Include.
-  # Assigned test IDs: T-RS-RLG-01 .. T-RS-RLG-04
   # Scenarios: the first source returns 0, sets the guard to 1 and defines the
   #            library's own functions (rs_error) and those of the shared
   #            libraries (validate_positive_int); a second source returns 0
@@ -2353,7 +2342,6 @@ End
 # the real ci-platform checkout under ShellSpec. Every example runs the fixture
 # with a throwaway repository as the cwd (_gfg_in_host), so a missing guard
 # acts on that repository only.
-# Assigned test IDs: T-RS-GF-01 .. T-RS-GF-11
 Describe 'T-RS-GF: git-fixture.sh'
   BeforeEach '_gfg_setup'
   AfterEach 'gf_cleanup'

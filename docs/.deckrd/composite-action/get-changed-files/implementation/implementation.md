@@ -2,7 +2,7 @@
 title: "Implementation Plan: ca-get-changed-files"
 based-on: specifications-index.md v2.2.1
 status: approved
-version: 2.3.4
+version: 2.3.5
 created: "2026-10-30"
 ---
 
@@ -36,7 +36,7 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
 
 - 各コミットの中で BDD の RGR サイクルを回す。テストが FAIL することを確認してから実装し、PASS を確認してからコミットする。
 - テストとその実装は同じコミットに含める。
-- テスト ID は `T-GCF-<略語>-NN` とする。略語は `module.md` の「関数一覧」に従う (DD-IDX-03)。ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
+- テスト ID は `T-GCF-<略語>-NN` とする。略語は `module.md` の「テスト対象の略語」に従う (DD-IDX-03)。ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
 - テストを追加したコミットでは、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない (テスト ID 検査 B / D が ID を読めるようにするため)。
 - テストの実行は `runners/run-shellspec.sh` 経由で行う。
@@ -66,7 +66,7 @@ PR は 1 つとする。実装は `feat-134/get-changed-files/02-impl` ブラン
 
 **実装単位と配置:**
 
-実装単位 (関数・テスト対象)、テストの略語、シグネチャ、所在は、`workspaces/module/module.md` の「関数一覧」を正とする。本書では再掲しない。
+実装単位 (関数・テスト対象)、シグネチャ、所在は `workspaces/module/module.md` の「関数一覧」を、テストの略語は同じく「テスト対象の略語」を正とする。本書では再掲しない。
 
 | ファイル                                                            | 内容                                           |
 | ------------------------------------------------------------------- | ---------------------------------------------- |
@@ -296,3 +296,4 @@ PR 本文には、REQ-C-008 の 5 項目 (破壊的変更と移行方法) を記
 | 2026-10-31 | 2.3.2   | Assign the shared GHA_MAX_ENV_VALUE_BYTES of _libs/constants.lib.sh to GCF_MAX_FILES_BYTES; GACT compares the right-hand sides                                                                                                                          |
 | 2026-10-31 | 2.3.3   | Follow requirements v2.3.0 (REQ-C-006): scope includes the shared-library additions; drop the stale _gcf_error from Phase 1 Commit 1                                                                                                                    |
 | 2026-12-02 | 2.3.4   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                                                                                                                                         |
+| 2026-12-29 | 2.3.5   | Point test abbreviations at the module.md abbreviation table                                                                                                                                                                                            |

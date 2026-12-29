@@ -2,7 +2,7 @@
 title: "Requirements: checkout-configs"
 module: "composite-action/checkout-configs"
 status: Draft
-version: 1.0.0
+version: 1.0.2
 created: "2026-12-12"
 generated_by: "deckrd rev"
 ---
@@ -109,7 +109,7 @@ Source: specifications.md#R-003, `.github/actions/ca-checkout-configs/action.yml
 ```text
 GIVEN 利用者が入力を省略する
   WHERE repo と security-configs-version に既定値がある
-THEN the system SHALL repo に aglabo/global-configs を、security-configs-version に v0.0.1 を使う.
+THEN the system SHALL repo に aglabo/global-configs を、security-configs-version に v0.0.2 を使う.
 ```
 
 **Rationale**: 利用者が引数なしで呼び出せるようにするためです [INFERRED]。
@@ -135,7 +135,7 @@ THEN the system SHALL アクションを失敗させる.
 
 **Rationale**: 誤ったバージョンで古い設定や別の設定を使うことを防ぐためです [INFERRED]。
 
-Source: specifications.md#R-004, `.github/actions/_ca-checkout-repos/action.yml:41-49`
+Source: specifications.md#R-004, `.github/actions/_ca-checkout-repos/action.yml:41-49,57-78`
 
 **Acceptance Criteria**:
 
@@ -176,13 +176,13 @@ Source: specifications.md#3.1 Input Domain, `.github/actions/ca-checkout-configs
 
 チェックアウトは、認証情報を作業ディレクトリに残してはなりません (MUST NOT) [INFERRED]。
 
-Source: specifications.md#R-005, `.github/actions/_ca-checkout-repos/action.yml:56-61`
+Source: specifications.md#R-005, `.github/actions/_ca-checkout-repos/action.yml:57-65`
 
 ### REQ-NF-003: 軽量な取得
 
 チェックアウトは、履歴を浅く (深さ 1) 取得するべきです (SHOULD) [INFERRED]。
 
-Source: specifications.md#R-005, `.github/actions/_ca-checkout-repos/action.yml:60`
+Source: specifications.md#R-005, `.github/actions/_ca-checkout-repos/action.yml:64`
 
 ## 6. Constraints
 
@@ -217,7 +217,7 @@ Scenario: 入力なしで最新の設定が取得される
 Scenario: 既定のバージョンで固定バージョンが取得される
   Given 入力を何も指定しない
   When  アクションを呼び出す
-  Then  configs/security-configs に v0.0.1 の内容が置かれる
+  Then  configs/security-configs に v0.0.2 の内容が置かれる
 
 # AC-003: 形式が不正なバージョンでアクションが失敗する
 # Requirement: REQ-F-004
@@ -239,10 +239,10 @@ Scenario: 成功時に 2 つの出力が期待どおりの内容になる
   Given 入力を何も指定しない
   When  アクションが成功する
   Then  global-configs 出力は "aglabo/global-configs@latest / configs/global-configs" になる
-  And   security-configs 出力は "aglabo/global-configs@v0.0.1 / configs/security-configs" になる
+  And   security-configs 出力は "aglabo/global-configs@v0.0.2 / configs/security-configs" になる
 ```
 
-Source: implementation.md#Phase 4 Commit 2, Commit 3, `.github/actions/_ca-checkout-repos/action.yml:74-75`
+Source: implementation.md#Phase 4 Commit 2, Commit 3, `.github/actions/_ca-checkout-repos/action.yml:91-93`
 
 ## 9. Open Questions
 
@@ -250,7 +250,6 @@ Source: implementation.md#Phase 4 Commit 2, Commit 3, `.github/actions/_ca-check
 | ---------------------------------------------------------------------- | ------------- | ------------------- | ----- |
 | 利用者とステークホルダーの定義がない。役割は推定である                 | Stakeholder   | 7. User Stories     | 未定  |
 | 外部リポジトリから呼んだとき、アクションが同じ版で動くか未検証         | Scope         | 1.2 Scope           | 未定  |
-| `repo` を既定値以外にしたときの動作が未検証                            | Behavior      | REQ-F-003           | 未定  |
 | バージョン形式とリポジトリ形式の厳密な規則を、この文書は定義していない | Specification | REQ-F-004           | 未定  |
 | 最新を「デフォルトブランチ」とする決定に DR がない                     | Decision      | 3. Design Decisions | 未定  |
 | `contents: read` だけで動く根拠が、テスト job の権限設定しかない       | Evidence      | REQ-NF-001          | 未定  |
@@ -288,6 +287,8 @@ Source: specifications.md#7 Open Questions
 
 ## 11. Change History
 
-| Date       | Version | Description                       |
-| ---------- | ------- | --------------------------------- |
-| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev |
+| Date       | Version | Description                                                                                |
+| ---------- | ------- | ------------------------------------------------------------------------------------------ |
+| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev                                                          |
+| 2026-12-29 | 1.0.1   | Correct the default security-configs tag to v0.0.2                                         |
+| 2026-12-29 | 1.0.2   | Recompute source line citations; close the non-default repo open question (verified by CI) |

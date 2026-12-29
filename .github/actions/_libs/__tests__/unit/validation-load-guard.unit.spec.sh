@@ -88,7 +88,6 @@ _validate_symbol_in_fresh_shell() {
 
 ##
 # validation.lib.sh: shared validation helpers for composite actions.
-# Assigned test IDs: T-RS-VLG-01 .. T-RS-VLG-04
 Describe 'validation.lib.sh'
   ##
   # load guard: VALIDATION_LIB_LOADED prevents the library body from being re-evaluated.

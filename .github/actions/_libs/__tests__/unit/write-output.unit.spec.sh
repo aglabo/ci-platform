@@ -46,7 +46,7 @@ _wo_teardown() {
 
 ##
 # output.lib.sh: shared GITHUB_OUTPUT helpers for composite actions.
-# Assigned test IDs: T-RS-WO-01 .. T-RS-WO-07, T-RS-WO-09 (T-RS-WO-08 retired: duplicate of T-RS-WO-06)
+# T-RS-WO-08 retired: duplicate of T-RS-WO-06
 Describe 'output.lib.sh'
   ##
   # write_output: append one "<key>=<value>" line to <file>.

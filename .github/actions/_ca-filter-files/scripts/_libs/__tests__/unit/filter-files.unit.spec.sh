@@ -110,17 +110,6 @@ _PPT_CRLF_TEXT=$'*.sh\r\n'
 _PPT_BAD_UTF8_TEXT=$'\xff.sh'
 # Valid pattern line followed by a line with an invalid UTF-8 byte; used by T-FF-PPT-12
 _PPT_BAD_UTF8_SECOND_LINE_TEXT=$'*.sh\nx\xff'
-# Locale set by the caller of check_byte_limit in the UTF-8 cases;
-# used by T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
-_CBL_UTF8_LOCALE="C.UTF-8"
-# ASCII text of exactly 120000 bytes ("a" x 120000); used by T-FF-CBLFF-02
-printf -v _CBL_ASCII_MAX_TEXT 'a%.0s' {1..120000}
-# ASCII text of 120001 bytes ("a" x 120001); used by T-FF-CBLFF-04, T-FF-CBLFF-05
-printf -v _CBL_ASCII_OVER_TEXT 'a%.0s' {1..120001}
-# "あ" (3 bytes in UTF-8) x 40001 = 120003 bytes; used by T-FF-CBLFF-06
-printf -v _CBL_KANA_OVER_TEXT 'あ%.0s' {1..40001}
-# "あ" x 40000 = 120000 bytes; used by T-FF-CBLFF-07
-printf -v _CBL_KANA_MAX_TEXT 'あ%.0s' {1..40000}
 # files lines of exactly FF_MAX_FILES (3000) lines ("a.sh" each, no trailing
 # LF); used by T-FF-CLL-02
 printf -v _CLL_FILES_MAX_LINES 'a.sh\n%.0s' {1..3000}
@@ -150,7 +139,7 @@ _CP_INNER_TAB_PATTERN=$'a\tb'
 # Include pattern line that ends with one backslash; used by T-FF-CP-12
 _CP_BACKSLASH_PATTERN="a\\"
 # Locale set while matching a path against the converted ERE;
-# used by T-FF-GTR-01 .. T-FF-GTR-15, T-FF-GTR-17 .. T-FF-GTR-40
+# used by the glob_to_regex cases (through _gtr_match)
 _GTR_UTF8_LOCALE="C.UTF-8"
 # Glob that ends with one backslash; used by T-FF-GTR-21, T-FF-GTR-22
 _GTR_BACKSLASH_GLOB="a\\"
@@ -312,34 +301,9 @@ _fe_source_isolated_copy() {
 }
 
 ##
-# Run check_byte_limit with the caller's LC_ALL set to _CBL_UTF8_LOCALE
-# (function-local, so it never leaks between examples); used by
-# T-FF-CBLFF-06, T-FF-CBLFF-07.
-# @arg $@ arguments passed to check_byte_limit as is
-# @return check_byte_limit's exit code
-_cbl_check_in_utf8() {
-  local LC_ALL="$_CBL_UTF8_LOCALE"
-  check_byte_limit "$@"
-}
-
-##
-# With the caller's LC_ALL set to _CBL_UTF8_LOCALE (function-local), call
-# check_byte_limit files a.sh "$FF_MAX_FILES_BYTES" and print LC_ALL as seen
-# by the caller afterwards; used by T-FF-CBLFF-08.
-# @stdout the caller's LC_ALL after the call
-# @return check_byte_limit's exit code
-_cbl_lc_all_after_check() {
-  local LC_ALL="$_CBL_UTF8_LOCALE" _rc=0
-  check_byte_limit files a.sh "$FF_MAX_FILES_BYTES" || _rc=$?
-  printf '%s' "$LC_ALL"
-  return "$_rc"
-}
-
-##
 # Convert <glob> with glob_to_regex and match <path> against the result as
 # an ERE, with LC_ALL set to _GTR_UTF8_LOCALE (function-local, so it never
-# leaks between examples); used by T-FF-GTR-01 .. T-FF-GTR-15,
-# T-FF-GTR-17 .. T-FF-GTR-40.
+# leaks between examples); used by the glob_to_regex cases.
 # @arg $1 glob — glob passed to glob_to_regex as is
 # @arg $2 path — path matched against the converted ERE
 # @stdout (none)
@@ -524,11 +488,6 @@ _eo_run_with_existing() {
 
 ##
 # filter-files.lib.sh: helper functions for the _ca-filter-files composite action.
-# Assigned test IDs: T-FF-FE-01 .. T-FF-FE-13, T-FF-CLE-01 .. T-FF-CLE-09,
-#                    T-FF-PFL-01 .. T-FF-PFL-19, T-FF-PPT-01 .. T-FF-PPT-12,
-#                    T-FF-CBLFF-01 .. T-FF-CBLFF-08, T-FF-CLL-01 .. T-FF-CLL-08,
-#                    T-FF-CP-01 .. T-FF-CP-12, T-FF-GTR-01 .. T-FF-GTR-40,
-#                    T-FF-FF-01 .. T-FF-FF-20, T-FF-EOFF-01 .. T-FF-EOFF-13
 Describe 'filter-files.lib.sh'
   ##
   # ff_error: emit one "::error::" annotation line to stderr. The form is chosen
@@ -544,7 +503,7 @@ Describe 'filter-files.lib.sh'
   #            "%", CR and LF are each encoded, and an already-encoded-looking
   #            value ("%0A") has its "%" encoded rather than kept.
   Describe 'T-FF-FE: ff_error'
-    # 正常系: FE-01..03 the normal form (value passed), FE-04 the empty form (value omitted)
+    # 正常系: the normal form (value passed), FE-04 the empty form (value omitted)
     Context 'When: 正常系'
       It '[Normal] T-FF-FE-01: 通常の形式で stderr に 1 行出す'
         When call ff_error files "bad line" x
@@ -587,7 +546,7 @@ Describe 'filter-files.lib.sh'
       End
     End
 
-    # エッジケース: FE-09..12 value encoding (% first, then CR, then LF)
+    # エッジケース: value encoding (% first, then CR, then LF)
     Context 'When: エッジケース'
       It '[Edge] T-FF-FE-09: % を %25 にする'
         When call ff_error t p "a%b"
@@ -621,7 +580,6 @@ Describe 'filter-files.lib.sh'
   # (which loads error.lib.sh). Every example sources
   # the library in a fresh bash process (via the _fe_*_fresh_shell helpers),
   # because the spec shell has already loaded it via Include.
-  # Assigned test IDs: T-FF-FE-05, T-FF-FE-06, T-FF-FE-08, T-FF-FE-13
   # Scenarios: the first source returns 0, sets the guard to 1 and defines the
   #            library's own function (ff_error) and those of output.lib.sh
   #            (validate_output_file, write_multiline_output, write_output);
@@ -676,9 +634,6 @@ Describe 'filter-files.lib.sh'
   ##
   # check_line_endings: check one input (files or patterns) for a CR that is
   # not followed by LF, and report only the first offending line via ff_error.
-  # Assigned test IDs: T-FF-CLE-01, T-FF-CLE-02, T-FF-CLE-03, T-FF-CLE-04,
-  #                    T-FF-CLE-05, T-FF-CLE-06, T-FF-CLE-07, T-FF-CLE-08,
-  #                    T-FF-CLE-09
   # Scenarios: LF-only line breaks are accepted (status 0, empty stderr);
   #            CRLF line breaks are accepted (CRLF is not inspected);
   #            an empty string is accepted;
@@ -764,14 +719,6 @@ Describe 'filter-files.lib.sh'
   ##
   # parse_filelist: split the files input into lines and print them
   # LF-separated (no trailing LF).
-  # Assigned test IDs: T-FF-PFL-01, T-FF-PFL-02, T-FF-PFL-03, T-FF-PFL-04,
-  #                    T-FF-PFL-05, T-FF-PFL-06, T-FF-PFL-07, T-FF-PFL-08,
-  #                    T-FF-PFL-09, T-FF-PFL-10, T-FF-PFL-11, T-FF-PFL-12,
-  #                    T-FF-PFL-13, T-FF-PFL-14, T-FF-PFL-15, T-FF-PFL-16,
-  #                    T-FF-PFL-17, T-FF-PFL-18, T-FF-PFL-19, T-FF-PFL-20,
-  #                    T-FF-PFL-21, T-FF-PFL-22, T-FF-PFL-23, T-FF-PFL-24,
-  #                    T-FF-PFL-25, T-FF-PFL-26, T-FF-PFL-27, T-FF-PFL-28,
-  #                    T-FF-PFL-29, T-FF-PFL-30
   # Scenarios: two LF-separated lines are returned unchanged; CRLF line
   #            breaks are converted to LF; a trailing LF yields no empty
   #            line; a zero-length line is dropped; duplicate paths are
@@ -882,7 +829,7 @@ Describe 'filter-files.lib.sh'
     #         a double quote on a later line,
     #         PFL-16 invalid UTF-8 is reported when the same line also has
     #         a double quote,
-    #         PFL-20 .. 22 overlong 2 / 3 / 4-byte forms are reported,
+    #         overlong 2 / 3 / 4-byte forms are reported,
     #         PFL-23 a surrogate is reported,
     #         PFL-24 a code point above U+10FFFF is reported,
     #         PFL-25 the lead byte F5 is reported,
@@ -1031,9 +978,6 @@ Describe 'filter-files.lib.sh'
   ##
   # parse_patterns: split the patterns input into lines and print them
   # LF-separated (no trailing LF).
-  # Assigned test IDs: T-FF-PPT-01, T-FF-PPT-02, T-FF-PPT-03, T-FF-PPT-04,
-  #                    T-FF-PPT-05, T-FF-PPT-06, T-FF-PPT-07, T-FF-PPT-08,
-  #                    T-FF-PPT-09, T-FF-PPT-10, T-FF-PPT-11, T-FF-PPT-12
   # Scenarios: two LF-separated lines (one starting with "!") are returned
   #            unchanged; spaces at both ends of a line are removed; a
   #            trailing tab is removed; a line made only of whitespace is
@@ -1162,94 +1106,17 @@ Describe 'filter-files.lib.sh'
   End
 
   ##
-  # check_byte_limit: check that one input (files or patterns) is within its
-  # byte limit, counted in bytes before conversion or splitting.
-  # Assigned test IDs: T-FF-CBLFF-01, T-FF-CBLFF-02, T-FF-CBLFF-03, T-FF-CBLFF-04,
-  #                    T-FF-CBLFF-05, T-FF-CBLFF-06, T-FF-CBLFF-07, T-FF-CBLFF-08
-  # Scenarios: the byte-limit constants FF_MAX_FILES_BYTES and
-  #            FF_MAX_PATTERNS_BYTES are both 120000 and readonly
-  #            (status 0, empty stderr); a files value of exactly
-  #            FF_MAX_FILES_BYTES bytes is accepted (status 0, empty stderr);
-  #            a small files value (a.sh) is accepted (status 0, empty stderr);
-  #            a files value of FF_MAX_FILES_BYTES + 1 bytes is rejected
-  #            (status 1, one ::error::files: line with the byte count);
-  #            a patterns value of FF_MAX_PATTERNS_BYTES + 1 bytes is
-  #            rejected under its own name (status 1, one ::error::patterns:
-  #            line); with the caller's LC_ALL set to C.UTF-8, a files value
-  #            of 40001 "あ" is counted as 120003 bytes, not 40001 characters,
-  #            and rejected (status 1, ::error::files: line with 120003);
-  #            with the caller's LC_ALL set to C.UTF-8, a files value of
-  #            40000 "あ" (exactly 120000 bytes) is accepted (status 0,
-  #            empty stderr); with the caller's LC_ALL set to C.UTF-8, the
-  #            caller's LC_ALL is still C.UTF-8 after the check (status 0,
-  #            empty stderr).
-  Describe 'T-FF-CBLFF: check_byte_limit'
-    # 正常系: CBL-01 the byte-limit constants are 120000 and readonly,
-    #         CBL-02 a value of exactly the limit is accepted,
-    #         CBL-03 a small value is accepted
+  # byte-limit constants of filter-files. check_byte_limit itself is tested by
+  # T-GCF-CBL (_libs/__tests__/unit/check-byte-limit.unit.spec.sh).
+  # Scenarios: FF_MAX_FILES_BYTES and FF_MAX_PATTERNS_BYTES are both 120000 and
+  #            readonly (status 0, empty stderr).
+  Describe 'T-FF-MBY: byte-limit constants'
     Context 'When: 正常系'
-      It '[Normal] T-FF-CBLFF-01: バイト数の上限の定数は 120000'
+      It '[Normal] T-FF-MBY-01: バイト数の上限の定数は 120000'
         When call declare -p FF_MAX_FILES_BYTES FF_MAX_PATTERNS_BYTES
         The status should equal 0
         The line 1 of output should equal 'declare -r FF_MAX_FILES_BYTES="120000"'
         The line 2 of output should equal 'declare -r FF_MAX_PATTERNS_BYTES="120000"'
-        The stderr should equal ''
-      End
-
-      It '[Normal] T-FF-CBLFF-02: 上限ちょうどを受け付ける'
-        When call check_byte_limit files "$_CBL_ASCII_MAX_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-
-      It '[Normal] T-FF-CBLFF-03: 小さい値を受け付ける'
-        When call check_byte_limit files a.sh "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-    End
-
-    # 異常系: CBL-04 a files value one byte over the limit is reported
-    #         (nothing is printed to stdout),
-    #         CBL-05 a patterns value over the limit is reported as patterns
-    Context 'When: 異常系'
-      It '[Error] T-FF-CBLFF-04: files が 120001 バイトならエラー'
-        When call check_byte_limit files "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 1
-        The stderr should equal "::error::files: exceeds the limit of 120000 bytes (got: '120001')"
-        The output should equal ''
-      End
-
-      It '[Error] T-FF-CBLFF-05: patterns が 120001 バイトならエラー'
-        When call check_byte_limit patterns "$_CBL_ASCII_OVER_TEXT" "$FF_MAX_PATTERNS_BYTES"
-        The status should equal 1
-        The stderr should start with "::error::patterns: exceeds the limit of 120000 bytes"
-        The lines of stderr should equal 1
-      End
-    End
-
-    # エッジケース: CBL-06 multibyte text in a UTF-8 caller locale is counted
-    #               in bytes, not characters,
-    #               CBL-07 multibyte text of exactly the limit in bytes is accepted,
-    #               CBL-08 the caller's LC_ALL is not changed by the check
-    Context 'When: エッジケース'
-      It '[Edge] T-FF-CBLFF-06: 日本語 40001 字 (120003 バイト) はエラー'
-        When call _cbl_check_in_utf8 files "$_CBL_KANA_OVER_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 1
-        The stderr should include "(got: '120003')"
-        The stderr should start with "::error::files:"
-      End
-
-      It '[Edge] T-FF-CBLFF-07: 日本語 40000 字 (120000 バイト) は受け付ける'
-        When call _cbl_check_in_utf8 files "$_CBL_KANA_MAX_TEXT" "$FF_MAX_FILES_BYTES"
-        The status should equal 0
-        The stderr should equal ''
-      End
-
-      It '[Edge] T-FF-CBLFF-08: 呼び出し元のロケールを変えない'
-        When call _cbl_lc_all_after_check
-        The status should equal 0
-        The output should equal 'C.UTF-8'
         The stderr should equal ''
       End
     End
@@ -1258,8 +1125,6 @@ Describe 'filter-files.lib.sh'
   ##
   # check_line_limit: check that one input (files or patterns) is within its
   # line-count limit, counted after blank lines are dropped.
-  # Assigned test IDs: T-FF-CLL-01, T-FF-CLL-02, T-FF-CLL-03, T-FF-CLL-04,
-  #                    T-FF-CLL-05, T-FF-CLL-06, T-FF-CLL-07, T-FF-CLL-08
   # Scenarios: the line-limit constants FF_MAX_FILES and FF_MAX_PATTERNS are
   #            3000 and 100 and readonly (status 0, empty stderr); files
   #            lines of exactly FF_MAX_FILES (3000) and patterns lines of
@@ -1347,7 +1212,6 @@ Describe 'filter-files.lib.sh'
   ##
   # check_patterns: check the parsed pattern lines (validation only; nothing
   # is printed on stdout in any case).
-  # Assigned test IDs: T-FF-CP-01 .. T-FF-CP-12
   # Scenarios: a line that does not start with "!", a line that starts with
   #            "!", include and exclude lines mixed, and a line with double
   #            quotes are accepted (status 0, empty stdout, empty stderr);
@@ -1478,7 +1342,6 @@ Describe 'filter-files.lib.sh'
   # glob_to_regex: convert one glob to an anchored ERE. Matching is done by
   # the _gtr_match helper with LC_ALL=C.UTF-8, as
   # [[ $path =~ $(glob_to_regex "$glob") ]].
-  # Assigned test IDs: T-FF-GTR-01 .. T-FF-GTR-40
   # Scenarios: "*" matches zero or more characters other than "/";
   #            "**" crosses directory levels ("**/" matches zero or more
   #            levels, a trailing "/**" matches one or more characters);
@@ -1786,7 +1649,6 @@ Describe 'filter-files.lib.sh'
 
   ##
   # filter_files: keep the file lines that pass the keep rule, in input order.
-  # Assigned test IDs: T-FF-FF-01 .. T-FF-FF-20
   # <patterns> is the parse_patterns result (checked by check_patterns):
   # "pattern" (include) and "!pattern" (exclude) lines in input order; the
   # one leading "!" of an exclude line is removed, and a line is never split
@@ -1810,8 +1672,8 @@ Describe 'filter-files.lib.sh'
   #            caller's options and locale stay unchanged, the file system
   #            is not consulted, an exclude first keeps unmatched lines, a
   #            TAB is part of a pattern, and only one leading "!" is removed.
-  # FF-10 .. FF-13 and FF-19 call filter_files through the _ff_* helpers,
-  # which call it directly (not in a subshell) so that a change of the
+  # The shell option / locale cases call filter_files through the _ff_*
+  # helpers, which call it directly (not in a subshell) so that a change of the
   # caller's state is seen. FF-14 calls it through _ff_filter_outside_repo,
   # which runs it in a subshell in a temp dir outside any git work tree.
   Describe 'T-FF-FF: filter_files'
@@ -2003,7 +1865,6 @@ Describe 'filter-files.lib.sh'
   ##
   # emit_outputs: validate the output file, then append the files and count
   # outputs, in this order.
-  # Assigned test IDs: T-FF-EOFF-01 .. T-FF-EOFF-13
   # Steps: validate_output_file returning 1 is reported as the empty form of a
   # GITHUB_OUTPUT error and returning 2 as the GITHUB_OUTPUT "is not a
   # writable file" error with the path as the value, both without writing
