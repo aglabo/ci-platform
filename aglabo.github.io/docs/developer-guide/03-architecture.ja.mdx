@@ -66,7 +66,7 @@ ci-platform/
 │       ├── ci-scan-secrets.yml       # 機密情報スキャン
 │       └── ci-workflows-qa.yml       # ワークフロー QA
 ├── configs/                          # 品質ツール設定
-│   ├── jactionlint.yaml
+│   ├── arbitre.yaml
 │   ├── ghalint.yaml
 │   ├── betterleaks.toml
 │   ├── secretlint.config.yaml
@@ -166,7 +166,7 @@ sequenceDiagram
 | -------------------------------- | ------------------------------- |
 | `configs/betterleaks.toml`       | betterleaks (CI + Git Hooks)    |
 | `configs/secretlint.config.yaml` | secretlint (Git Hooks)          |
-| `configs/jactionlint.yaml`       | jactionlint (ローカル)          |
+| `configs/arbitre.yaml`           | arbitre (ローカル)              |
 | `configs/ghalint.yaml`           | ghalint (ローカル)              |
 | `configs/textlintrc.yaml`        | textlint (ドキュメント品質)     |
 | `configs/.markdownlint.yaml`     | markdownlint (ドキュメント品質) |
