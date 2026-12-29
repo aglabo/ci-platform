@@ -19,6 +19,8 @@ on:
   pull_request:
     branches:
       - main
+      - master
+      - releases
 
   push:
     branches:
@@ -30,7 +32,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -142,7 +144,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate environment
-        uses: ./.github/actions/ca-validate-environment
+        uses: $/.github/actions/ca-validate-environment
         with:
           actions-type: read
 
