@@ -2,7 +2,7 @@
 title: "Implementation Plan: _ca-filter-files"
 based-on: specifications-index.md v1.6.1
 status: approved
-version: 1.7.5
+version: 1.7.6
 created: "2026-10-27"
 ---
 
@@ -45,7 +45,7 @@ PR は 2 つに分ける。
 
 - 各コミットの中で BDD の RGR サイクルを回す。テストが FAIL することを確認してから実装し、PASS を確認してからコミットする。
 - テストとその実装は同じコミットに含める。
-- テスト ID は `T-FF-<略語>-NN` とする。略語は `module.md` の「関数一覧」に従う (functional は `T-FF-MAINFF-NN`)。
+- テスト ID は `T-FF-<略語>-NN` とする。略語は `module.md` の「テスト対象の略語」に従う (functional は `T-FF-MAINFF-NN`)。
   ケース名には `[Normal]` / `[Error]` / `[Edge]` を付ける。
 - テストを追加したコミットでは、そのテストが使う略語を `module.md` の「テスト対象の略語」表に追記する (テスト ID 検査 D)。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない (テスト ID 検査 B / D が ID を読めるようにするため)。
@@ -78,7 +78,7 @@ PR は 2 つに分ける。
 
 **実装単位と配置:**
 
-実装単位 (関数)、テストの略語、シグネチャ、所在は、`workspaces/module/module.md` の「関数一覧」を正とする。本書では再掲しない。
+実装単位 (関数)、シグネチャ、所在は `workspaces/module/module.md` の「関数一覧」を、テストの略語は同じく「テスト対象の略語」を正とする。本書では再掲しない。
 
 - 入力によって検査と正規化が異なるため、行の分割と正規化を PFL と PPT に分ける (impl second opinion)。
   `<target>` による分岐を持たないので、想定外の target を扱う必要がない。
@@ -149,7 +149,7 @@ PR は 2 つに分ける。
   エラーは `::error::files: exceeds the limit of 3000 lines (got: '3001')` の形式とする (DR-15。文言は下の「エラーの文言」)。
 - サイズの上限 (DR-16、REQ-F-018): readonly 定数 `FF_MAX_FILES_BYTES=120000`・`FF_MAX_PATTERNS_BYTES=120000` を置く。
   どちらにも共通定数 `GHA_MAX_ENV_VALUE_BYTES` (`_libs/constants.lib.sh`、環境変数 1 つの値のバイト上限) を代入する。
-  CBLFF は変換・分割の前の値を、関数内で `local LC_ALL=C` にしてから `${#var}` で数える (外部コマンドを使わない)。
+  CBL は変換・分割の前の値を、関数内で `local LC_ALL=C` にしてから `${#var}` で数える (外部コマンドを使わない)。
 - CLE の新設: R-IN-011 (LF を伴わない CR を分割前に検査する) を担う関数として追加する。
   分割前の CR 検査は specifications-index.md §3.4 Step 1 と specifications-input.md の R-IN-011 に従う。
 - 検査順 (DR-14): 次の順に検査し、最初の 1 件でエラー終了する。
@@ -160,7 +160,7 @@ PR は 2 つに分ける。
   5. パターン行の検査 (`!` だけ → 空白で始まる除外)
   6. 出力先の検証 → 書き出し
 - MAIN の関数の呼び出し順 (DR-14、specifications-index.md §3.4): 次の順に呼び、失敗したら以降を呼ばずに非 0 で終了する。
-  1. CBLFF (files) → CBLFF (patterns)
+  1. CBL (files) → CBL (patterns)
   2. CLE (files) → CLE (patterns)
   3. PFL → PPT
   4. CLL (files、PFL の結果) → CLL (patterns、PPT の結果)
@@ -223,7 +223,7 @@ PR は 2 つに分ける。
 - PPT: `parse_patterns <text>`。UTF-8 を検査し、両端のスペースとタブを除去してから、空行を捨てる (DR-08)。ダブルクオートは受け付ける (DR-11)。エラーの対象は `patterns` とする。
 - 関数の中のコマンドの失敗は、`set -e` に頼らず `|| return 1` で呼び出し元へ返す。
   `if` の条件や `||` の左辺など、`set -e` が効かない文脈で呼ばれても失敗が伝わるようにする (impl second opinion)。
-- CBLFF: `check_byte_limit <target> <text> <max>`。バイト数が max を超えれば FE でエラーを出して 1 を返す。
+- CBL: `check_byte_limit <target> <text> <max>`。バイト数が max を超えれば FE でエラーを出して 1 を返す。
 - CLL: `check_line_limit <target> <lines> <max>`。行数が max を超えれば FE でエラーを出して 1 を返す。
 - CP: `check_patterns <lines>`。`!` で始まる行を検査し、不正なら FE でエラーを出して 1 を返す。正しければ 0 を返す。stdout には何も出さない (DR-19)。
   - パターンが 0 件の場合は 0 を返す。全件を残す扱いは FF が担う (R-IN-007、R-MAT-010)。
@@ -304,7 +304,7 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 
 #### Commit 4: feat(filter-files): add input size limit checks
 
-- CBLFF と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES` (120000) を追加する (R-IN-016、R-IN-017)
+- CBL と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES` (120000) を追加する (R-IN-016、R-IN-017)
   - 日本語を含む値を、文字数ではなくバイト数で数えることをテストする
 - CLL と定数 `FF_MAX_FILES` (3000)・`FF_MAX_PATTERNS` (100) を追加する (R-IN-014、R-IN-015)
 - どちらも上限ちょうどは受け付け、超えたらエラーにする
@@ -430,3 +430,4 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
 | 2026-11-19 | 1.7.3   | Follow #134: ca-get-changed-files now uses the shared write_multiline_output and filter.lib.sh is removed                                                                                                                                                                                                                                                                                                  |
 | 2026-12-02 | 1.7.4   | Replace the shfmt check script with pnpm run format:dprint in the quality gates                                                                                                                                                                                                                                                                                                                            |
 | 2026-12-02 | 1.7.5   | Add a cspell:words directive for execve                                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-12-29 | 1.7.6   | Name the current CBL and MBY tests instead of the removed CBLFF group; point test abbreviations at the module.md abbreviation table                                                                                                                                                                                                                                                                        |

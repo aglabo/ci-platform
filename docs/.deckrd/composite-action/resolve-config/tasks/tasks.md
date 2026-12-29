@@ -57,7 +57,7 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-05
 
 - [x] **T-01-01-06**: workspace 内ファイルへの symlink は受理する
-  - Test ID: T-RC-VP-03
+  - Test ID: T-RC-RC-06
 
 - [x] **T-01-01-07**: GITHUB_WORKSPACE 自体が symlink でも workspace 内の file は受理する
   - Test ID: T-RC-VP-04
@@ -76,7 +76,7 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-10
 
 - [x] **T-01-02-04**: config が workspace 外の絶対パス (実在) ならエラー
-  - Test ID: T-RC-VP-10
+  - Test ID: T-RC-RC-11
 
 - [x] **T-01-02-05**: local_config が .. で workspace 外ならエラー
   - Test ID: T-RC-RC-12
@@ -88,7 +88,7 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-14
 
 - [x] **T-01-02-08**: config が workspace 外ファイルへの symlink ならエラー
-  - Test ID: T-RC-VP-12
+  - Test ID: T-RC-RC-15
 
 - [x] **T-01-02-09**: local_config が workspace 外ファイルへの symlink ならエラー (フォールバックしない)
   - Test ID: T-RC-RC-16

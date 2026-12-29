@@ -16,7 +16,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## Conventions
 
-- Task ID (`T-XX-YY-ZZ`) は本書内の作業単位の ID とする。テストコードのケース名には、各タスクの `Test ID` (`T-FF-<略語>-NN`) を埋め込む。略語は `workspaces/module/module.md` の「関数一覧」に従う。
+- Task ID (`T-XX-YY-ZZ`) は本書内の作業単位の ID とする。テストコードのケース名には、各タスクの `Test ID` (`T-FF-<略語>-NN`) を埋め込む。略語は `workspaces/module/module.md` の「テスト対象の略語」に従う。
 - テストコードの分類 prefix は、`[正常]` → `[Normal]`、`[異常]` → `[Error]`、`[エッジケース]` → `[Edge]` と読み替える。
 - ShellSpec の `It` にはテスト ID をリテラルで書き、`Parameters` は使わない。
 - エラーを検証するときは、`::error::` の接頭辞、対象、`(got: '<値>')` の部分を確かめる。問題を説明する文言は固定しない (エラーメッセージテーブルの文言を参照する。implementation.md §1.3)。R-IN-014〜R-IN-017 (`exceeds the limit of ...`) だけは、spec が定める文言も確かめる。
@@ -45,7 +45,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 | T-04: check_line_endings (CLE)     | 3         | 9     | done        |
 | T-05: parse_filelist (PFL)         | 5         | 19    | done        |
 | T-06: parse_patterns (PPT)         | 3         | 12    | done        |
-| T-07: check_byte_limit (CBLFF)     | 3         | 8     | done        |
+| T-07: check_byte_limit (CBL / MBY) | 3         | 8     | done        |
 | T-08: check_line_limit (CLL)       | 3         | 8     | done        |
 | T-09: check_patterns (CP)          | 3         | 14    | in progress |
 | T-10: glob_to_regex (GTR)          | 7         | 40    | done        |
@@ -798,7 +798,7 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 ## T-07: check_byte_limit
 
-対象: `check_byte_limit <target> <text> <max>` (CBLFF) と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES`。R-IN-016、R-IN-017、DD-IN-11、DR-16。テストファイルは `filter-files.unit.spec.sh` の CBLFF グループ。implementation.md Phase 3 Commit 4。
+対象: `check_byte_limit <target> <text> <max>` (CBL) と定数 `FF_MAX_FILES_BYTES`・`FF_MAX_PATTERNS_BYTES`。R-IN-016、R-IN-017、DD-IN-11、DR-16。テストは `_libs/__tests__/unit/check-byte-limit.unit.spec.sh` の T-GCF-CBL グループと、定数を検査する `filter-files.unit.spec.sh` の T-FF-MBY グループ。T-07-02-02 は `filter-files.functional.spec.sh` の T-FF-MAINFF-24。implementation.md Phase 3 Commit 4。
 
 ### [正常] Normal Cases
 
@@ -833,10 +833,10 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
   - Expected: Then 終了コードは 1 で、stderr は `::error::files: exceeds the limit of 120000 bytes (got: '120001')` である (R-IN-016)
 
 - [x] **T-07-02-02**: patterns が 120001 バイトならエラー
-  - Target: `check_byte_limit`
-  - Test ID: T-GCF-CBL-05
-  - Scenario: Given text が ASCII 120001 バイト, When `check_byte_limit patterns "$text" "$FF_MAX_PATTERNS_BYTES"` を呼ぶ
-  - Expected: Then 終了コードは 1 で、stderr は `::error::patterns: exceeds the limit of 120000 bytes` で始まる (R-IN-017)
+  - Target: `filter-files.sh` (main)
+  - Test ID: T-FF-MAINFF-24
+  - Scenario: Given `INPUT_FILES` が `a.sh` で、`INPUT_PATTERNS` が 120001 バイトの 1 行, When `filter-files.sh` を実行する
+  - Expected: Then 終了コードは 0 以外で、stdout は空、stderr は 1 行で `::error::patterns: exceeds the limit of 120000 bytes` で始まり、出力ファイルは空である (R-IN-017)
 
 ### [エッジケース] Edge Cases
 

@@ -2,7 +2,7 @@
 title: "Design Specification: ca-get-changed-files (Index)"
 based-on: requirements.md v2.3.0
 status: approved
-version: 2.2.2
+version: 2.2.3
 created: "2026-10-29"
 ---
 
@@ -250,8 +250,8 @@ No reordering is permitted. 各 Step が非ゼロで終了した場合は、後�
 ### 3.5 Function List
 
 <!-- impl-note: public function list and test ID abbreviations
-  関数の一覧 (テストの略語・シグネチャ・所在・担当分割ファイル) は、
-  workspaces/module/module.md の「関数一覧」を正とし、本書では再掲しない。
+  関数の一覧 (シグネチャ・所在・担当分割ファイル) は workspaces/module/module.md の「関数一覧」を、
+  テストの略語は同じく「テスト対象の略語」を正とし、本書では再掲しない。
   テスト ID は T-GCF-<略語>-NN とし、略語は綴り全体で 1 個とする (DD-IDX-03)。
 
   - LCF: list_changed_files (scripts/_libs/get-changed-files.lib.sh)
@@ -334,7 +334,7 @@ No reordering is permitted. 各 Step が非ゼロで終了した場合は、後�
 
 ### 6.1 AC と検証手段
 
-requirements の AC を確かめる手段を示す。略語は module.md の関数一覧に従う。
+requirements の AC を確かめる手段を示す。略語は module.md の「テスト対象の略語」に従う。
 
 | AC                     | 検証手段                    | 備考                                 |
 | ---------------------- | --------------------------- | ------------------------------------ |
@@ -384,3 +384,4 @@ requirements の Open Questions のうち、Owner が spec の項目は次のと
 | 2026-10-30 | 2.2.0   | Unify document versions to 2.2.0 and approve                                                                                                                                                                                                   |
 | 2026-10-31 | 2.2.1   | Follow requirements v2.3.0: Non-Goals limit the excluded change to the internal actions' contracts and existing _libs functions                                                                                                                |
 | 2026-11-19 | 2.2.2   | Split sentences over 100 characters (textlint sentence-length); no change in meaning                                                                                                                                                           |
+| 2026-12-29 | 2.2.3   | Point test abbreviations at the module.md abbreviation table                                                                                                                                                                                   |
