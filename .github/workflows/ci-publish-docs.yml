@@ -8,7 +8,6 @@
 
 name: "CI: Build document site and Publish this to GitHub Pages"
 
-# Minimal permissions following security best practices
 permissions:
   contents: read
 
@@ -17,21 +16,21 @@ defaults:
     shell: bash
 
 on:
-  push:
-    branches:
-      - main
-
   pull_request:
     branches:
       - main
-      - master
-      - releases
+
+  push:
+    branches:
+      - main
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
 
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -40,19 +39,21 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Validate environment
         uses: aglabo/ci-platform/.github/actions/ca-validate-environment@v0.10.0
         with:
           actions-type: read
 
-      # pnpm のバージョンは package.json の "packageManager" で指定する
-      # (with.version と併記すると action-setup v6 がエラーで停止する)
       - name: Setup pnpm
         uses: pnpm/action-setup@v6.1.1
 
@@ -74,15 +75,34 @@ jobs:
             pnpm-store-${{ runner.os }}-
 
       - name: Install dependencies
-        run: |
-          pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
         working-directory: aglabo.github.io
 
       - name: Build documentation
         run: pnpm run build:docs
         working-directory: aglabo.github.io
 
+      # Publish only stable version tags reachable from main.
+      - name: Check publish condition
+        id: check
+        run: |
+          publish=false
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]] &&
+             [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            rc=0
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || rc=$?
+            case "$rc" in
+              0) publish=true ;;
+              1) ;;
+              *) echo "::error::git merge-base failed (exit $rc)"; exit "$rc" ;;
+            esac
+          fi
+
+          echo "publish=$publish" | tee -a "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
+        if: steps.check.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: aglabo.github.io/build
@@ -90,23 +110,39 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref_type == 'tag' && needs.build.outputs.publish == 'true'
+
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+
     permissions:
       pages: write
       id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
+      - name: Validate release tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]] ||
+             [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Invalid release tag: $GITHUB_REF_NAME"
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Validate environment
-        uses: $/.github/actions/ca-validate-environment
+        uses: ./.github/actions/ca-validate-environment
         with:
           actions-type: read
 
