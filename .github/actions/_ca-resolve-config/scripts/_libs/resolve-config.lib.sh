@@ -51,6 +51,7 @@ _rc_try() {
   _path="$(_rc_resolve "$_target" "$_value")" || return 1
   [[ -f $_path ]] || return 2
   printf '%s %s\n' "$_path" "$_source"
+  return 0
 }
 
 ##
@@ -68,26 +69,34 @@ _rc_try() {
 # @stderr one ::error:: line on error
 # @return 0 on success, 1 on error
 resolve_config() {
-  local _config="$1" _local="$2" _global="$3" _status
+  local _config="$1" _local="$2" _global="$3"
   if [[ -z ${GITHUB_WORKSPACE:-} ]]; then
     gha_error GITHUB_WORKSPACE
     return 1
   fi
+
   if [[ -n $_config ]]; then
     _rc_try config "$_config" input
-    _status=$?
-    if ((_status == 2)); then
-      gha_error config "file not found" "$_config"
-      return 1
-    fi
-    return "$_status"
+    case $? in
+      0) return 0 ;; # found
+      2) gha_error config "file not found" "$_config" ;;
+    esac
+    return 1
   fi
+
   _rc_try local_config "$_local" local
-  _status=$?
-  ((_status == 2)) || return "$_status"
+  case $? in
+    0) return 0 ;; # found
+    1) return 1 ;; # path rejected: no fallback
+  esac
+
   _rc_try global_config "$_global" global
-  _status=$?
-  ((_status == 2)) || return "$_status"
+  case $? in
+    0) return 0 ;; # found
+    1) return 1 ;; # path rejected
+  esac
+
+  # no config file found
   gha_error config "no configuration file found" "${_local:-$_global}"
   return 1
 }
