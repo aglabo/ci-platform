@@ -806,19 +806,19 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-01-01**: バイト数の上限の定数は 120000
   - Target: `FF_MAX_FILES_BYTES` / `FF_MAX_PATTERNS_BYTES`
-  - Test ID: T-FF-CBLFF-01
+  - Test ID: T-FF-MBY-01
   - Scenario: Given `filter-files.lib.sh` を source 済み, When 2 つの定数を参照する
   - Expected: Then どちらも `120000` で、readonly である
 
 - [x] **T-07-01-02**: 上限ちょうどを受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-02
+  - Test ID: T-GCF-CBL-01
   - Scenario: Given text が ASCII 120000 バイト, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 で、stderr は空である
 
 - [x] **T-07-01-03**: 小さい値を受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-03
+  - Test ID: T-GCF-CBL-02
   - Scenario: Given text が `a.sh`, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 である
 
@@ -828,13 +828,13 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-02-01**: files が 120001 バイトならエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-04
+  - Test ID: T-GCF-CBL-04
   - Scenario: Given text が ASCII 120001 バイト, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::files: exceeds the limit of 120000 bytes (got: '120001')` である (R-IN-016)
 
 - [x] **T-07-02-02**: patterns が 120001 バイトならエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-05
+  - Test ID: T-GCF-CBL-05
   - Scenario: Given text が ASCII 120001 バイト, When `check_byte_limit patterns "$text" "$FF_MAX_PATTERNS_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr は `::error::patterns: exceeds the limit of 120000 bytes` で始まる (R-IN-017)
 
@@ -844,19 +844,19 @@ source: specifications-index.md v1.6.1, implementation.md v1.7.3
 
 - [x] **T-07-03-01**: 日本語 40001 字 (120003 バイト) はエラー
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-06
+  - Test ID: T-GCF-CBL-07
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8` で、text が `あ` の 40001 回の繰り返し, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 1 で、stderr に `(got: '120003')` が含まれる (DD-IN-11)
 
 - [x] **T-07-03-02**: 日本語 40000 字 (120000 バイト) は受け付ける
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-07
+  - Test ID: T-GCF-CBL-08
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8` で、text が `あ` の 40000 回の繰り返し, When `check_byte_limit files "$text" "$FF_MAX_FILES_BYTES"` を呼ぶ
   - Expected: Then 終了コードは 0 である
 
 - [x] **T-07-03-03**: 呼び出し元のロケールを変えない
   - Target: `check_byte_limit`
-  - Test ID: T-FF-CBLFF-08
+  - Test ID: T-GCF-CBL-09
   - Scenario: Given 呼び出し元が `LC_ALL=C.UTF-8`, When `check_byte_limit files a.sh "$FF_MAX_FILES_BYTES"` を呼んだ後に `LC_ALL` を参照する
   - Expected: Then `LC_ALL` は `C.UTF-8` のままである
 

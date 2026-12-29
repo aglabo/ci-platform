@@ -57,10 +57,10 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-05
 
 - [x] **T-01-01-06**: workspace 内ファイルへの symlink は受理する
-  - Test ID: T-RC-RC-06
+  - Test ID: T-RC-VP-03
 
 - [x] **T-01-01-07**: GITHUB_WORKSPACE 自体が symlink でも workspace 内の file は受理する
-  - Test ID: T-RC-RC-07
+  - Test ID: T-RC-VP-04
 
 ### [異常] Error Cases
 
@@ -76,7 +76,7 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-10
 
 - [x] **T-01-02-04**: config が workspace 外の絶対パス (実在) ならエラー
-  - Test ID: T-RC-RC-11
+  - Test ID: T-RC-VP-10
 
 - [x] **T-01-02-05**: local_config が .. で workspace 外ならエラー
   - Test ID: T-RC-RC-12
@@ -88,22 +88,22 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-14
 
 - [x] **T-01-02-08**: config が workspace 外ファイルへの symlink ならエラー
-  - Test ID: T-RC-RC-15
+  - Test ID: T-RC-VP-12
 
 - [x] **T-01-02-09**: local_config が workspace 外ファイルへの symlink ならエラー (フォールバックしない)
   - Test ID: T-RC-RC-16
 
 - [x] **T-01-02-10**: symlink ディレクトリ経由で workspace 外ファイルならエラー
-  - Test ID: T-RC-RC-17
+  - Test ID: T-RC-VP-13
 
 - [x] **T-01-02-11**: 2 段 symlink (ws 内 -> ws 内 -> 外部) ならエラー
-  - Test ID: T-RC-RC-18
+  - Test ID: T-RC-VP-14
 
 - [x] **T-01-02-12**: GITHUB_WORKSPACE が symlink でも外部を指す symlink ならエラー
-  - Test ID: T-RC-RC-19
+  - Test ID: T-RC-VP-15
 
 - [x] **T-01-02-13**: 空白を含むパスは (実在しても) 拒否する
-  - Test ID: T-RC-RC-20
+  - Test ID: T-RC-VP-08
 
 ### [エッジケース] Edge Cases
 
@@ -116,7 +116,7 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-22
 
 - [x] **T-01-03-03**: workspace 内で完結する .. を含むパスも拒否する
-  - Test ID: T-RC-RC-23
+  - Test ID: T-RC-VP-07
 
 - [x] **T-01-03-04**: コマンド置換文字列を評価しない
   - Test ID: T-RC-RC-24
@@ -125,13 +125,13 @@ source: specifications.md v1.0.0, implementation.md v1.0.0
   - Test ID: T-RC-RC-25
 
 - [x] **T-01-03-06**: 接頭辞が同じ兄弟ディレクトリ (ws-evil) への symlink はエラー
-  - Test ID: T-RC-RC-26
+  - Test ID: T-RC-VP-16
 
 - [x] **T-01-03-07**: dangling symlink は file not found
   - Test ID: T-RC-RC-27
 
 - [x] **T-01-03-08**: workspace 内の symlink チェーンは受理する
-  - Test ID: T-RC-RC-28
+  - Test ID: T-RC-VP-05
 
 ## T-02: resolve-config.sh (main)
 

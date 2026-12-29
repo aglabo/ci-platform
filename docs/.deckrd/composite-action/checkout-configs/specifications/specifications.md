@@ -2,7 +2,7 @@
 title: "Design Specification: checkout-configs"
 based-on: implementation/implementation.md v1.0.0 ([INFERRED] requirements.md は存在しない)
 status: Draft
-version: 1.0.0
+version: 1.1.0
 created: "2026-12-12"
 module: "composite-action/checkout-configs"
 generated_by: "deckrd rev"
@@ -48,7 +48,7 @@ Sections 3〜5 の各項目は、次の `Class` を 1 つ持ちます。
 ### 2.2 Design Assumptions
 
 - 実際のチェックアウトと入力の検証は、内部アクション `_ca-checkout-repos` に委譲される。本仕様は、呼び出し側が約束する結果だけを扱う。
-  Source: implementation.md#1.2 Reference, `.github/actions/_ca-checkout-repos/action.yml:41-77`
+  Source: implementation.md#1.2 Reference, `.github/actions/_ca-checkout-repos/action.yml:41-92`
 - アクションは `contents: read` の権限だけで動く。
   Source: `.github/actions/ca-checkout-configs/action.yml:16`, implementation.md#Open Questions
 
@@ -124,7 +124,7 @@ DD-01 は、デフォルトブランチを意味する規約を決めるため�
 | Item                       | Class     | Description                                                                                 |
 | -------------------------- | --------- | ------------------------------------------------------------------------------------------- |
 | `repo`                     | Contract  | 任意。`owner/repo` 形式。既定値は `aglabo/global-configs`。2 つのチェックアウトの両方で使う |
-| `security-configs-version` | Contract  | 任意。`v<X>.<Y>.<Z>` 形式のタグ。既定値は `v0.0.1`                                          |
+| `security-configs-version` | Contract  | 任意。`v<X>.<Y>.<Z>` 形式のタグ。既定値は `v0.0.2`                                          |
 | 入力の数                   | Contract  | 入力は上の 2 つだけ。パスやトークンの入力はない                                             |
 | 権限                       | Guarantee | `contents: read` だけで動く                                                                 |
 
@@ -141,7 +141,7 @@ Source: `.github/actions/ca-checkout-configs/action.yml:18-26`, implementation.m
 | チェックアウトの性質         | Guarantee | 浅い (深さ 1) チェックアウトで、認証情報をワークツリーに残さない             |
 | 外部リポジトリからの呼び出し | Extension | `$/` が呼び出し側と同じ ref に解決される前提を、現在の設計は妨げない。未検証 |
 
-Source: `.github/actions/ca-checkout-configs/action.yml:28-34`, `.github/actions/_ca-checkout-repos/action.yml:53-77`, implementation.md#Phase 4
+Source: `.github/actions/ca-checkout-configs/action.yml:28-34`, `.github/actions/_ca-checkout-repos/action.yml:55-92`, implementation.md#Phase 4
 
 ---
 
@@ -149,15 +149,15 @@ Source: `.github/actions/ca-checkout-configs/action.yml:28-34`, `.github/actions
 
 Evaluation MUST follow this order:
 
-| Rule ID | Step | Class     | Condition                                                                       | Outcome                                                                                           |
-| ------- | ---: | --------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| R-001   |    1 | Contract  | アクションを呼ぶ                                                                | `global-configs`、`security-configs` の順に 2 回のチェックアウトを行う                            |
-| R-002   |    2 | Contract  | latest のチェックアウト                                                         | `repo` のデフォルトブランチを `configs/global-configs` に置く。バージョンは不要                   |
-| R-003   |    3 | Contract  | pinned のチェックアウト                                                         | `repo` の `security-configs-version` のタグを `configs/security-configs` に置く。バージョンは必須 |
-| R-004   |    4 | Contract  | `security-configs-version` が空、または `v<X>.<Y>.<Z>` でない、またはタグがない | アクションは失敗する。不正な入力はチェックアウトの前に拒否される                                  |
-| R-005   |    5 | Guarantee | どのチェックアウトでも                                                          | 浅く取得し、認証情報を残さず、トークンを渡さない                                                  |
-| R-006   |    6 | Contract  | チェックアウトが成功する                                                        | 結果を `<repo>@<tag> / <path>` として出力する。空バージョンの `<tag>` は `latest`                 |
-| R-007   |    — | Extension | 外部リポジトリから `@<ref>` で呼ぶ                                              | 評価しない。`$/` が同じ ref に解決されるかは未検証                                                |
+| Rule ID | Step | Class     | Condition                                                                       | Outcome                                                                                                            |
+| ------- | ---: | --------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| R-001   |    1 | Contract  | アクションを呼ぶ                                                                | `global-configs`、`security-configs` の順に 2 回のチェックアウトを行う                                             |
+| R-002   |    2 | Contract  | latest のチェックアウト                                                         | `repo` のデフォルトブランチを `configs/global-configs` に置く。バージョンは不要。呼び出し元自身でも default branch |
+| R-003   |    3 | Contract  | pinned のチェックアウト                                                         | `repo` の `security-configs-version` のタグを `configs/security-configs` に置く。バージョンは必須                  |
+| R-004   |    4 | Contract  | `security-configs-version` が空、または `v<X>.<Y>.<Z>` でない、またはタグがない | アクションは失敗する。不正な入力はチェックアウトの前に拒否される。タグがないときはタグと `repo` を表示する         |
+| R-005   |    5 | Guarantee | どのチェックアウトでも                                                          | 浅く取得し、認証情報を残さず、トークンを渡さない                                                                   |
+| R-006   |    6 | Contract  | チェックアウトが成功する                                                        | 結果を `<repo>@<tag> / <path>` として出力する。空バージョンの `<tag>` は `latest`                                  |
+| R-007   |    — | Extension | 外部リポジトリから `@<ref>` で呼ぶ                                              | 評価しない。`$/` が同じ ref に解決されるかは未検証                                                                 |
 
 No reordering is permitted.
 
@@ -166,9 +166,9 @@ Source:
 - R-001: `.github/actions/ca-checkout-configs/action.yml:40-56`, implementation.md#Phase 2
 - R-002: `.github/actions/ca-checkout-configs/action.yml:39-46`, implementation.md#Phase 2 Commit 1
 - R-003: `.github/actions/ca-checkout-configs/action.yml:48-56`, implementation.md#Phase 2 Commit 2
-- R-004: `.github/actions/_ca-checkout-repos/action.yml:41-49`, `.github/actions/_ca-checkout-repos/scripts/validate-inputs.sh:39-44`, implementation.md#Phase 4 Commit 3
-- R-005: `.github/actions/_ca-checkout-repos/action.yml:51-61`
-- R-006: `.github/actions/_ca-checkout-repos/action.yml:63-77`, `.github/actions/ca-checkout-configs/action.yml:29-34`
+- R-004: `.github/actions/_ca-checkout-repos/action.yml:41-51`, `.github/actions/_ca-checkout-repos/scripts/validate-inputs.sh:39-44`, implementation.md#Phase 4 Commit 3
+- R-005: `.github/actions/_ca-checkout-repos/action.yml:55-63`
+- R-006: `.github/actions/_ca-checkout-repos/action.yml:81-92`, `.github/actions/ca-checkout-configs/action.yml:29-34`
 - R-007: implementation.md#Open Questions
 
 ---
@@ -177,7 +177,7 @@ Source:
 
 | Input                                                 | Class     | Classification                                     | REQ        | Rationale                                                                        |
 | ----------------------------------------------------- | --------- | -------------------------------------------------- | ---------- | -------------------------------------------------------------------------------- |
-| 入力なし                                              | Contract  | 既定の `repo` と `v0.0.1` で成功する               | [INFERRED] | 両方の入力に既定値があるため (R-002, R-003)                                      |
+| 入力なし                                              | Contract  | 既定の `repo` と `v0.0.2` で成功する               | [INFERRED] | 両方の入力に既定値があるため (R-002, R-003)                                      |
 | `security-configs-version: not-a-version`             | Contract  | 失敗する                                           | [INFERRED] | 形式が `v<X>.<Y>.<Z>` ではないため (R-004)                                       |
 | `security-configs-version: v999.999.999` (存在しない) | Contract  | 失敗する                                           | [INFERRED] | タグが存在しないため (R-004)                                                     |
 | `security-configs-version: ""` (空)                   | Contract  | 失敗する                                           | [INFERRED] | `security-configs` はバージョンが必須で、フォールバックしないため (R-003, R-004) |
@@ -224,6 +224,7 @@ requirements.md が存在しないため、すべての REQ との対応は `[IN
 
 ## 8. Change History
 
-| Date       | Version | Description                       |
-| ---------- | ------- | --------------------------------- |
-| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev |
+| Date       | Version | Description                                                                   |
+| ---------- | ------- | ----------------------------------------------------------------------------- |
+| 2026-12-12 | 1.0.0   | Reverse engineered by /deckrd rev                                             |
+| 2026-12-29 | 1.1.0   | own repository: latest resolves to its default branch; checkout-error message |

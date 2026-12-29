@@ -121,24 +121,24 @@ Source: `.github/actions/ca-checkout-configs/action.yml:11-16`, tasks/tasks.md#C
 - step の走査は、`ca-setup-repo` のヘルパー `yaml-step.sh` を `Include` で再利用する。この依存は本アクションの外にある。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:22`
 
-#### Commit 2: [INFERRED] test(ca-checkout-configs): add T-CGC-ACT static checks for action.yml
+#### Commit 2: [INFERRED] test(ca-checkout-configs): add T-CGC-ACTCGC static checks for action.yml
 
-- メタデータと inputs の検査 (`T-CGC-ACT-01`〜`06`, `28`〜`30`)。
+- メタデータと inputs の検査 (`T-CGC-ACTCGC-01`〜`06`, `28`〜`30`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:196-241`, tasks/tasks.md#T-01-01, tasks/tasks.md#T-01-02
-- outputs の検査 (`T-CGC-ACT-07`〜`09`)。
+- outputs の検査 (`T-CGC-ACTCGC-07`〜`09`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:245-258`, tasks/tasks.md#T-01-03
-- steps と `uses` の検査 (`T-CGC-ACT-10`〜`13`)。
+- steps と `uses` の検査 (`T-CGC-ACTCGC-10`〜`13`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:262-280`, tasks/tasks.md#T-01-04
-- 2 つの step の `with` の検査 (`T-CGC-ACT-14`〜`21`)。
+- 2 つの step の `with` の検査 (`T-CGC-ACTCGC-14`〜`21`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:284-325`, tasks/tasks.md#T-01-05, tasks/tasks.md#T-01-06
-- 安全でない設定がないことの検査 (`T-CGC-ACT-22`〜`24`)。
+- 安全でない設定がないことの検査 (`T-CGC-ACTCGC-22`〜`24`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:329-343`, tasks/tasks.md#T-01-07
 
 #### Commit 3: [INFERRED] test(ca-checkout-configs): add mutation and invalid-version checks
 
-- 変異コピーで検査が RED になることの確認 (`T-CGC-ACT-25`〜`27`)。元の `action.yml` は変更しない。
+- 変異コピーで検査が RED になることの確認 (`T-CGC-ACTCGC-25`〜`27`)。元の `action.yml` は変更しない。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:350-376`, tasks/tasks.md#T-01-08
-- 不正バージョンの扱いの静的検査 (`T-CGC-VER-01`〜`04`)。
+- 不正バージョンの扱いの静的検査 (`T-CGC-VERCGC-01`〜`04`)。
   Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:383-409`, tasks/tasks.md#T-02-01
 
 #### Commit 4: [INFERRED] test(ca-checkout-configs): add T-CGC-WF static checks for the test workflow

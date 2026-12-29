@@ -308,7 +308,7 @@ Phase 1 の開始前、全テストを 1 回実行して結果をベースライ
   - 日本語を含む値を、文字数ではなくバイト数で数えることをテストする
 - CLL と定数 `FF_MAX_FILES` (3000)・`FF_MAX_PATTERNS` (100) を追加する (R-IN-014、R-IN-015)
 - どちらも上限ちょうどは受け付け、超えたらエラーにする
-- T-FF-CBLFF-*、T-FF-CLL-*
+- T-FF-MBY-*、T-GCF-CBL-*、T-FF-CLL-*
 
 #### Commit 5: feat(filter-files): add check_patterns
 

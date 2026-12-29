@@ -1,16 +1,18 @@
 ---
 title: checkout-configs
-test_scope: CC
+test_scope: CGC
 owns:
-  - # TODO: list the source/test roots this module owns (globs and multiple entries allowed)
+  - .github/actions/ca-checkout-configs/**
 ---
 
 ## checkout-configs
 
-(Describe the module here.)
+公開 Composite Action `ca-checkout-configs` を扱うモジュール。
 
 ## Test target abbreviations
 
-| Abbreviation | Target |
-| ------------ | ------ |
-|              |        |
+| Abbreviation | Target                                      |
+| ------------ | ------------------------------------------- |
+| `ACTCGC`     | `action.yml` (static checks)                |
+| `VERCGC`     | invalid version handling (static checks)    |
+| `WF`         | `test-checkout-configs` job (static checks) |

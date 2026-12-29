@@ -1,6 +1,6 @@
 ---
 title: "Design Specification: Tool Workflows"
-version: 1.3.0
+version: 1.3.1
 based-on: requirements.md v1.1.0
 status: Draft
 ---
@@ -64,7 +64,7 @@ target-checkout -> env-validation -> tool-install -> config-checkout
 
 `config-checkout` は `ca-checkout-configs` を呼びます。
 既定ブランチは `configs/global-configs` に取得します。
-固定版タグ `v0.0.1` は `configs/security-configs` に取得します。
+固定版タグ `v0.0.2` は `configs/security-configs` に取得します。
 セキュリティツール (arbitre、ghalint、betterleaks) は固定版を、文書ツール (textlint、markdownlint、cspell) は最新版を読みます。
 
 | ジョブ             | 実行内容                                             | レポート名            |
@@ -93,7 +93,7 @@ target-checkout -> env-validation -> tool-install -> tool-version
 ### 3.3 scan-betterleaks
 
 - `target-checkout` に `fetch-depth` を渡します。
-- 設定リポジトリは `config-repo` 入力で指定します。指定したリポジトリには `v0.0.1` タグが必要です。
+- 設定リポジトリは `config-repo` 入力で指定します。指定したリポジトリには `v0.0.2` タグが必要です。
 - 実行ステップ `scan-execute` は終了コードを出力 `status` に書き、同じ値で終了します。
 - アップロードのステップ ID は `upload-report` です。条件は `failure() && steps.scan-execute.outputs.status != '0'` です。
 
@@ -139,3 +139,4 @@ target-checkout -> env-validation -> tool-install -> tool-version
 | 2026-12-12 | 1.1.0   | qa-ghalint reads its global config from the pinned security-configs via ca-checkout-configs                          |
 | 2026-12-13 | 1.2.0   | All tool workflows use ca-checkout-configs: security tools read security-configs, document tools read global-configs |
 | 2026-12-19 | 1.3.0   | qa-actionlint runs arbitre v3 and reads arbitre.yaml from security-configs v0.0.2                                    |
+| 2026-12-29 | 1.3.1   | Correct the pinned security-configs tag to v0.0.2                                                                    |

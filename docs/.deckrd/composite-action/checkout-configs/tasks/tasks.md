@@ -46,14 +46,14 @@ generated_by: "deckrd rev"
 #### T-01-01: メタデータ
 
 - [x] **T-01-01-01**: name は `checkout-configs` である
-  - Test ID: T-CGC-ACT-01
+  - Test ID: T-CGC-ACTCGC-01
   - Target: `action.yml` の `name`
   - Scenario: Given action.yml を静的に読む, When トップレベルの `name` を読む
   - Expected: Then `checkout-configs` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:11`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:196`
 
 - [x] **T-01-01-02**: `runs.using` は `composite` である
-  - Test ID: T-CGC-ACT-02
+  - Test ID: T-CGC-ACTCGC-02
   - Target: `action.yml` の `runs.using`
   - Scenario: Given action.yml を静的に読む, When `runs.using` を読む
   - Expected: Then `composite` に等しい
@@ -62,49 +62,49 @@ generated_by: "deckrd rev"
 #### T-01-02: inputs
 
 - [x] **T-01-02-01**: inputs は `repo` と `security-configs-version` の 2 つである
-  - Test ID: T-CGC-ACT-03
+  - Test ID: T-CGC-ACTCGC-03
   - Target: `action.yml` の `inputs`
   - Scenario: Given action.yml を静的に読む, When inputs の子キーを並べる
   - Expected: Then `repo` と `security-configs-version` だけである
   - Source: `.github/actions/ca-checkout-configs/action.yml:18-26`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:208`
 
 - [x] **T-01-02-02**: `repo` の default の生テキストは `"aglabo/global-configs"` である
-  - Test ID: T-CGC-ACT-28
+  - Test ID: T-CGC-ACTCGC-28
   - Target: `inputs.repo.default`
   - Scenario: Given action.yml を静的に読む, When `repo` の default を読む
   - Expected: Then 引用符つきで `"aglabo/global-configs"` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:22`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:213`
 
 - [x] **T-01-02-03**: `repo` は `required: false` である
-  - Test ID: T-CGC-ACT-30
+  - Test ID: T-CGC-ACTCGC-30
   - Target: `inputs.repo.required`
   - Scenario: Given action.yml を静的に読む, When `repo` の required を読む
   - Expected: Then `false` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:21`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:218`
 
 - [x] **T-01-02-04**: `repo` は空でない description を持つ
-  - Test ID: T-CGC-ACT-29
+  - Test ID: T-CGC-ACTCGC-29
   - Target: `inputs.repo.description`
   - Scenario: Given action.yml を静的に読む, When `repo` の description を読む
   - Expected: Then 空でない
   - Source: `.github/actions/ca-checkout-configs/action.yml:20`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:223`
 
 - [x] **T-01-02-05**: `security-configs-version` は `required: false` である
-  - Test ID: T-CGC-ACT-04
+  - Test ID: T-CGC-ACTCGC-04
   - Target: `inputs.security-configs-version.required`
   - Scenario: Given action.yml を静的に読む, When required を読む
   - Expected: Then `false` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:25`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:228`
 
 - [x] **T-01-02-06**: `security-configs-version` の default の生テキストは `"v0.0.1"` である
-  - Test ID: T-CGC-ACT-05
+  - Test ID: T-CGC-ACTCGC-05
   - Target: `inputs.security-configs-version.default`
   - Scenario: Given action.yml を静的に読む, When default を読む
   - Expected: Then 引用符つきで `"v0.0.1"` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:26`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:233`
 
 - [x] **T-01-02-07**: `security-configs-version` は空でない description を持つ
-  - Test ID: T-CGC-ACT-06
+  - Test ID: T-CGC-ACTCGC-06
   - Target: `inputs.security-configs-version.description`
   - Scenario: Given action.yml を静的に読む, When description を読む
   - Expected: Then 空でない
@@ -113,21 +113,21 @@ generated_by: "deckrd rev"
 #### T-01-03: outputs
 
 - [x] **T-01-03-01**: outputs は `global-configs` と `security-configs` である
-  - Test ID: T-CGC-ACT-07
+  - Test ID: T-CGC-ACTCGC-07
   - Target: `action.yml` の `outputs`
   - Scenario: Given action.yml を静的に読む, When outputs の子キーを並べる
   - Expected: Then `global-configs` と `security-configs` だけである
   - Source: `.github/actions/ca-checkout-configs/action.yml:28-34`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:245`
 
 - [x] **T-01-03-02**: `global-configs` の value は step `global-configs` の `checked-out` である
-  - Test ID: T-CGC-ACT-08
+  - Test ID: T-CGC-ACTCGC-08
   - Target: `outputs.global-configs.value`
   - Scenario: Given action.yml を静的に読む, When value を読む
   - Expected: Then `${{ steps.global-configs.outputs.checked-out }}` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:31`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:250`
 
 - [x] **T-01-03-03**: `security-configs` の value は step `security-configs` の `checked-out` である
-  - Test ID: T-CGC-ACT-09
+  - Test ID: T-CGC-ACTCGC-09
   - Target: `outputs.security-configs.value`
   - Scenario: Given action.yml を静的に読む, When value を読む
   - Expected: Then `${{ steps.security-configs.outputs.checked-out }}` に等しい
@@ -136,28 +136,28 @@ generated_by: "deckrd rev"
 #### T-01-04: steps と呼び出し
 
 - [x] **T-01-04-01**: steps の name はファイル順に `global-configs`, `security-configs` である
-  - Test ID: T-CGC-ACT-10
+  - Test ID: T-CGC-ACTCGC-10
   - Target: `runs.steps`
   - Scenario: Given action.yml を静的に読む, When step 名を順に並べる
   - Expected: Then `global-configs security-configs` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:40,49`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:262`
 
 - [x] **T-01-04-02**: `uses:` を持つ step は 2 つとも該当する
-  - Test ID: T-CGC-ACT-11
+  - Test ID: T-CGC-ACTCGC-11
   - Target: `runs.steps[*].uses`
   - Scenario: Given action.yml を静的に読む, When `uses:` を持つ step を並べる
   - Expected: Then 両方の step である
   - Source: `.github/actions/ca-checkout-configs/action.yml:42,51`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:267`
 
 - [x] **T-01-04-03**: step `global-configs` の uses は `$/.github/actions/_ca-checkout-repos` である
-  - Test ID: T-CGC-ACT-12
+  - Test ID: T-CGC-ACTCGC-12
   - Target: step `global-configs` の `uses`
   - Scenario: Given action.yml を静的に読む, When uses を読む
   - Expected: Then `$/.github/actions/_ca-checkout-repos` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:42`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:272`
 
 - [x] **T-01-04-04**: step `security-configs` の uses は `$/.github/actions/_ca-checkout-repos` である
-  - Test ID: T-CGC-ACT-13
+  - Test ID: T-CGC-ACTCGC-13
   - Target: step `security-configs` の `uses`
   - Scenario: Given action.yml を静的に読む, When uses を読む
   - Expected: Then `$/.github/actions/_ca-checkout-repos` に等しい
@@ -166,28 +166,28 @@ generated_by: "deckrd rev"
 #### T-01-05: step `global-configs` (latest) の with
 
 - [x] **T-01-05-01**: `with.repo` は `${{ inputs.repo }}` である
-  - Test ID: T-CGC-ACT-14
+  - Test ID: T-CGC-ACTCGC-14
   - Target: step `global-configs` の `with.repo`
   - Scenario: Given action.yml を静的に読む, When with.repo を読む
   - Expected: Then `${{ inputs.repo }}` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:44`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:284`
 
 - [x] **T-01-05-02**: `with.version` は空文字 `""` である (デフォルトブランチ)
-  - Test ID: T-CGC-ACT-15
+  - Test ID: T-CGC-ACTCGC-15
   - Target: step `global-configs` の `with.version`
   - Scenario: Given action.yml を静的に読む, When with.version を読む
   - Expected: Then `""` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:45`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:289`
 
 - [x] **T-01-05-03**: `with.path` は `configs/global-configs` である
-  - Test ID: T-CGC-ACT-16
+  - Test ID: T-CGC-ACTCGC-16
   - Target: step `global-configs` の `with.path`
   - Scenario: Given action.yml を静的に読む, When with.path を読む
   - Expected: Then `configs/global-configs` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:46`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:294`
 
 - [x] **T-01-05-04**: `with.version-required` を持たない (version は任意)
-  - Test ID: T-CGC-ACT-17
+  - Test ID: T-CGC-ACTCGC-17
   - Target: step `global-configs` の `with.version-required`
   - Scenario: Given action.yml を静的に読む, When with.version-required を読む
   - Expected: Then 値は空である
@@ -196,28 +196,28 @@ generated_by: "deckrd rev"
 #### T-01-06: step `security-configs` (versioned) の with
 
 - [x] **T-01-06-01**: `with.repo` は `${{ inputs.repo }}` である
-  - Test ID: T-CGC-ACT-18
+  - Test ID: T-CGC-ACTCGC-18
   - Target: step `security-configs` の `with.repo`
   - Scenario: Given action.yml を静的に読む, When with.repo を読む
   - Expected: Then `${{ inputs.repo }}` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:53`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:307`
 
 - [x] **T-01-06-02**: `with.version` は `${{ inputs.security-configs-version }}` である
-  - Test ID: T-CGC-ACT-19
+  - Test ID: T-CGC-ACTCGC-19
   - Target: step `security-configs` の `with.version`
   - Scenario: Given action.yml を静的に読む, When with.version を読む
   - Expected: Then `${{ inputs.security-configs-version }}` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:54`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:312`
 
 - [x] **T-01-06-03**: `with.version-required` は `"true"` である
-  - Test ID: T-CGC-ACT-20
+  - Test ID: T-CGC-ACTCGC-20
   - Target: step `security-configs` の `with.version-required`
   - Scenario: Given action.yml を静的に読む, When with.version-required を読む
   - Expected: Then 引用符つきで `"true"` に等しい
   - Source: `.github/actions/ca-checkout-configs/action.yml:55`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:317`
 
 - [x] **T-01-06-04**: `with.path` は `configs/security-configs` である
-  - Test ID: T-CGC-ACT-21
+  - Test ID: T-CGC-ACTCGC-21
   - Target: step `security-configs` の `with.path`
   - Scenario: Given action.yml を静的に読む, When with.path を読む
   - Expected: Then `configs/security-configs` に等しい
@@ -228,21 +228,21 @@ generated_by: "deckrd rev"
 #### T-01-07: 安全でない設定がないこと
 
 - [x] **T-01-07-01**: step `global-configs` に `continue-on-error` がない
-  - Test ID: T-CGC-ACT-22
+  - Test ID: T-CGC-ACTCGC-22
   - Target: step `global-configs` のキー
   - Scenario: Given action.yml を静的に読む, When `continue-on-error` の有無を調べる
   - Expected: Then キーが存在しない (終了コード 1)
   - Source: `.github/actions/ca-checkout-configs/action.yml:40-46`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:329`
 
 - [x] **T-01-07-02**: step `security-configs` に `continue-on-error` がない
-  - Test ID: T-CGC-ACT-23
+  - Test ID: T-CGC-ACTCGC-23
   - Target: step `security-configs` のキー
   - Scenario: Given action.yml を静的に読む, When `continue-on-error` の有無を調べる
   - Expected: Then キーが存在しない (終了コード 1)
   - Source: `.github/actions/ca-checkout-configs/action.yml:49-56`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:334`
 
 - [x] **T-01-07-03**: どちらの step にも `with.token` がない
-  - Test ID: T-CGC-ACT-24
+  - Test ID: T-CGC-ACTCGC-24
   - Target: 両 step の `with.token`
   - Scenario: Given action.yml を静的に読む, When with.token を読む
   - Expected: Then 値は空である
@@ -251,21 +251,21 @@ generated_by: "deckrd rev"
 #### T-01-08: 変異コピーで検査が検出すること
 
 - [x] **T-01-08-01**: default を `v0.0.2` に変えたコピーは default の検査と一致しない
-  - Test ID: T-CGC-ACT-25
+  - Test ID: T-CGC-ACTCGC-25
   - Target: `inputs.security-configs-version.default` の検査
   - Scenario: Given default を `"v0.0.2"` に書き換えたコピー, When default を読む
   - Expected: Then `"v0.0.1"` ではなく `"v0.0.2"` を返す
   - Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:355`
 
 - [x] **T-01-08-02**: `version-required` を消したコピーは検査と一致しない
-  - Test ID: T-CGC-ACT-26
+  - Test ID: T-CGC-ACTCGC-26
   - Target: step `security-configs` の `with.version-required` の検査
   - Scenario: Given `version-required: "true"` を削除したコピー, When with.version-required を読む
   - Expected: Then 値は空である
   - Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:362`
 
 - [x] **T-01-08-03**: `continue-on-error: true` を足したコピーは検出される
-  - Test ID: T-CGC-ACT-27
+  - Test ID: T-CGC-ACTCGC-27
   - Target: step `security-configs` の `continue-on-error` の検査
   - Scenario: Given step `security-configs` に `continue-on-error: true` を足したコピー, When その値を読む
   - Expected: Then `true` を返す
@@ -280,28 +280,28 @@ generated_by: "deckrd rev"
 #### T-02-01: バージョンが入力のまま必須で渡ること
 
 - [x] **T-02-01-01**: `security-configs` の `with.version` に `||` によるフォールバックがない
-  - Test ID: T-CGC-VER-01
+  - Test ID: T-CGC-VERCGC-01
   - Target: step `security-configs` の `with.version`
   - Scenario: Given action.yml を静的に読む, When with.version を読む
   - Expected: Then `||` を含まない
   - Source: `.github/actions/ca-checkout-configs/action.yml:54`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:387`
 
 - [x] **T-02-01-02**: `security-configs` の `with.version` は空でも `""` でもない
-  - Test ID: T-CGC-VER-02
+  - Test ID: T-CGC-VERCGC-02
   - Target: step `security-configs` の `with.version`
   - Scenario: Given action.yml を静的に読む, When with.version を読む
   - Expected: Then 空文字リテラル `""` ではなく、空の値でもない
   - Source: `.github/actions/ca-checkout-configs/action.yml:54`, `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:392`
 
 - [x] **T-02-01-03**: フォールバックを足したコピーは検出される
-  - Test ID: T-CGC-VER-03
+  - Test ID: T-CGC-VERCGC-03
   - Target: step `security-configs` の `with.version` の検査
   - Scenario: Given version に `|| 'v0.0.1'` を足したコピー, When with.version を読む
   - Expected: Then `||` を含む
   - Source: `.github/actions/ca-checkout-configs/scripts/__tests__/unit/action.unit.spec.sh:398`
 
 - [x] **T-02-01-04**: `security-configs` の version を `""` にしたコピーは検出される
-  - Test ID: T-CGC-VER-04
+  - Test ID: T-CGC-VERCGC-04
   - Target: step `security-configs` の `with.version` の検査
   - Scenario: Given version を `""` に書き換えたコピー, When with.version を読む
   - Expected: Then `""` を返す

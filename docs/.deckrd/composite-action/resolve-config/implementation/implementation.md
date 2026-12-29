@@ -99,7 +99,7 @@ created: "2026-11-19"
 #### Commit 4: refactor(_ca-resolve-config): delegate path checks to validate_path (#216)
 
 - `resolve-config.lib.sh` の独自のパス検査を `validate_path` の呼び出しに置き換える
-- symlink 経由の脱出を扱うケース (T-RC-RC-15〜19、26〜28) は、`validate_path` の realpath 検査で成り立つ
+- symlink 経由の脱出を扱うケース (T-RC-VP-12〜16、T-RC-RC-16、27) は、`validate_path` の realpath 検査で成り立つ
 
 ## 3. Change History
 
