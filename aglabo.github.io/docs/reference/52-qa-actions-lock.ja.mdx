@@ -31,7 +31,7 @@ jobs:
   qa-actions-lock:
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-qa-actions-lock.yml@v0.9.0
+    uses: aglabo/ci-platform/.github/workflows/ru-qa-actions-lock.yml@v0.10.0
 ```
 
 > 実際に使用する際には最新バージョンのタグを指定し、`gh actions-lock` でロックファイルを更新してください。
@@ -40,7 +40,7 @@ jobs:
 
 | パラメーター | 型     | 必須   | デフォルト | 説明                                              |
 | ------------ | ------ | ------ | ---------- | ------------------------------------------------- |
-| `version`    | string | いいえ | `v0.4.0`   | インストールする gh-actions-lock 拡張のバージョン |
+| `version`    | string | いいえ | `v0.5.1`   | インストールする gh-actions-lock 拡張のバージョン |
 
 ### `version`
 
@@ -49,7 +49,7 @@ jobs:
 
 ```yaml
 with:
-  version: "v0.4.0"
+  version: "v0.5.1"
 ```
 
 補足:
