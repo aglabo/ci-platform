@@ -939,7 +939,7 @@ jobs:
         if: steps.prepare-minimal.outcome == 'success'
         uses: $/.github/actions/ca-run-secretlint
         with:
-          pnpm-version: "10"
+          pnpm-version: "12"
 
       - name: Verify outcomes
         id: verify
