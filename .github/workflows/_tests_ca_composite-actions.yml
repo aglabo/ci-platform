@@ -326,6 +326,9 @@ jobs:
   # only. It checks out global-configs (latest) into configs/global-configs and
   # security-configs (default v0.0.2) into configs/security-configs, via the
   # internal _ca-checkout-repos called as $/.github/actions/_ca-checkout-repos.
+  # Further calls use a non-default repo and version (actions/checkout, v7.0.1) and
+  # the workflow's own repository (latest = default branch HEAD);
+  # malformed, nonexistent and empty versions must each make the action fail.
   test-checkout-configs:
     name: Test ca-checkout-configs
     runs-on: ubuntu-latest
@@ -381,6 +384,86 @@ jobs:
 
           exit "${_failed}"
 
+      # non-default repo and version: both checkouts must follow the inputs.
+      # Runs after the default verification: it overwrites configs/.
+      - name: Test ca-checkout-configs (repo=actions/checkout)
+        id: test-custom-repo
+        if: steps.checkout.outcome == 'success'
+        uses: $/.github/actions/ca-checkout-configs
+        with:
+          repo: actions/checkout
+          security-configs-version: v7.0.1
+
+      - name: Verify non-default repo
+        id: verify-custom-repo
+        if: steps.test-custom-repo.outcome == 'success'
+        env:
+          OUT_GLOBAL: ${{ steps.test-custom-repo.outputs.global-configs }}
+          OUT_SECURITY: ${{ steps.test-custom-repo.outputs.security-configs }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          for _dir in configs/global-configs configs/security-configs; do
+            _url=$(git -C "${_dir}" remote get-url origin 2>/dev/null) || _url=""
+            _expect "origin ${_dir}" "${_url}" "https://github.com/actions/checkout"
+          done
+
+          # the tag may be lightweight or annotated: take the peeled commit (^{})
+          # when listed, else the tag ref itself
+          _expected=$(git ls-remote https://github.com/actions/checkout "refs/tags/v7.0.1" "refs/tags/v7.0.1^{}" |
+            awk '$2 ~ /\^\{\}$/ { peeled = $1; next } { plain = $1 } END { print (peeled != "" ? peeled : plain) }')
+          _actual=$(git -C configs/security-configs rev-parse HEAD)
+          _expect "security-configs HEAD" "${_actual}" "${_expected}"
+
+          _expect "global-configs output" "${OUT_GLOBAL}" "actions/checkout@latest / configs/global-configs"
+          _expect "security-configs output" "${OUT_SECURITY}" "actions/checkout@v7.0.1 / configs/security-configs"
+
+          exit "${_failed}"
+
+      # own repository: "latest" must be the default branch, not the triggering
+      # ref that actions/checkout takes for this repository on an empty ref
+      - name: Test ca-checkout-configs (repo=own)
+        id: test-own-repo
+        if: steps.checkout.outcome == 'success'
+        uses: $/.github/actions/ca-checkout-configs
+        with:
+          repo: ${{ github.repository }}
+          security-configs-version: v0.10.0
+
+      - name: Verify own repo
+        id: verify-own-repo
+        if: steps.test-own-repo.outcome == 'success'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          _failed=0
+
+          # @arg $1 case label, $2 actual, $3 expected
+          _expect() {
+            if [ "$2" = "$3" ]; then
+              echo "[$1] OK: $2"
+            else
+              echo "::error::[$1] Expected '$3', got: '$2'"
+              _failed=1
+            fi
+          }
+
+          _expected=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/heads/${DEFAULT_BRANCH}" | cut -f1)
+          _actual=$(git -C configs/global-configs rev-parse HEAD)
+          _expect "global-configs HEAD" "${_actual}" "${_expected}"
+
+          exit "${_failed}"
+
       # invalid versions -> ca-checkout-configs must fail (one invalid input per call)
       # malformed: not a v<X>.<Y>.<Z> tag, rejected by input validation
       - name: Test ca-checkout-configs (version=malformed)
@@ -400,12 +483,22 @@ jobs:
         with:
           security-configs-version: v999.999.999
 
+      # empty: the version is required, rejected by input validation
+      - name: Test ca-checkout-configs (version=empty)
+        id: test-empty-version
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: $/.github/actions/ca-checkout-configs
+        with:
+          security-configs-version: ""
+
       - name: Verify invalid versions
         id: verify-invalid-versions
         if: steps.checkout.outcome == 'success'
         env:
           OUTCOME_MALFORMED: ${{ steps.test-malformed-version.outcome }}
           OUTCOME_NONEXISTENT: ${{ steps.test-nonexistent-version.outcome }}
+          OUTCOME_EMPTY: ${{ steps.test-empty-version.outcome }}
         run: |
           _failed=0
 
@@ -421,6 +514,7 @@ jobs:
 
           _expect "version=malformed/outcome" "${OUTCOME_MALFORMED}" "failure"
           _expect "version=nonexistent/outcome" "${OUTCOME_NONEXISTENT}" "failure"
+          _expect "version=empty/outcome" "${OUTCOME_EMPTY}" "failure"
 
           exit "${_failed}"
 
