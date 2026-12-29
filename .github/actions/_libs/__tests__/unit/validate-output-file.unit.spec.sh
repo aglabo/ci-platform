@@ -45,7 +45,6 @@ _vof_teardown() {
 
 ##
 # output.lib.sh: shared GITHUB_OUTPUT helpers for composite actions.
-# Assigned test IDs: T-FF-VOF-01 .. T-FF-VOF-13
 Describe 'output.lib.sh'
   ##
   # validate_output_file: check that <file> can be used as an output file.

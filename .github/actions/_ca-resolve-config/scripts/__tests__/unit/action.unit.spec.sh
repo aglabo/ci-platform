@@ -260,7 +260,6 @@ _act_script_step_contract() {
 Describe 'T-RC-ACTRC: action.yml'
   ##
   # Structure of the inputs section.
-  # Test IDs: T-RC-ACTRC-01, T-RC-ACTRC-02
   Describe 'inputs の構造'
     Context 'When: 正常系'
       It '[Normal] T-RC-ACTRC-01: inputs は config / local-config / global-config の 3 つである'
@@ -280,7 +279,6 @@ Describe 'T-RC-ACTRC: action.yml'
   ##
   # Mapping of the outputs section.
   # Verifies each output reads the same-named output of the step.
-  # Test IDs: T-RC-ACTRC-03
   Describe 'outputs の対応付け'
     Context 'When: 正常系'
       It '[Normal] T-RC-ACTRC-03: outputs は config-file / source をそれぞれ step 出力に写像する'
@@ -295,7 +293,6 @@ Describe 'T-RC-ACTRC: action.yml'
   # Script injection prevention.
   # Verifies no step's run content contains a `${{` expression; expressions
   # are passed through env: instead, so `${{` in env: / outputs is legitimate.
-  # Test IDs: T-RC-ACTRC-04, T-RC-ACTRC-05
   Describe 'スクリプトインジェクションの防止'
     Context 'When: 異常系'
       It '[Error] T-RC-ACTRC-04: run の中に式展開が無い'

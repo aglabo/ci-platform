@@ -210,6 +210,42 @@ _wf_step_precedes() {
   '
 }
 
+##
+# List the jobs in the `needs` of the summary job whose result the job does not
+# fully use: an env entry reading `needs.<job>.result`, a table row printing it
+# and a success check setting _failed.
+# @arg $1 yml — path of the workflow file (default: _WF_YML)
+# @stdout one unused job id per line; `(no needs)` when the list is empty
+_wf_summary_unchecked() {
+  local _WF_YML="${1:-$_WF_YML}"
+  local _body _job _var _count=0
+  _body=$(_wf_job summary) || return 1
+  while IFS= read -r _job; do
+    _count=$((_count + 1))
+    _var=$(sed -n "s/^ *\([A-Z0-9_]*\): \${{ needs\.${_job}\.result }}\$/\1/p" <<< "$_body")
+    if [ -z "$_var" ] ||
+      ! grep -qF "\$(_status \"\${${_var}}\")" <<< "$_body" ||
+      ! grep -qF "[ \"\${${_var}}\" = \"success\" ] || _failed=1" <<< "$_body"; then
+      echo "$_job"
+    fi
+  done < <(awk '
+    /^    needs:/ { in_needs = 1; next }
+    in_needs && /^      - / { sub(/^      - /, ""); print; next }
+    { in_needs = 0 }
+  ' <<< "$_body")
+  [ "$_count" -gt 0 ] || echo '(no needs)'
+}
+
+##
+# Write a copy of the test workflow, changed by a sed script, into the
+# yaml-step temp dir. Requires: ys_mutant_setup was called.
+# @arg $1 script — sed script changing the copy
+# @stdout the path of the mutated copy
+_wf_mutant_copy() {
+  sed -e "$1" "$_WF_YML" > "${YS_MUT_DIR}/mutant-wf.yml" || return 1
+  echo "${YS_MUT_DIR}/mutant-wf.yml"
+}
+
 # --- テスト本体 ---
 ##
 # action.yml of the public composite action ca-checkout-configs.
@@ -503,27 +539,56 @@ Describe 'T-CGC-WF: test-checkout-configs job in _tests_ca_composite-actions.yml
     The output should include '"security-configs HEAD"'
   End
 
-  It '[Normal] T-CGC-WF-14: 自リポジトリのケースは github.repository と v0.10.0 を渡す'
+  It '[Normal] T-CGC-WF-14: 自リポジトリのケースは github.repository と v0.10.0 を渡し aglabo/ci-platform でだけ動く'
     When call _wf_step "$_WF_JOB" 'Test ca-checkout-configs (repo=own)'
     The output should include 'uses: $/.github/actions/ca-checkout-configs'
     The output should include 'repo: ${{ github.repository }}'
     The output should include 'security-configs-version: v0.10.0'
-    The output should include "if: steps.checkout.outcome == 'success'"
+    The output should include "if: steps.checkout.outcome == 'success' && github.repository == 'aglabo/ci-platform'"
   End
 
-  It '[Normal] T-CGC-WF-15: 自リポジトリの検証 step は global-configs の HEAD が default branch の HEAD であることを要求する'
+  It '[Normal] T-CGC-WF-15: 自リポジトリの検証 step は global-configs の HEAD が呼び出し前後どちらかの default branch の HEAD であることを要求する'
     When call _wf_step "$_WF_JOB" 'Verify own repo'
-    The output should include "if: steps.test-own-repo.outcome == 'success'"
+    The output should include "if: steps.test-own-repo.outcome == 'success' && github.repository == 'aglabo/ci-platform'"
     The output should include 'DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}'
+    The output should include 'HEAD_BEFORE: ${{ steps.default-head.outputs.sha }}'
     The output should include '"refs/heads/${DEFAULT_BRANCH}"'
     The output should include 'git -C configs/global-configs rev-parse HEAD'
-    The output should include '"global-configs HEAD"'
+    The output should include '[[ "${_actual}" == "${HEAD_BEFORE}" ]]'
+    The output should include '"global-configs HEAD" "${_actual}" "${_expected}"'
   End
 
-  It '[Error] T-CGC-WF-16: 自リポジトリの検証 step の run に ${{ }} の直接展開がない'
+  It '[Normal] T-CGC-WF-22: 自リポジトリの検証 step は security-configs の HEAD が v0.10.0 タグの peeled commit であることを要求する'
     When call _wf_step_run "$_WF_JOB" 'Verify own repo'
-    The output should not be blank
+    The output should include 'git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/tags/v0.10.0" "refs/tags/v0.10.0^{}"'
+    The output should include 'END { print (peeled != "" ? peeled : plain) }'
+    The output should include 'git -C configs/security-configs rev-parse HEAD'
+    The output should include '"security-configs HEAD" "${_actual}" "${_expected}"'
+  End
+
+  It '[Error] T-CGC-WF-16: 自リポジトリの 2 つの step の run に ${{ }} の直接展開がない'
+    _runs() {
+      _wf_step_run "$_WF_JOB" 'Record default branch HEAD'
+      _wf_step_run "$_WF_JOB" 'Verify own repo'
+    }
+    When call _runs
+    The output should include 'GITHUB_OUTPUT'
+    The output should include '"global-configs HEAD"'
     The output should not include '${{'
+  End
+
+  It '[Normal] T-CGC-WF-20: default branch の HEAD は自リポジトリの呼び出しより前に記録する'
+    When call _wf_step "$_WF_JOB" 'Record default branch HEAD'
+    The output should include 'id: default-head'
+    The output should include 'DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}'
+    The output should include '"refs/heads/${DEFAULT_BRANCH}"'
+    The output should include 'echo "sha=${_sha}" >> "${GITHUB_OUTPUT}"'
+    Assert _wf_step_precedes "$_WF_JOB" 'Record default branch HEAD' 'Test ca-checkout-configs (repo=own)'
+  End
+
+  It '[Edge] T-CGC-WF-21: default branch の HEAD の記録は aglabo/ci-platform でだけ動く'
+    When call _wf_step "$_WF_JOB" 'Record default branch HEAD'
+    The output should include "if: steps.checkout.outcome == 'success' && github.repository == 'aglabo/ci-platform'"
   End
 
   It '[Error] T-CGC-WF-10: 空バージョンのケースは "" を渡し continue-on-error: true である'
@@ -549,5 +614,22 @@ Describe 'T-CGC-WF: test-checkout-configs job in _tests_ca_composite-actions.yml
   It '[Edge] T-CGC-WF-17: 自リポジトリの呼び出しは既定以外の repo の検証より後にある'
     When call _wf_step_precedes "$_WF_JOB" 'Verify non-default repo' 'Test ca-checkout-configs (repo=own)'
     The status should be success
+  End
+
+  It '[Error] T-CGC-WF-18: summary job は needs のすべての job の結果を読み、表に出し、success を要求する'
+    When call _wf_summary_unchecked
+    The status should be success
+    The output should be blank
+  End
+
+  Describe 'Given: a mutated temporary copy of the workflow'
+    BeforeEach 'ys_mutant_setup'
+    AfterEach 'ys_mutant_teardown'
+
+    It '[Error] T-CGC-WF-19: success の検査を 1 つ消したコピーではその job が検出される'
+      _mut=$(_wf_mutant_copy '/"${RESULT_CHECKOUT_CONFIGS}" = "success"/d')
+      When call _wf_summary_unchecked "$_mut"
+      The output should equal 'test-checkout-configs'
+    End
   End
 End

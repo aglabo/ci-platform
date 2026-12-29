@@ -249,7 +249,6 @@ _mainf_source() {
 ##
 # resolve-sha.sh: entry point of the _ca-resolve-sha composite action; reads the
 # environment and writes before_sha / after_sha / resolution to GITHUB_OUTPUT.
-# Assigned test IDs: T-RS-MAINRS-01 .. T-RS-MAINRS-24
 Describe 'resolve-sha.sh'
   BeforeEach '_mainf_setup'
   AfterEach 'gf_cleanup'

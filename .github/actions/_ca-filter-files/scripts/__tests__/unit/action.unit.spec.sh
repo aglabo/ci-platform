@@ -311,7 +311,6 @@ _act_input_contract() {
 ##
 # action.yml of the internal composite action _ca-filter-files.
 # Static checks on the YAML sections, extracted section by section.
-# Test IDs: T-FF-ACTFF-01 .. T-FF-ACTFF-07
 Describe 'T-FF-ACTFF: action.yml'
   ##
   # Mapping of inputs / outputs / step env vars.
@@ -320,7 +319,6 @@ Describe 'T-FF-ACTFF: action.yml'
   # filter-files.sh, and the outputs section declares exactly files and count,
   # each reading the step output of the same name from a step ID that exists
   # in the runs section.
-  # Test IDs: T-FF-ACTFF-01 .. T-FF-ACTFF-04
   Describe '入出力と環境変数の対応付け'
     Context 'When: 正常系'
       It '[Normal] T-FF-ACTFF-01: 2 つの入力がそれぞれ対応する環境変数に対応付けられている'
@@ -351,7 +349,6 @@ Describe 'T-FF-ACTFF: action.yml'
   # Script injection prevention (REQ-C-001).
   # Verifies no step's run content contains a `${{` expression; expressions
   # are passed through env: instead, so `${{` in env: / outputs is legitimate.
-  # Test IDs: T-FF-ACTFF-05
   Describe 'スクリプトインジェクションの防止'
     Context 'When: 異常系'
       It '[Error] T-FF-ACTFF-05: run の中に式展開が無い'
@@ -368,7 +365,6 @@ Describe 'T-FF-ACTFF: action.yml'
   # Verifies each input's required / default, read only from that input's own
   # block inside the top-level inputs section, so a value in another input
   # block or another section does not satisfy the check.
-  # Test IDs: T-FF-ACTFF-06 .. T-FF-ACTFF-07
   Describe '入力の必須指定と既定値'
     Context 'When: エッジケース'
       It '[Edge] T-FF-ACTFF-06: files は必須'

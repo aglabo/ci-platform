@@ -590,8 +590,8 @@ _mainf_run_write_fails() {
 # delimiter. Lines are read with IFS= and read -r, so spaces at both ends and
 # backslashes are kept. Reads the file named by GITHUB_OUTPUT, so a case that
 # exports another output path (T-GCF-MAINGCF-18) reads that file.
-# Used by T-GCF-MAINGCF-01 .. 03, 05, 06 and 18 .. 20, and by
-# _mainf_files_match_expected (T-GCF-MAINGCF-21).
+# Used by the cases that check the files output, and by
+# _mainf_files_match_expected.
 # Requires: _mainf_setup has been called (BeforeEach) or GITHUB_OUTPUT names
 # the output file.
 # @stdout the files lines separated by LF, with no trailing LF

@@ -40,10 +40,11 @@ _ACT_CHECKED_OUT_VALUE='${{ steps.report.outputs.checked-out }}'
 _ACT_VALIDATE_RUN='bash "${GITHUB_ACTION_PATH}/scripts/validate-inputs.sh"'
 # The if: of the checkout-error step: only a failed checkout of a given version
 _ACT_CHECKOUT_ERROR_IF="failure() && steps.checkout.outcome == 'failure' && inputs.version != ''"
-# The with.ref of the checkout step: the version; else the default branch, only
-# for the workflow's own repository (actions/checkout would take the triggering
-# ref there); else empty
-_ACT_CHECKOUT_REF="\${{ inputs.version || (inputs.repo == github.repository && github.event.repository.default_branch) || '' }}"
+# The with.ref of the checkout step: the version as a full tag ref (a bare name
+# would let a branch of the same name win); else the default branch, only for
+# the workflow's own repository (actions/checkout would take the triggering ref
+# there); else empty
+_ACT_CHECKOUT_REF="\${{ (inputs.version && format('refs/tags/{0}', inputs.version)) || (inputs.repo == github.repository && github.event.repository.default_branch) || '' }}"
 # The pinned uses: ref of the checkout step (actions/checkout v7.0.1, full SHA)
 _ACT_CHECKOUT_USES='actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 
@@ -712,7 +713,7 @@ Describe 'T-CCR-ACTCCR: _ca-checkout-repos/action.yml'
         End
 
         # shellcheck disable=SC2016
-        It '[Normal] T-CCR-ACTCCR-36: checkout の with.ref は version、自リポジトリなら default branch、それ以外は空の順である'
+        It '[Normal] T-CCR-ACTCCR-36: checkout の with.ref は version のタグ ref、自リポジトリなら default branch、それ以外は空の順である'
           When call _act_step_with ref checkout
           The output should equal "$_ACT_CHECKOUT_REF"
         End
@@ -1035,16 +1036,26 @@ Describe 'T-CCR-ACTCCR: _ca-checkout-repos/action.yml'
           When call _act_step_with ref checkout "$_mut"
           The status should be success
           The output should not equal "$_ACT_CHECKOUT_REF"
-          The output should equal "\${{ inputs.version || (github.event.repository.default_branch) || '' }}"
+          The output should equal "\${{ (inputs.version && format('refs/tags/{0}', inputs.version)) || (github.event.repository.default_branch) || '' }}"
         End
 
         # shellcheck disable=SC2016
         It '[Error] T-CCR-ACTCCR-88: ref を ${{ inputs.version }} だけに戻したコピーは ref の検査と一致しない'
-          _mut=$(_act_mutant_copy 's/^\(        ref: \${{ inputs\.version\) || .* }}$/\1 }}/')
+          _mut=$(_act_mutant_copy 's/^\(        ref: \).*$/\1${{ inputs.version }}/')
           When call _act_step_with ref checkout "$_mut"
           The status should be success
           The output should not equal "$_ACT_CHECKOUT_REF"
           The output should equal '${{ inputs.version }}'
+          The contents of file "$_ACT_YML" should include "ref: ${_ACT_CHECKOUT_REF}"
+        End
+
+        # a bare version name lets a branch named like the tag win
+        It '[Error] T-CCR-ACTCCR-89: ref の version を素の名前 (refs/tags/ なし) にしたコピーは検出される'
+          _mut=$(_act_mutant_copy 's/(inputs\.version && format([^)]*)) ||/inputs.version ||/')
+          When call _act_step_with ref checkout "$_mut"
+          The status should be success
+          The output should not equal "$_ACT_CHECKOUT_REF"
+          The output should equal "\${{ inputs.version || (inputs.repo == github.repository && github.event.repository.default_branch) || '' }}"
           The contents of file "$_ACT_YML" should include "ref: ${_ACT_CHECKOUT_REF}"
         End
 

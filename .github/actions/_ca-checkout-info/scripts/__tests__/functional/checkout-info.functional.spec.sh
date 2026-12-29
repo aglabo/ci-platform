@@ -112,7 +112,6 @@ _mainf_source_marker() {
 ##
 # checkout-info.sh: entry point of the _ca-checkout-info composite action; reads
 # the environment and writes repo_name / dir_name / sha to GITHUB_OUTPUT.
-# Assigned test IDs: T-CI-MAINCI-01 .. T-CI-MAINCI-19
 Describe 'checkout-info.sh'
   BeforeEach '_mainf_setup'
   AfterEach 'gf_cleanup'

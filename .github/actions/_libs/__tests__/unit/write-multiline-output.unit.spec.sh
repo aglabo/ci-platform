@@ -46,7 +46,6 @@ _wmo_teardown() {
 
 ##
 # output.lib.sh: shared GITHUB_OUTPUT helpers for composite actions.
-# Assigned test IDs: T-FF-WMO-01 .. T-FF-WMO-25
 Describe 'output.lib.sh'
   ##
   # write_multiline_output: append a "<key><<<delimiter>" block to <file>.

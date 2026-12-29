@@ -51,7 +51,7 @@ _vpi_run_utf8() {
 
 ##
 # validation.lib.sh: shared validation helpers for composite actions.
-# Assigned test IDs: T-RS-VPI-01 .. T-RS-VPI-09, T-RS-VPI-11 .. T-RS-VPI-15 (T-RS-VPI-10 retired: duplicate of T-RS-VPI-09)
+# T-RS-VPI-10 retired: duplicate of T-RS-VPI-09
 Describe 'validation.lib.sh'
   ##
   # validate_positive_int: accept a positive integer within 1..<max>, report by exit status only.

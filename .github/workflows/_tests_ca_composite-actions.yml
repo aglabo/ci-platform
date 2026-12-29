@@ -327,7 +327,8 @@ jobs:
   # security-configs (default v0.0.2) into configs/security-configs, via the
   # internal _ca-checkout-repos called as $/.github/actions/_ca-checkout-repos.
   # Further calls use a non-default repo and version (actions/checkout, v7.0.1) and
-  # the workflow's own repository (latest = default branch HEAD);
+  # the workflow's own repository (latest = default branch HEAD, aglabo/ci-platform
+  # only);
   # malformed, nonexistent and empty versions must each make the action fail.
   test-checkout-configs:
     name: Test ca-checkout-configs
@@ -431,10 +432,26 @@ jobs:
           exit "${_failed}"
 
       # own repository: "latest" must be the default branch, not the triggering
-      # ref that actions/checkout takes for this repository on an empty ref
+      # ref that actions/checkout takes for this repository on an empty ref.
+      # Only on aglabo/ci-platform: a fork or copy may not have the v0.10.0 tag.
+      # The default branch may be merged into while the action runs, so its HEAD
+      # is recorded here and either that or the later HEAD is accepted
+      - name: Record default branch HEAD
+        id: default-head
+        if: steps.checkout.outcome == 'success' && github.repository == 'aglabo/ci-platform'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          _sha=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/heads/${DEFAULT_BRANCH}" | cut -f1)
+          if [[ -z "${_sha}" ]]; then
+            echo "cannot resolve default branch: ${DEFAULT_BRANCH}" >&2
+            exit 1
+          fi
+          echo "sha=${_sha}" >> "${GITHUB_OUTPUT}"
+
       - name: Test ca-checkout-configs (repo=own)
         id: test-own-repo
-        if: steps.checkout.outcome == 'success'
+        if: steps.checkout.outcome == 'success' && github.repository == 'aglabo/ci-platform'
         uses: $/.github/actions/ca-checkout-configs
         with:
           repo: ${{ github.repository }}
@@ -442,9 +459,10 @@ jobs:
 
       - name: Verify own repo
         id: verify-own-repo
-        if: steps.test-own-repo.outcome == 'success'
+        if: steps.test-own-repo.outcome == 'success' && github.repository == 'aglabo/ci-platform'
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HEAD_BEFORE: ${{ steps.default-head.outputs.sha }}
         run: |
           _failed=0
 
@@ -458,9 +476,21 @@ jobs:
             fi
           }
 
-          _expected=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/heads/${DEFAULT_BRANCH}" | cut -f1)
           _actual=$(git -C configs/global-configs rev-parse HEAD)
+          # expected is the HEAD recorded before the action, else the current one
+          if [[ "${_actual}" == "${HEAD_BEFORE}" ]]; then
+            _expected="${HEAD_BEFORE}"
+          else
+            _expected=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/heads/${DEFAULT_BRANCH}" | cut -f1)
+          fi
           _expect "global-configs HEAD" "${_actual}" "${_expected}"
+
+          # the tag may be lightweight or annotated: take the peeled commit (^{})
+          # when listed, else the tag ref itself
+          _expected=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/tags/v0.10.0" "refs/tags/v0.10.0^{}" |
+            awk '$2 ~ /\^\{\}$/ { peeled = $1; next } { plain = $1 } END { print (peeled != "" ? peeled : plain) }')
+          _actual=$(git -C configs/security-configs rev-parse HEAD)
+          _expect "security-configs HEAD" "${_actual}" "${_expected}"
 
           exit "${_failed}"
 
@@ -1094,6 +1124,7 @@ jobs:
           RESULT_SETUP_TOOL: ${{ needs.test-setup-tool.result }}
           RESULT_SETUP_REPO: ${{ needs.test-setup-repo.result }}
           RESULT_SETUP_REPO_EXPLICIT: ${{ needs.test-setup-repo-explicit-versions.result }}
+          RESULT_CHECKOUT_REPOS: ${{ needs.test-checkout-repos.result }}
           RESULT_CHECKOUT_CONFIGS: ${{ needs.test-checkout-configs.result }}
           RESULT_GET_CHANGED_FILES: ${{ needs.test-get-changed-files.result }}
           RESULT_RESOLVE_SHA: ${{ needs.test-resolve-sha.result }}
@@ -1115,6 +1146,7 @@ jobs:
             echo "| test-setup-tool         | $(_status "${RESULT_SETUP_TOOL}") |"
             echo "| test-setup-repo         | $(_status "${RESULT_SETUP_REPO}") |"
             echo "| test-setup-repo-explicit-versions | $(_status "${RESULT_SETUP_REPO_EXPLICIT}") |"
+            echo "| test-checkout-repos     | $(_status "${RESULT_CHECKOUT_REPOS}") |"
             echo "| test-checkout-configs | $(_status "${RESULT_CHECKOUT_CONFIGS}") |"
             echo "| test-get-changed-files  | $(_status "${RESULT_GET_CHANGED_FILES}") |"
             echo "| test-resolve-sha        | $(_status "${RESULT_RESOLVE_SHA}") |"
@@ -1126,6 +1158,7 @@ jobs:
           [ "${RESULT_SETUP_TOOL}" = "success" ] || _failed=1
           [ "${RESULT_SETUP_REPO}" = "success" ] || _failed=1
           [ "${RESULT_SETUP_REPO_EXPLICIT}" = "success" ] || _failed=1
+          [ "${RESULT_CHECKOUT_REPOS}" = "success" ] || _failed=1
           [ "${RESULT_CHECKOUT_CONFIGS}" = "success" ] || _failed=1
           [ "${RESULT_GET_CHANGED_FILES}" = "success" ] || _failed=1
           [ "${RESULT_RESOLVE_SHA}" = "success" ] || _failed=1

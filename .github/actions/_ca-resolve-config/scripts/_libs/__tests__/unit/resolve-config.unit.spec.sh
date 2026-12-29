@@ -83,6 +83,13 @@ Describe 'resolve-config.lib.sh'
         The status should equal 0
         The stdout should equal "${WS}/.cfg/local.yml local"
       End
+      It '[Normal] T-RC-RC-06: workspace 内ファイルへの symlink は受理する'
+        _fx_touch "${WS}/real/a.yml"
+        ln -s "${WS}/real/a.yml" "${WS}/link.yml"
+        When call resolve_config "link.yml" "" ""
+        The status should equal 0
+        The stdout should equal "${WS}/link.yml input"
+      End
     End
 
     Context 'When: 異常系'
@@ -104,6 +111,14 @@ Describe 'resolve-config.lib.sh'
       It '[Error] T-RC-RC-10: config が .. で workspace 外 (実在) ならエラー'
         _fx_touch "${ROOT}/outside.yml"
         When call resolve_config "../outside.yml" "" ""
+        The status should equal 1
+        The stdout should equal ""
+        The stderr should match pattern "::error::*"
+        The lines of stderr should equal 1
+      End
+      It '[Error] T-RC-RC-11: config が workspace 外の絶対パス (実在) ならエラー'
+        _fx_touch "${OUT}/x.yml"
+        When call resolve_config "${OUT}/x.yml" "" ""
         The status should equal 1
         The stdout should equal ""
         The stderr should match pattern "::error::*"
@@ -131,6 +146,15 @@ Describe 'resolve-config.lib.sh'
         The status should equal 1
         The stdout should equal ""
         The stderr should match pattern "::error::GITHUB_WORKSPACE*"
+        The lines of stderr should equal 1
+      End
+      It '[Error] T-RC-RC-15: config が workspace 外ファイルへの symlink ならエラー'
+        _fx_touch "${OUT}/x.yml"
+        ln -s "${OUT}/x.yml" "${WS}/link.yml"
+        When call resolve_config "link.yml" "" ""
+        The status should equal 1
+        The stdout should equal ""
+        The stderr should match pattern "::error::*"
         The lines of stderr should equal 1
       End
       It '[Error] T-RC-RC-16: local_config が workspace 外ファイルへの symlink ならエラー (フォールバックしない)'

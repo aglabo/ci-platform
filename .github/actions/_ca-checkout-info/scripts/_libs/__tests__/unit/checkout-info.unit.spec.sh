@@ -32,8 +32,6 @@ _RRN_OWNER_39="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 ##
 # checkout-info.lib.sh: helper functions for the _ca-checkout-info composite action.
-# Assigned test IDs: T-CI-RRN-01 .. T-CI-RRN-06, T-CI-RFD-01 .. T-CI-RFD-11,
-#                    T-CI-RHS-01 .. T-CI-RHS-07, T-CI-EOCI-01 .. T-CI-EOCI-09
 Describe 'checkout-info.lib.sh'
   ##
   # resolve_repo_name: print the owner/repo string unchanged after checking it

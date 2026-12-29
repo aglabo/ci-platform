@@ -430,12 +430,10 @@ _act_mutant_call() {
 ##
 # action.yml of the internal composite action _ca-checkout-info.
 # Static checks on the YAML sections, extracted section by section.
-# Test IDs: T-CI-ACTCI-01 .. T-CI-ACTCI-45
 Describe 'T-CI-ACTCI: action.yml'
   ##
   # Inputs contract.
   # Verifies each input is required, read only from that input's own block.
-  # Test IDs: T-CI-ACTCI-01
   Describe '入力の契約'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-01: repo は必須で既定値を持たない'
@@ -454,7 +452,6 @@ Describe 'T-CI-ACTCI: action.yml'
   # Mapping of outputs to step outputs.
   # Verifies the outputs section declares exactly the three kebab-case outputs
   # and each reads its matching step output.
-  # Test IDs: T-CI-ACTCI-03
   Describe '出力の対応付け'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-03: outputs は kebab-case の 3 つである'
@@ -488,7 +485,6 @@ Describe 'T-CI-ACTCI: action.yml'
   ##
   # The single bash step of the runs section.
   # Verifies its step ID and shell.
-  # Test IDs: T-CI-ACTCI-08
   Describe 'step の id と shell'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-08: step の id は checkout-info である'
@@ -507,7 +503,6 @@ Describe 'T-CI-ACTCI: action.yml'
   # Entry script and env pass-through of the bash step.
   # Verifies the run command executes the entry script via GITHUB_ACTION_PATH
   # and the inputs reach the script only through env.
-  # Test IDs: T-CI-ACTCI-10
   Describe 'スクリプトの実行と環境変数'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-10: run は GITHUB_ACTION_PATH 経由で checkout-info.sh を実行する'
@@ -530,7 +525,6 @@ Describe 'T-CI-ACTCI: action.yml'
   ##
   # Dangling output references.
   # Verifies no output value references a step ID that no step declares.
-  # Test IDs: T-CI-ACTCI-13
   Describe '未宣言 step への参照'
     Context 'When: 異常系'
       It '[Error] T-CI-ACTCI-13: outputs の値は実在する step ID だけを参照する'
@@ -544,7 +538,6 @@ Describe 'T-CI-ACTCI: action.yml'
   ##
   # Exact input set.
   # Verifies the inputs section declares exactly repo and path.
-  # Test IDs: T-CI-ACTCI-14
   Describe '入力の集合'
     Context 'When: エッジケース'
       It '[Edge] T-CI-ACTCI-14: inputs は repo と path のみである'
@@ -558,7 +551,6 @@ Describe 'T-CI-ACTCI: action.yml'
   # Structure of the action.
   # Verifies it is a composite action with exactly one step whose script exists,
   # and that its top-level name and description are not empty.
-  # Test IDs: T-CI-ACTCI-15 .. T-CI-ACTCI-18
   Describe 'action の構造'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-15: runs.using は composite である'
@@ -592,7 +584,6 @@ Describe 'T-CI-ACTCI: action.yml'
   # Static conventions of an internal action.
   # Verifies every input has a description, the name starts with _ca-, and no
   # step uses `uses:` (script-only composite).
-  # Test IDs: T-CI-ACTCI-34 .. T-CI-ACTCI-36
   Describe '内部 action の規約'
     Context 'When: 正常系'
       It '[Normal] T-CI-ACTCI-34: すべての input が空でない description を持つ'
@@ -618,7 +609,6 @@ Describe 'T-CI-ACTCI: action.yml'
   # Mutation guards.
   # Verifies the static checks above detect a broken copy of action.yml: each
   # case breaks one thing in a temp copy and points _ACT_YML at the copy.
-  # Test IDs: T-CI-ACTCI-19 .. T-CI-ACTCI-33, T-CI-ACTCI-37 .. T-CI-ACTCI-45
   Describe '変異の検出'
     BeforeEach '_act_mutant_setup'
     AfterEach '_act_mutant_teardown'
