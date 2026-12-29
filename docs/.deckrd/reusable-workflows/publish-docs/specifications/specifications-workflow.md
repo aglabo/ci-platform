@@ -1,9 +1,9 @@
 ---
 title: "Design Specification: Publish Docs - Workflow"
-based-on: requirements.md v1.1.0
+based-on: requirements.md v1.2.0
 dictionary: universal-dictionary.md v1.0.0
 status: Draft
-version: 1.0.0
+version: 1.1.0
 created: "2026-12-29"
 ---
 
@@ -125,13 +125,13 @@ This specification cites them by UD-ID and does not redefine them.
 
 ### 2.5 Behavioral Design Decisions
 
-| ID    | Decision                                                                                             | Rationale                                                    | Affected Rules                | Status |
-| ----- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------- | ------ |
-| DD-01 | ワークフローを複製せず、再利用可能ワークフローを呼び出す                                             | 複製すると、アクションの更新時に全コピーの手修正が必要になる | R-001                         | Active |
-| DD-02 | ビルドと公開を分け、公開の権限を公開するジョブに限る                                                 | 権限を最小限にする                                           | R-002, R-005〜R-009           | Active |
-| DD-03 | 入力の既定値は、特定のサイトに依存しない汎用の値にする                                               | どのリポジトリでも使えるようにする                           | R-001                         | Active |
-| DD-04 | 公開は、`main` に含まれるリリースタグ (UD-PUB-002) 付きのコミットに限る (push / `workflow_dispatch`) | リリースした版だけを公開する                                 | R-004, R-005, R-006           | Active |
-| DD-05 | pnpm のバージョンは、ルートのパッケージ定義の指定から取得する                                        | 現在の動作を維持する                                         | — (`specifications-build.md`) | Active |
+| ID    | Decision                                                                                        | Rationale                                                    | Affected Rules                | Status |
+| ----- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------- | ------ |
+| DD-01 | ワークフローを複製せず、再利用可能ワークフローを呼び出す                                        | 複製すると、アクションの更新時に全コピーの手修正が必要になる | R-001                         | Active |
+| DD-02 | ビルドと公開を分け、公開の権限を公開するジョブに限る                                            | 権限を最小限にする                                           | R-002, R-005〜R-009           | Active |
+| DD-03 | 入力の既定値は、特定のサイトに依存しない汎用の値にする                                          | どのリポジトリでも使えるようにする                           | R-001                         | Active |
+| DD-04 | 公開は、`main` に含まれるコミットを指すリリースタグ (UD-PUB-002) の実行に限る (push / 手動実行) | リリースした版だけを公開する                                 | R-004, R-005, R-006           | Active |
+| DD-05 | pnpm のバージョンは、ルートのパッケージ定義の指定から取得する                                   | 現在の動作を維持する                                         | — (`specifications-build.md`) | Active |
 
 > **Note**: These derive from REQUIREMENTS Design Decisions.
 > To promote one to a Decision Record, use `/deckrd dr --add`.
@@ -167,14 +167,14 @@ No Decision Records currently affect this specification.
 
 ### 3.1 Input Domain
 
-| Item                                                                    | Class    | Description                                                                                                                                                                     |
-| ----------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 呼び出し                                                                | Contract | 呼び出し元リポジトリ (UD-CAL-001) は、呼び出しジョブ (UD-CAL-002) の `uses:` で再利用可能ワークフローを起動する。起動方法は呼び出しだけとする                                   |
-| 入力 `working-directory`、`build-script`、`output-path`、`node-version` | Contract | すべて省略できる。指定値はビルドにそのまま渡す。既定値と値の扱いは `specifications-build.md` が定める                                                                           |
-| 呼び出し側の権限                                                        | Contract | 呼び出しジョブは `contents: read`、`pages: write`、`id-token: write` を付与する                                                                                                 |
-| 公開環境の設定                                                          | Contract | `github-pages` 環境の deployment branch policy が `v*.*.*` タグからの公開を許可している。本リポジトリの現在の設定は `main` と `gh-pages` ブランチだけを許可するため、変更が必要 |
-| 既存サイトのトリガー                                                    | Contract | 既存サイト公開ワークフローは、次のイベントで起動する: `main` への push、`main`・`master`・`releases` 向けの pull request、`workflow_dispatch`、`vX.Y.Z` タグの push             |
-| 既存サイトの指定値                                                      | Contract | 既存サイト公開ワークフローは、`working-directory: aglabo.github.io` と `build-script: build:docs` を明示して呼び出す                                                            |
+| Item                                                                    | Class    | Description                                                                                                                                                         |
+| ----------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 呼び出し                                                                | Contract | 呼び出し元リポジトリ (UD-CAL-001) は、呼び出しジョブ (UD-CAL-002) の `uses:` で再利用可能ワークフローを起動する。起動方法は呼び出しだけとする                       |
+| 入力 `working-directory`、`build-script`、`output-path`、`node-version` | Contract | すべて省略できる。指定値はビルドにそのまま渡す。既定値と値の扱いは `specifications-build.md` が定める                                                               |
+| 呼び出し側の権限                                                        | Contract | 呼び出しジョブは `contents: read`、`pages: write`、`id-token: write` を付与する                                                                                     |
+| 公開環境の設定                                                          | Contract | `github-pages` 環境の deployment branch policy が `v*.*.*` タグからの公開を許可している。本リポジトリは `v*.*.*` タグを許可済み                                     |
+| 既存サイトのトリガー                                                    | Contract | 既存サイト公開ワークフローは、次のイベントで起動する: `main` への push、`main`・`master`・`releases` 向けの pull request、`workflow_dispatch`、`vX.Y.Z` タグの push |
+| 既存サイトの指定値                                                      | Contract | 既存サイト公開ワークフローは、`working-directory: aglabo.github.io` と `build-script: build:docs` を明示して呼び出す                                                |
 
 ### 3.2 Output Semantics
 
@@ -236,7 +236,7 @@ No reordering is permitted.
 | lockfile の不一致                            | Contract  | ビルドが失敗し、公開するジョブは実行されない                                        | REQ-F-012 | 失敗した成果物を公開しない                             |
 | タグのない `main` への push (既存サイト)     | Contract  | ビルドだけを実行する                                                                | REQ-F-011 | 公開の時点は、リリースタグ (UD-PUB-002) の付与に変わる |
 | `-pre` などの接尾辞を持つタグだけの push     | Contract  | ビルドが起動しても公開しない                                                        | REQ-F-011 | 接尾辞付きのタグはリリースタグではない                 |
-| `main` とリリースタグを同時に push           | Guarantee | 2 つの実行がそれぞれ公開する場合がある。公開は直列化する                            | REQ-F-011 | 二重の公開は許容する                                   |
+| `main` とリリースタグを同時に push           | Guarantee | タグの実行だけが公開する                                                            | REQ-F-011 | ブランチの実行はビルドだけを行う                       |
 | 公開の待機中に、さらに新しい公開が要求される | Guarantee | 実行中の公開は中断しない。待機中の実行は新しい実行に置き換わる可能性がある (未確認) | REQ-F-011 | concurrency はプラットフォームの機能に従う             |
 
 ---
@@ -264,7 +264,7 @@ No reordering is permitted.
 | REQ-C-002      | 3.3 静的検証             |                                                                  |
 | REQ-C-003      | 1.1                      | 変更理由を明記                                                   |
 | REQ-C-004      | 3.3 同一リポジトリの参照 |                                                                  |
-| REQ-C-005      | 3.1 公開環境の設定       | リポジトリ設定の変更が必要                                       |
+| REQ-C-005      | 3.1 公開環境の設定       | リポジトリ設定 (設定済み)                                        |
 
 ---
 
@@ -283,6 +283,7 @@ No reordering is permitted.
 
 ## 8. Change History
 
-| Date       | Version | Description           |
-| ---------- | ------- | --------------------- |
-| 2026-12-29 | 1.0.0   | Initial specification |
+| Date       | Version | Description                     |
+| ---------- | ------- | ------------------------------- |
+| 2026-12-29 | 1.0.0   | Initial specification           |
+| 2026-12-30 | 1.1.0   | 公開する実行をタグの ref に限定 |

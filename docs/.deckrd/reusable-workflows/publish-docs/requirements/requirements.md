@@ -2,7 +2,7 @@
 title: "Requirements: Publish Docs"
 module: "reusable-workflows/publish-docs"
 status: Draft
-version: 1.1.0
+version: 1.2.0
 created: "2026-12-29"
 ---
 
@@ -62,13 +62,13 @@ created: "2026-12-29"
 
 ## 3. Design Decisions (Summary)
 
-| No. | Decision                                                                         | Linked Record |
-| --- | -------------------------------------------------------------------------------- | ------------- |
-| 1   | ワークフローの複製をやめ、再利用可能ワークフローを呼び出す                       | -             |
-| 2   | ビルドと公開を別の Composite Action に分け、公開の権限を deploy ジョブに限る     | -             |
-| 3   | 入力の既定値は、特定のサイトに依存しない汎用の値にする                           | -             |
-| 4   | 公開は、`main` 上の `vX.Y.Z` タグ付きコミットに限る (push / `workflow_dispatch`) | -             |
-| 5   | pnpm のバージョンは、ルートの `package.json` の `packageManager` から取得する    | -             |
+| No. | Decision                                                                      | Linked Record |
+| --- | ----------------------------------------------------------------------------- | ------------- |
+| 1   | ワークフローの複製をやめ、再利用可能ワークフローを呼び出す                    | -             |
+| 2   | ビルドと公開を別の Composite Action に分け、公開の権限を deploy ジョブに限る  | -             |
+| 3   | 入力の既定値は、特定のサイトに依存しない汎用の値にする                        | -             |
+| 4   | 公開は、`main` 上のコミットを指す `vX.Y.Z` タグの実行に限る                   | -             |
+| 5   | pnpm のバージョンは、ルートの `package.json` の `packageManager` から取得する | -             |
 
 ワークフローの複製を続ける案は、アクションのバージョン更新時に全コピーを手で直す必要があるため、不採用です。
 
@@ -201,14 +201,14 @@ THEN the system SHALL `actions/deploy-pages` で GitHub Pages に公開し、
 
 ```text
 GIVEN build ジョブが成功している
-  WHEN 対象コミットが `main` に含まれ、`vX.Y.Z` 形式のタグを持ち、
+  WHEN 実行が `vX.Y.Z` 形式のタグの ref で起動され、対象コミットが `main` に含まれ、
        イベントが push または `workflow_dispatch` である
 THEN the system SHALL deploy ジョブを実行する。
 ```
 
 **Rationale**: リリースした版だけを公開します。`-pre` タグは対象外です。
 対象コミットは実行時の `github.sha` とし、そのコミットが `main` の祖先 (`main` の先端を含む) かどうかで「`main` に含まれる」を判定します。
-`main` への push でタグがないコミットは、ビルドだけを実行します。
+手動実行で公開する場合は、リリースタグを指定します。`main` への push は、コミットにタグがあっても、ビルドだけを実行します。
 
 **Acceptance Criteria**:
 
@@ -352,7 +352,7 @@ arbitre、ghalint、`gh actions-lock --verify` が成功しなければなりま
 ### REQ-C-005: Pages Environment
 
 `github-pages` 環境の deployment branch policy は、`v*.*.*` タグからの公開を許可しなければなりません (MUST)。
-現在の設定が許可するのは `main` と `gh-pages` ブランチだけです。
+現在の設定は、`gh-pages` ブランチと `v*.*.*` タグを許可しています。
 
 ## 7. User Stories
 
@@ -453,7 +453,8 @@ Scenario: タグのない main への push では公開しない
 
 ## 11. Change History
 
-| Date       | Version | Description                           |
-| ---------- | ------- | ------------------------------------- |
-| 2026-12-29 | 1.0.0   | Initial release                       |
-| 2026-12-29 | 1.1.0   | AC-005: 判定を ref からコミットに変更 |
+| Date       | Version | Description                                     |
+| ---------- | ------- | ----------------------------------------------- |
+| 2026-12-29 | 1.0.0   | Initial release                                 |
+| 2026-12-29 | 1.1.0   | AC-005: 判定を ref からコミットに変更           |
+| 2026-12-30 | 1.2.0   | 公開する実行をタグの ref に限定、環境設定を更新 |

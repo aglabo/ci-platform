@@ -1,8 +1,8 @@
 ---
 title: "Implementation Plan: Publish Docs"
-based-on: specifications.md v1.0.0
+based-on: specifications-index.md v1.1.0
 status: Draft
-version: 1.0.0
+version: 1.1.0
 created: "2026-12-30"
 ---
 
@@ -50,8 +50,8 @@ Issue #132 に対応します。現在の `ci-publish-docs.yml` は `aglabo.gith
 
 リスクは次のとおりです。
 
-- 最初のリリースタグより前に、`github-pages` 環境のポリシーで `v*.*.*` を許可してください。これはリポジトリ設定の変更であり、コミットには含まれません。
-- Phase 4 の Commit 2 以降、`main` への push だけでは公開されません。公開されるのは、リリースタグの push か、タグ付きコミットの手動実行だけです。
+- `github-pages` 環境のポリシーは、`v*.*.*` タグを許可済みです。
+- Phase 4 の Commit 2 以降、`main` への push だけでは公開されません。公開されるのは、リリースタグの push か、リリースタグを指定した手動実行だけです。
 
 次の事項は未確認です。
 
@@ -62,7 +62,6 @@ Issue #132 に対応します。現在の `ci-publish-docs.yml` は `aglabo.gith
 | 外部の呼び出し元で `$/` が解決できるか。ghalint で問題が出ないか                     | 未定                     |
 | deploy ジョブが、チェックアウトと `contents: read` なしで動作するか (private を含む) | 未定                     |
 | fork を含む pull request のビルドが成功するか                                        | 未定                     |
-| `main` 以外のブランチからの手動実行を、`github-pages` 環境が拒否しないか             | 未定                     |
 | `working-directory` の `packageManager` で pnpm のバージョンが切り替わらないか       | 未定                     |
 | ルートの `package.json` や `packageManager`、または lockfile がない場合の動作        | 未定                     |
 | `artifact-name` を分ければ、同じ実行内の複数回のビルドで名前が衝突しないか           | 未定                     |
@@ -79,8 +78,8 @@ Issue #132 に対応します。現在の `ci-publish-docs.yml` は `aglabo.gith
 
 - 公開判定のライブラリを追加する (publish R-001〜R-005、REQ-F-007、REQ-F-008)
 - 結果は「公開する」「公開しない」「判定エラー」を区別し、履歴などを読み取れない場合はエラーにする
-- 判定は ref ではなく、対象コミットで行う
-- リリースタグは `vX.Y.Z` 形式に限り、接尾辞付きのタグは対象にしない
+- 起動 ref がリリースタグで、対象コミットが `main` に含まれる場合だけ公開する
+- リリースタグは `vX.Y.Z` 形式に限り、接尾辞付きや先頭ゼロのタグは対象にしない
 - publish 仕様の Edge Cases を確認する単体テストを追加する
 
 #### Commit 2: `feat(_ca-check-publish): add entry script and action definition`
@@ -165,6 +164,7 @@ Issue #132 に対応します。現在の `ci-publish-docs.yml` は `aglabo.gith
      `based-on` must cite a three-part version that exists in specifications.md.
      See docs/.deckrd/rules/deckrd-rule-document-versioning.md -->
 
-| Date       | Version | Description                 |
-| ---------- | ------- | --------------------------- |
-| 2026-12-30 | 1.0.0   | Initial implementation plan |
+| Date       | Version | Description                   |
+| ---------- | ------- | ----------------------------- |
+| 2026-12-30 | 1.0.0   | Initial implementation plan   |
+| 2026-12-30 | 1.1.0   | 公開判定を起動 ref 基準に変更 |

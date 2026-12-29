@@ -1,9 +1,9 @@
 ---
 title: "Design Specification: Publish Docs (Index)"
-based-on: requirements.md v1.1.0
+based-on: requirements.md v1.2.0
 dictionary: universal-dictionary.md v1.0.0
 status: Draft
-version: 1.0.0
+version: 1.1.0
 created: "2026-12-29"
 ---
 
@@ -122,3 +122,4 @@ UD-PUB-004 公開判定は build ジョブ内で実行しますが、その規�
 | Date       | Version | Description           |
 | ---------- | ------- | --------------------- |
 | 2026-12-29 | 1.0.0   | Initial specification |
+| 2026-12-30 | 1.1.0   | 要件 v1.2.0 に追従    |
