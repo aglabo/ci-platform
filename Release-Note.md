@@ -1,54 +1,46 @@
 ---
-title: "ci-platform Release Notes v0.10.0"
-version: "0.10.0"
-date: 2026-12-19
+title: "ci-platform Release Notes v0.11.0"
+version: "0.11.0"
+date: 2026-12-30
 tags:
   - release
   - reusable-workflows
 summary: >
-  This release migrates from jactionlint to arbitre, upgrades betterleaks to v2, and syncs the runner scripts
+  This release updates the default arbitre and secretlint versions, and fixes config checkout and version detection
 ---
 
-## ci-platform v0.10.0 - 2026-12-19
+## ci-platform v0.11.0 - 2026-12-30
 
-This release moves GitHub Actions linting to arbitre and secret scanning to betterleaks v2.
-It also syncs the runner scripts from the template.
+This release updates the default tool versions for linting and secret scanning.
+It also fixes how the composite actions check out configs and detect tool versions.
 
 ## Highlights
 
-### Migration from jactionlint to arbitre
-
-`ru-qa-actionlint.yml` now runs arbitre.
-The config file is `arbitre.yaml`, and the report artifact is `arbitre-report`.
-
-### Upgrade to betterleaks v2
-
-`ru-scan-secrets.yml` now scans merge commits and redacts detected values.
-Configs in v1 format fail to load.
-
 ### Updated default tool versions
 
-| Workflow               | Input     | Before               | After             |
-| ---------------------- | --------- | -------------------- | ----------------- |
-| `ru-qa-actionlint.yml` | `version` | `2.7.1` (actionlint) | `3.1.0` (arbitre) |
-| `ru-scan-secrets.yml`  | `version` | `1.10.1`             | `2.0.3`           |
+| Workflow or action     | Input                | Before   | After    |
+| ---------------------- | -------------------- | -------- | -------- |
+| `ru-qa-actionlint.yml` | `version`            | `3.1.0`  | `3.2.0`  |
+| `ru-scan-secrets.yml`  | `secretlint-version` | `14.1.0` | `15.5.0` |
+| `ca-run-secretlint`    | `secretlint-version` | `14.1.0` | `15.5.0` |
 
-### Updated runner scripts
+### Safer config checkout
 
-- `run-actionlint.sh` runs arbitre.
-- `run-betterleaks.sh` changes how it scans staged changes (`--staged`) and outgoing commits (`--outgoing`).
-- `run-markdownlint.sh` and `run-textlint.sh` resolve target files with gitignore-aware listing.
-- All lint and scan runners require a config file, and exit with 78 when none is found.
-- Added a declarative argument parser and path validation to `runners/libs/`.
+`ca-checkout-configs` now checks out a version as a tag, so a branch with the same name is not used.
+When the tag cannot be checked out, the error shows the tag and the repository.
+When no version is given for your own repository, its default branch is checked out.
 
-### Enabled betterleaks hooks
+### Fixed version detection
 
-`lefthook.yml` runs betterleaks again in `pre-commit`, `pre-push`, and `prepare-commit-msg`.
+`ca-validate-environment` now reads the version of commands that print long `--version` output.
+Specify only commands that print `--version` and exit.
+
+### Recommended reference form
+
+Reference ci-platform by a full version tag (`vX.Y.Z`).
+ci-platform does not publish major tags such as `@v0`.
 
 ## Migration Notes
 
-- Update the reference tag to `v0.10.0`.
-- If you pin the `version` input of these workflows, update it to an arbitre or betterleaks v2 version.
-- Rename your `jactionlint.yaml` to `arbitre.yaml`, and check its contents against arbitre.
-- If you set `config-repo` for `ru-scan-secrets`, check that repository.
-  It needs a `v0.0.2` tag with a betterleaks v2 config.
+- Update the reference tag to `v0.11.0`.
+- To keep the previous tool versions, set `version` or `secretlint-version` explicitly.
