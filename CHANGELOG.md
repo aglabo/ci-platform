@@ -1,20 +1,65 @@
 ---
 title: "ci-platform Change Log"
-version: "0.10.0"
-date: 2026-12-19
+version: "0.11.0"
+date: 2026-12-30
 tags:
   - release
   - reusable-workflows
   - ci-platform
 summary: >
-  v0.10.0 migrates from jactionlint to arbitre, upgrades betterleaks to v2,
-  and syncs the runner scripts from the template.
+  v0.11.0 fixes how the security configs are checked out, updates the default
+  arbitre and secretlint versions, and improves the runner scripts.
 ---
 
 <!-- textlint-disable
   ja-technical-writing/sentence-length,
   ja-technical-writing/max-comma
   -->
+
+## 0.11.0 - 2026-12-30
+
+### Overview
+
+This release fixes how the security configs are checked out, updates the default
+arbitre and secretlint versions, and improves the runner scripts.
+
+### Changed
+
+#### Reusable Workflows
+
+- `ru-qa-actionlint.yml`: Updated the default arbitre version to 3.2.0 (#271).
+- `ru-scan-secrets.yml`: Updated the default secretlint version to 15.5.0
+  (#271, #272).
+
+#### Composite Actions
+
+- `ca-run-secretlint`: Updated the default secretlint version to 15.5.0 (#272).
+
+#### Development
+
+- Runners: Added `--gitbash` and integration test support to ShellSpec
+  execution, unified config discovery, and added a temporary file library (#271).
+- Scripts: `scripts/libs` now links to `runners/libs`, so both share one set of
+  libraries (#271).
+- Dependabot: Restricted to security updates; Renovate handles version updates
+  (#271).
+- `ci-publish-docs.yml`: Deploys the site only from `vX.Y.Z` tags on `main`
+  (#275).
+
+### Fixed
+
+- `ca-checkout-configs`: Checks out versions by full tag ref, uses the default
+  branch for the caller's own repository when no version is given, and reports
+  missing tags clearly (#273).
+- `ca-validate-environment`: Fixed version detection for long `--version` output
+  (#271).
+
+### Documentation
+
+- Recommended referencing ci-platform by full version tags (`vX.Y.Z`) (#274).
+- Added design documents for the docs publishing workflow (#275).
+
+---
 
 ## 0.10.0 - 2026-12-19
 
